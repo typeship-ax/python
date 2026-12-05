@@ -5,15 +5,18 @@
 
 
 
-## 0.26.0 (2026-10-14) (10 breaking)
+## 0.26.0 (2026-12-05) (10 breaking)
 
 ### Changed
 - `projects.create()`
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.targets\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.targets\[\].config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `body-field-type-changed`: request body.targets\[\].type enum value removed: "go\_cli"
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -24,6 +27,7 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -31,6 +35,7 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.get()`
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -38,7 +43,9 @@
   - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
 - `projects.update()`
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -126,8 +133,10 @@
   - **breaking** `body-field-type-changed`: request body.type enum value removed: "go\_cli"
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -142,6 +151,7 @@
 - `targets.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.data\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].dependency removed \(was TargetDependency \| null\)
   - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -153,6 +163,7 @@
 - `targets.get()`
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -163,8 +174,10 @@
 - `targets.update()`
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
   - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
   - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
   - `return-type-changed`: response.type enum value removed: "go\_cli"
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -353,6 +366,7 @@
 - `packages.generate()`
   - **breaking** `body-field-type-changed`: request body.target.type enum value removed: "go\_cli"
   - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
   - **breaking** `body-field-removed`: request body.go\_sdk removed \(was GoSdkDescriptor\)
   - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
   - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
@@ -432,14 +446,28 @@
 - SDK declaration `typeship.resources.PackagesResource.generate` changed
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.generate` changed
 - SDK declaration `typeship.resources.packages.PackagesResource.generate` changed
+- SDK declaration `typeship.Config.retries.idempotency_header` added
+- SDK declaration `typeship.ProjectConfig.retries.idempotency_header` added
+- SDK declaration `typeship.ProjectConfigResponseRead.retries.idempotency_header` added
+- SDK declaration `typeship.RetryTuning.idempotency_header` added
+- SDK declaration `typeship.RetryTuningResponse.idempotency_header` added
 - SDK declaration `typeship.TargetCliBehavior.unit_tests` added
 - SDK declaration `typeship.TargetCliBehaviorResponse.unit_tests` added
 - SDK declaration `typeship.TargetConfig.cli.unit_tests` added
+- SDK declaration `typeship.TargetConfig.retries.idempotency_header` added
 - SDK declaration `typeship.TargetConfigResponseRead.cli.unit_tests` added
+- SDK declaration `typeship.TargetConfigResponseRead.retries.idempotency_header` added
+- SDK declaration `typeship.models.Config.retries.idempotency_header` added
+- SDK declaration `typeship.models.ProjectConfig.retries.idempotency_header` added
+- SDK declaration `typeship.models.ProjectConfigResponseRead.retries.idempotency_header` added
+- SDK declaration `typeship.models.RetryTuning.idempotency_header` added
+- SDK declaration `typeship.models.RetryTuningResponse.idempotency_header` added
 - SDK declaration `typeship.models.TargetCliBehavior.unit_tests` added
 - SDK declaration `typeship.models.TargetCliBehaviorResponse.unit_tests` added
 - SDK declaration `typeship.models.TargetConfig.cli.unit_tests` added
+- SDK declaration `typeship.models.TargetConfig.retries.idempotency_header` added
 - SDK declaration `typeship.models.TargetConfigResponseRead.cli.unit_tests` added
+- SDK declaration `typeship.models.TargetConfigResponseRead.retries.idempotency_header` added
 ## 0.25.0 (2026-09-28) (41 breaking)
 
 ### Added

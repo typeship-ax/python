@@ -25,6 +25,12 @@ class RetryTuningResponse(TypedDict, total=False):
     max_delay_ms: int
     # Also retry non-idempotent methods (POST/PATCH).
     retry_non_idempotent: bool
+    # Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
+    # operations that do not declare an idempotency key parameter send a new UUID in this header on
+    # each call, reuse it on every retry, and are retried like idempotent operations. Set it only
+    # when the API deduplicates requests on this header; otherwise a retried write can run twice. An
+    # empty string under operations turns it off for that operation.
+    idempotency_header: str
     # Shorthand for max_retries 0.
     disabled: bool
     operations: Dict[str, RetryTuningResponse]
@@ -203,6 +209,12 @@ class RetryTuning(TypedDict, total=False):
     max_delay_ms: int
     # Also retry non-idempotent methods (POST/PATCH).
     retry_non_idempotent: bool
+    # Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
+    # operations that do not declare an idempotency key parameter send a new UUID in this header on
+    # each call, reuse it on every retry, and are retried like idempotent operations. Set it only
+    # when the API deduplicates requests on this header; otherwise a retried write can run twice. An
+    # empty string under operations turns it off for that operation.
+    idempotency_header: str
     # Shorthand for max_retries 0.
     disabled: bool
     operations: Dict[str, RetryTuning]

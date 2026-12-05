@@ -206,12 +206,11 @@ def delimited(value: Any, separator: str) -> Any:
     )
 
 
-def _encode_deep(params: Mapping[str, Any], sort_keys: bool = False) -> List[Tuple[str, str]]:
+def _encode_deep(params: Mapping[str, Any]) -> List[Tuple[str, str]]:
     """Nested values as bracketed pairs: {"created": {"gte": 5}} -> created[gte]=5.
 
     Top-level lists repeat the key (expand=a&expand=b) rather than indexing,
-    matching how most APIs read repeated query parameters. Form bodies order
-    pairs by key, so the three SDKs send identical bytes.
+    matching how most APIs read repeated query parameters.
     """
     out: List[Tuple[str, str]] = []
 
@@ -233,8 +232,7 @@ def _encode_deep(params: Mapping[str, Any], sort_keys: bool = False) -> List[Tup
 
     for key, value in params.items():
         add(key, value, True)
-    # A stable sort by key: Go's url.Values order, with repeated keys in place.
-    return sorted(out, key=lambda pair: pair[0]) if sort_keys else out
+    return out
 
 
 _MISSING: Any = object()
@@ -374,7 +372,7 @@ class HttpCore:
         body: Any = None,
         body_kind: str = "json",
         content_type: Optional[str] = None,
-        body_encoding: Optional[Mapping[str, Mapping[str, str]]] = None,
+        body_encoding: Optional[Mapping[str, Mapping[str, Any]]] = None,
         errors: Optional[Mapping[str, str]] = None,
         idempotent: bool = False,
         idempotency_key_header: Optional[str] = None,
@@ -978,8 +976,47 @@ def _lower_headers(items: Any) -> Dict[str, str]:
     return {str(k).lower(): str(v) for k, v in items}
 
 
+def _encode_form(fields: Mapping[str, Any], encoding: Mapping[str, Mapping[str, Any]]) -> List[Tuple[str, str]]:
+    """Form pairs, byte for byte what the TypeScript and Go runtimes send.
+
+    Fields and mapping keys go in key order; each field's pairs stay together,
+    with list items in their own order. Nested lists are indexed. A top-level
+    list repeats its key for scalars (form/explode, as Twilio reads MediaUrl)
+    and indexes mapping or list items, so their fields stay together; a
+    deepObject field indexes every item (expand[0]=a, as Stripe reads).
+    """
+    out: List[Tuple[str, str]] = []
+
+    def nested(value: Any) -> bool:
+        return isinstance(value, (Mapping, list, tuple))
+
+    def add(key: str, value: Any) -> None:
+        if value is None:
+            return
+        if isinstance(value, bool):
+            out.append((key, "true" if value else "false"))
+        elif isinstance(value, Mapping):
+            for k in sorted(value, key=str):
+                add(key + "[" + str(k) + "]", value[k])
+        elif isinstance(value, (list, tuple)):
+            for i, item in enumerate(value):
+                add(key + "[" + str(i) + "]", item)
+        else:
+            out.append((key, str(value)))
+
+    for key in sorted(fields):
+        value = fields[key]
+        if isinstance(value, (list, tuple)):
+            deep = bool(encoding.get(key, {}).get("deepObject"))
+            for i, item in enumerate(value):
+                add(key + "[" + str(i) + "]" if deep or nested(item) else key, item)
+        else:
+            add(key, value)
+    return out
+
+
 def _encode_body(
-    body: Any, kind: str, content_type: Optional[str] = None, encoding: Optional[Mapping[str, Mapping[str, str]]] = None
+    body: Any, kind: str, content_type: Optional[str] = None, encoding: Optional[Mapping[str, Mapping[str, Any]]] = None
 ) -> Tuple[Optional[bytes], Optional[str]]:
     if body is None:
         return None, None
@@ -995,7 +1032,7 @@ def _encode_body(
                     ("true" if item else "false") if isinstance(item, bool) else str(item) for item in fields[key]
                 )
         return (
-            urllib.parse.urlencode(_encode_deep(fields, sort_keys=True)).encode("utf-8"),
+            urllib.parse.urlencode(_encode_form(fields, encoding or {})).encode("utf-8"),
             "application/x-www-form-urlencoded",
         )
 
