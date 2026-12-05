@@ -14,9 +14,20 @@ import json
 import unittest
 from typing import Any, Dict
 
-from typeship import NotFoundError, TypeshipClient
+from typeship import BaseModel, NotFoundError, TypeshipClient
 
 from ._stub import Reply, Stub
+
+
+def plain(value: Any) -> Any:
+    """A result as the JSON it was built from: models back to dicts."""
+    if isinstance(value, BaseModel):
+        return value.to_dict()
+    if isinstance(value, list):
+        return [plain(item) for item in value]
+    if isinstance(value, dict):
+        return {key: plain(item) for key, item in value.items()}
+    return value
 
 
 class ClientTest(unittest.TestCase):
@@ -29,12 +40,12 @@ class ClientTest(unittest.TestCase):
 
     def test_projects_create(self) -> None:
         """POST /projects"""
-        body = json.dumps({"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
+        body = json.dumps({"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
         with Stub([Reply(201, body)]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
             result = client.projects.create(name="Parcel API", spec={"source": {"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}}}, targets=[{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}])
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/projects")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_specs_get(self) -> None:
         """GET /specs/{spec_id}"""
@@ -43,7 +54,7 @@ class ClientTest(unittest.TestCase):
             result = client.specs.get("spec_2p8m4q7k1v9d6h3c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/specs/spec_2p8m4q7k1v9d6h3c")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_spec_revisions_get(self) -> None:
         """GET /spec-revisions/{spec_revision_id}"""
@@ -52,16 +63,16 @@ class ClientTest(unittest.TestCase):
             result = client.spec_revisions.get("srev_6m1q8v4k2p9d7h3c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/spec-revisions/srev_6m1q8v4k2p9d7h3c")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_targets_create(self) -> None:
         """POST /targets"""
-        body = json.dumps({"id": "tgt_5m8q2v7k1p9d4h6c", "object": "target", "project_id": "prj_4f8k2m7x9q1v6b3n", "spec_id": "spec_2p8m4q7k1v9d6h3c", "name": "example", "type": "cli", "status": "active", "release_channel": "stable", "version_current": "example", "draft_id": "drf_3q7m1v8k2p5d9h4c", "checks": {"generated": ["build", "package", "public_entrypoint"], "repository_required": ["example"], "customer": [{"name": "example", "command": "example"}]}, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "auth": {"oauth_application": "example", "environments": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example", "relay": True, "unit_tests": True}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "deliveries": [{"id": "dlv_4q8m2v7k1p9d5h6c", "object": "delivery", "target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "status": "active", "repository": {"provider": "github", "identifier": "parcel-example/api", "directory": "example", "package_name": "example", "module_path": "path/to/file.txt", "publish_on_merge": True}, "issues": [{"code": "app_not_installed", "message": "Hello, world!"}], "required_checks": ["example"], "last_event": {"event": "example", "status": "queued", "created_at": "2026-01-15T12:00:00Z"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z"}], "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
+        body = json.dumps({"id": "tgt_5m8q2v7k1p9d4h6c", "object": "target", "project_id": "prj_4f8k2m7x9q1v6b3n", "spec_id": "spec_2p8m4q7k1v9d6h3c", "name": "example", "type": "cli", "status": "active", "release_channel": "stable", "version_current": "example", "draft_id": "drf_3q7m1v8k2p5d9h4c", "checks": {"generated": ["build", "package", "public_entrypoint"], "repository_required": ["example"], "customer": [{"name": "example", "command": "example"}]}, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_application": "example", "environments": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example", "relay": True, "unit_tests": True}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "deliveries": [{"id": "dlv_4q8m2v7k1p9d5h6c", "object": "delivery", "target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "status": "active", "repository": {"provider": "github", "identifier": "parcel-example/api", "directory": "example", "package_name": "example", "module_path": "path/to/file.txt", "publish_on_merge": True}, "issues": [{"code": "app_not_installed", "message": "Hello, world!"}], "required_checks": ["example"], "last_event": {"event": "example", "status": "queued", "created_at": "2026-01-15T12:00:00Z"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z"}], "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
         with Stub([Reply(201, body)]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
             result = client.targets.create(project_id="prj_4f8k2m7x9q1v6b3n", name="Parcel CLI", type="cli")
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/targets")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_deliveries_create(self) -> None:
         """POST /deliveries"""
@@ -70,7 +81,7 @@ class ClientTest(unittest.TestCase):
             result = client.deliveries.create(body={"target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}})
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/deliveries")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_generations_get(self) -> None:
         """GET /generations/{generation_id}"""
@@ -79,7 +90,7 @@ class ClientTest(unittest.TestCase):
             result = client.generations.get("gen_7h2p5d9c3m8w1k6q")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/generations/gen_7h2p5d9c3m8w1k6q")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_drafts_get(self) -> None:
         """GET /drafts/{draft_id}"""
@@ -88,7 +99,7 @@ class ClientTest(unittest.TestCase):
             result = client.drafts.get("drf_3q7m1v8k2p5d9h4c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/drafts/drf_3q7m1v8k2p5d9h4c")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_releases_get(self) -> None:
         """GET /releases/{release_id}"""
@@ -97,7 +108,7 @@ class ClientTest(unittest.TestCase):
             result = client.releases.get("rel_7m2q8v4k1p9d5h6c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/releases/rel_7m2q8v4k1p9d5h6c")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_files_get(self) -> None:
         """GET /files/{file_id}"""
@@ -106,7 +117,7 @@ class ClientTest(unittest.TestCase):
             result = client.files.get("file_4k8m2v7q1p9d5h6c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/files/file_4k8m2v7q1p9d5h6c")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_packages_generate(self) -> None:
         """POST /generate"""
@@ -115,7 +126,7 @@ class ClientTest(unittest.TestCase):
             result = client.packages.generate(spec={"url": "https://typeship.dev/examples/petstore/openapi.yaml"}, target={"type": "cli"})
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/generate")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_organization_get(self) -> None:
         """GET /organization"""
@@ -124,7 +135,7 @@ class ClientTest(unittest.TestCase):
             result = client.organization.get()
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/organization")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_api_keys_get(self) -> None:
         """GET /api-keys/{api_key_id}"""
@@ -133,7 +144,7 @@ class ClientTest(unittest.TestCase):
             result = client.api_keys.get("apikey_2nY8mR6pQ4vK9cH3")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/api-keys/apikey_2nY8mR6pQ4vK9cH3")
-        self.assertEqual(result, json.loads(body))
+        self.assertEqual(plain(result), json.loads(body))
 
     def test_not_found_raises_not_found_error(self) -> None:
         body = json.dumps({"message": "Not found"})
@@ -145,8 +156,8 @@ class ClientTest(unittest.TestCase):
 
     def test_pagination_walks_two_pages(self) -> None:
         replies = [
-            Reply(200, json.dumps({"object": "list", "data": [{"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"}], "has_more": True, "next_cursor": "cursor_test_2", "request_id": "req_3k8m1v6q9p2d7h4c"})),
-            Reply(200, json.dumps({"object": "list", "data": [{"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"}], "has_more": False, "next_cursor": "", "request_id": "req_3k8m1v6q9p2d7h4c"})),
+            Reply(200, json.dumps({"object": "list", "data": [{"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"}], "has_more": True, "next_cursor": "cursor_test_2", "request_id": "req_3k8m1v6q9p2d7h4c"})),
+            Reply(200, json.dumps({"object": "list", "data": [{"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"}], "has_more": False, "next_cursor": "", "request_id": "req_3k8m1v6q9p2d7h4c"})),
             Reply(200, json.dumps({"object": "list", "data": [], "has_more": False, "next_cursor": "", "request_id": "req_3k8m1v6q9p2d7h4c"})),
         ]
         with Stub(replies) as stub, self.client(stub, {"apiKey": "test-token"}) as client:

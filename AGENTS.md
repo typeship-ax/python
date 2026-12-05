@@ -31,7 +31,7 @@ from typeship import TypeshipClient
 client = TypeshipClient()  # auth options above
 ```
 - Methods raise rather than returning a result object: catch `ApiError` for any documented failure, `ResponseParseError` for malformed successful JSON, or `TransportError` when no response arrived.
-- Payloads are `TypedDict`s, so they are plain dicts at runtime: `item["id"]`, not `item.id`. That is the JSON exactly as the API sent it, with no conversion layer to drift.
+- Responses are typed models read by attribute: `item.id`, not `item["id"]`. Nested objects are models, `date-time` strings are `datetime`, an absent optional field is `None`, and `to_dict()` returns the JSON exactly as received. Inputs are plain dicts (`...Param` TypedDicts). Types live in the `models` module.
 - Paginated methods return an iterator that walks every page: `for item in client.x.list():`.
 - Every method takes `request_options={"timeout": ..., "max_retries": ..., "headers": {...}}` for per-call overrides.
 - The same surface exists awaitable on the `Async...Client` (`await client.x.get()`, `async for` over pages and streams).

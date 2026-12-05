@@ -24,3 +24,6 @@ packages = ["typeship", "typeship.resources"]
 
 [tool.setuptools.package-data]
 "typeship" = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

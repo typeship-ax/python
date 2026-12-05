@@ -13,6 +13,7 @@ from ._core import (
     DEFAULT_MAX_RETRIES,
     DEFAULT_MAX_RETRY_WAIT,
     DEFAULT_TIMEOUT,
+    AsyncTransport,
     AuthValue,
     HttpCore,
     RequestOptions,
@@ -86,7 +87,7 @@ def _configure(
     max_retry_wait: float = DEFAULT_MAX_RETRY_WAIT,
     debug: Optional[Union[bool, Callable[[Dict[str, Any]], None]]] = None,
     default_headers: Optional[Dict[str, str]] = None,
-    transport: Optional[Transport] = None,
+    transport: Optional[Union[Transport, AsyncTransport]] = None,
     on_request: Optional[Callable[[str, str, Dict[str, str]], None]] = None,
     on_response: Optional[Callable[[int, Mapping[str, str], bytes], None]] = None,
     on_error: Optional[Callable[[BaseException, str, str], None]] = None,
@@ -216,9 +217,9 @@ class AsyncTypeshipClient:
     """Typeship — v0.26.0, awaitable.
 
     The same surface as the synchronous client: await each call, and
-    async-iterate pages and streams. Requests run on the event loop's
-    default executor, so nothing blocks the loop. Token and credential
-    callbacks may be defined with async def; they are awaited on this loop.
+    async-iterate pages and streams. Requests run natively on the event
+    loop over asyncio streams, with keep-alive connections pooled per
+    client. Token and credential callbacks may be defined with async def.
     """
 
     def __init__(
@@ -232,7 +233,7 @@ class AsyncTypeshipClient:
         max_retry_wait: float = DEFAULT_MAX_RETRY_WAIT,
         debug: Optional[Union[bool, Callable[[Dict[str, Any]], None]]] = None,
         default_headers: Optional[Dict[str, str]] = None,
-        transport: Optional[Transport] = None,
+        transport: Optional[Union[Transport, AsyncTransport]] = None,
         on_request: Optional[Callable[[str, str, Dict[str, str]], None]] = None,
         on_response: Optional[Callable[[int, Mapping[str, str], bytes], None]] = None,
         on_error: Optional[Callable[[BaseException, str, str], None]] = None,
@@ -292,7 +293,7 @@ class AsyncTypeshipClient:
 
     async def aclose(self) -> None:
         """Release pooled connections."""
-        self._core.close()
+        await self._core.aclose()
 
     async def __aenter__(self) -> "AsyncTypeshipClient":
         return self
