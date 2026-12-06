@@ -52,7 +52,7 @@
         "get"
       ],
       [
-        "spec_revisions_files",
+        "spec_revisions.files",
         "list"
       ],
       [
@@ -108,7 +108,7 @@
         "list"
       ],
       [
-        "generations_files",
+        "generations.files",
         "list"
       ],
       [
@@ -132,7 +132,7 @@
         "recover"
       ],
       [
-        "drafts_files",
+        "drafts.files",
         "list"
       ],
       [
