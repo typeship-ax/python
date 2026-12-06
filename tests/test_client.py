@@ -14,7 +14,7 @@ import json
 import unittest
 from typing import Any, Dict
 
-from typeship import BaseModel, NotFoundError, TypeshipClient
+from typeship import BaseModel, TypeshipClient, UnauthorizedError, ValidationError
 
 from ._stub import Reply, Stub
 
@@ -31,8 +31,8 @@ def plain(value: Any) -> Any:
 
 
 class ClientTest(unittest.TestCase):
-    def client(self, stub: Stub, credentials: Dict[str, Any]) -> TypeshipClient:
-        return TypeshipClient(base_url=stub.url, credentials=credentials, max_retries=0)
+    def client(self, stub: Stub, credentials: Dict[str, Any], **options: Any) -> TypeshipClient:
+        return TypeshipClient(base_url=stub.url, credentials=credentials, **{"max_retries": 0, **options})
 
     def test_client_constructs(self) -> None:
         with TypeshipClient(base_url="http://127.0.0.1:9", credentials={"apiKey": "test-token"}) as client:
@@ -45,6 +45,7 @@ class ClientTest(unittest.TestCase):
             result = client.projects.create(name="Parcel API", spec={"source": {"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}}}, targets=[{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}])
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/projects")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_specs_get(self) -> None:
@@ -54,6 +55,7 @@ class ClientTest(unittest.TestCase):
             result = client.specs.get("spec_2p8m4q7k1v9d6h3c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/specs/spec_2p8m4q7k1v9d6h3c")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_spec_revisions_get(self) -> None:
@@ -63,6 +65,7 @@ class ClientTest(unittest.TestCase):
             result = client.spec_revisions.get("srev_6m1q8v4k2p9d7h3c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/spec-revisions/srev_6m1q8v4k2p9d7h3c")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_targets_create(self) -> None:
@@ -72,6 +75,7 @@ class ClientTest(unittest.TestCase):
             result = client.targets.create(project_id="prj_4f8k2m7x9q1v6b3n", name="Parcel CLI", type="cli")
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/targets")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_deliveries_create(self) -> None:
@@ -81,6 +85,7 @@ class ClientTest(unittest.TestCase):
             result = client.deliveries.create(body={"target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}})
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/deliveries")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_generations_get(self) -> None:
@@ -90,6 +95,7 @@ class ClientTest(unittest.TestCase):
             result = client.generations.get("gen_7h2p5d9c3m8w1k6q")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/generations/gen_7h2p5d9c3m8w1k6q")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_drafts_get(self) -> None:
@@ -99,6 +105,7 @@ class ClientTest(unittest.TestCase):
             result = client.drafts.get("drf_3q7m1v8k2p5d9h4c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/drafts/drf_3q7m1v8k2p5d9h4c")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_releases_get(self) -> None:
@@ -108,6 +115,7 @@ class ClientTest(unittest.TestCase):
             result = client.releases.get("rel_7m2q8v4k1p9d5h6c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/releases/rel_7m2q8v4k1p9d5h6c")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_files_get(self) -> None:
@@ -117,6 +125,7 @@ class ClientTest(unittest.TestCase):
             result = client.files.get("file_4k8m2v7q1p9d5h6c")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/files/file_4k8m2v7q1p9d5h6c")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_packages_generate(self) -> None:
@@ -126,6 +135,7 @@ class ClientTest(unittest.TestCase):
             result = client.packages.generate(spec={"url": "https://typeship.dev/examples/petstore/openapi.yaml"}, target={"type": "cli"})
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/generate")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_organization_get(self) -> None:
@@ -135,6 +145,7 @@ class ClientTest(unittest.TestCase):
             result = client.organization.get()
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/organization")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
     def test_api_keys_get(self) -> None:
@@ -144,14 +155,19 @@ class ClientTest(unittest.TestCase):
             result = client.api_keys.get("apikey_2nY8mR6pQ4vK9cH3")
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/api-keys/apikey_2nY8mR6pQ4vK9cH3")
+        self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
         self.assertEqual(plain(result), json.loads(body))
 
-    def test_not_found_raises_not_found_error(self) -> None:
-        body = json.dumps({"message": "Not found"})
-        with Stub([Reply(404, body)]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
-            with self.assertRaises(NotFoundError) as raised:
+    def test_error_status_raises_its_class(self) -> None:
+        """HTTP 401 raises UnauthorizedError with the API's code and request id."""
+        body = json.dumps({"code": "test_error", "message": "expected failure", "request_id": "req_error_body_test"})
+        with Stub([Reply(401, body, {"Request-Id": "req_error_stale"})]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
+            with self.assertRaises(UnauthorizedError) as raised:
                 client.organization.get()
-        self.assertEqual(raised.exception.status, 404)
+        self.assertEqual(raised.exception.status, 401)
+        self.assertEqual(raised.exception.code, "test_error")
+        self.assertEqual(raised.exception.request_id, "req_error_body_test")
+        self.assertIn("expected failure", str(raised.exception))
         self.assertEqual(len(stub.requests), 1)
 
     def test_pagination_walks_two_pages(self) -> None:
@@ -163,8 +179,44 @@ class ClientTest(unittest.TestCase):
         with Stub(replies) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
             items = list(client.projects.list())
         self.assertEqual(len(items), 2)
-        self.assertGreaterEqual(len(stub.requests), 2)
-        self.assertEqual(stub.requests[1].query.get("cursor"), "cursor_test_2")
+        self.assertEqual(len(stub.requests), 2)
+        self.assertEqual(stub.requests[1].query.get("cursor"), ["cursor_test_2"])
+
+    def test_retryable_status_is_retried(self) -> None:
+        """A 429 with Retry-After: 0 is retried once, then the call succeeds."""
+        replies = [
+            Reply(429, json.dumps({"code": "rate_limited"}), {"Retry-After": "0"}),
+            Reply(200, json.dumps({"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})),
+        ]
+        with Stub(replies) as stub, self.client(stub, {"apiKey": "test-token"}, max_retries=1) as client:
+            result = client.projects.get("prj_4f8k2m7x9q1v6b3n")
+        self.assertEqual(len(stub.requests), 2)
+        self.assertEqual(plain(result), json.loads("{\"id\":\"prj_4f8k2m7x9q1v6b3n\",\"object\":\"project\",\"name\":\"example\",\"spec_id\":\"spec_2p8m4q7k1v9d6h3c\",\"auto_generate\":true,\"config\":{\"globals\":[\"example\"],\"include\":[\"example\"],\"exclude\":[\"example\"],\"retries\":{\"max_retries\":1,\"statuses\":[1],\"initial_delay_ms\":1,\"max_delay_ms\":1,\"retry_non_idempotent\":true,\"idempotency_header\":\"Idempotency-Key\",\"disabled\":true,\"operations\":{}},\"pagination\":{},\"naming\":{\"operations\":{},\"resources\":{},\"models\":{},\"client\":\"example\"},\"auth\":{\"oauth_server\":{\"issuer\":\"https://example.com\",\"discovery_url\":\"https://example.com\",\"authorization_url\":\"https://example.com\",\"token_url\":\"https://example.com\",\"device_authorization_url\":\"https://example.com\",\"scopes\":[\"S123\"],\"audience\":\"example\",\"resource\":\"https://example.com\"},\"oauth_applications\":{},\"oauth_application\":\"example\",\"identity_verification\":{\"subject_field\":\"/id\",\"account_field\":\"/account_id\",\"organization_field\":\"/organization_id\"},\"approval_url\":\"https://example.com\",\"environments\":{},\"credential_variables\":{},\"credential_parameters\":{}},\"cli\":{\"command_name\":\"example\",\"changelog_url\":\"https://example.com\",\"support_url\":\"https://example.com\",\"mcp_url\":\"https://example.com\",\"skills_repo\":\"example\"},\"mcp\":{\"registry_name\":\"example\",\"access\":{\"issuer\":\"https://example.com\",\"resource\":\"https://example.com\",\"jwks_url\":\"https://example.com\",\"scopes\":[\"example\"]},\"tool_mode\":\"auto\",\"instructions\":\"Hello, world!\",\"tool_descriptions\":{},\"reference_resolvers\":{}},\"readme\":{\"quickstart_operation\":\"example\"},\"package\":{\"title\":\"Hello, world\",\"homepage\":\"https://example.com\",\"license\":\"example\",\"license_text\":\"example\",\"copyright\":\"example\",\"go_package_name\":\"example\"},\"docs_url\":\"https://example.com\",\"docs_index_url\":\"https://example.com\"},\"created_at\":\"2026-01-15T12:00:00Z\",\"updated_at\":\"2026-01-15T12:00:00Z\",\"request_id\":\"req_3k8m1v6q9p2d7h4c\"}"))
+
+    def test_retried_write_reuses_one_generated_key(self) -> None:
+        """A 500 on a keyed write is retried with the same generated idempotency-key."""
+        replies = [
+            Reply(500, json.dumps({"code": "temporary_failure"}), {"Retry-After": "0"}),
+            Reply(201, json.dumps({"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "name": "example", "spec_id": "spec_2p8m4q7k1v9d6h3c", "auto_generate": True, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_server": {"issuer": "https://example.com", "discovery_url": "https://example.com", "authorization_url": "https://example.com", "token_url": "https://example.com", "device_authorization_url": "https://example.com", "scopes": ["S123"], "audience": "example", "resource": "https://example.com"}, "oauth_applications": {}, "oauth_application": "example", "identity_verification": {"subject_field": "/id", "account_field": "/account_id", "organization_field": "/organization_id"}, "approval_url": "https://example.com", "environments": {}, "credential_variables": {}, "credential_parameters": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example"}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})),
+        ]
+        with Stub(replies) as stub, self.client(stub, {"apiKey": "test-token"}, max_retries=1) as client:
+            client.projects.create(name="Parcel API", spec={"source": {"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}}}, targets=[{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}])
+        self.assertEqual(len(stub.requests), 2)
+        keys = stub.requests[0].headers.get("idempotency-key") or []
+        self.assertEqual(len(keys), 1)
+        self.assertRegex(keys[0], r"^[0-9a-f-]{36}$")
+        self.assertEqual(stub.requests[1].headers.get("idempotency-key"), keys)
+
+    def test_validation_accepts_a_conforming_body(self) -> None:
+        with Stub([Reply(200, json.dumps({"id": "prj_4f8k2m7x9q1v6b3n", "object": "project", "deleted": True, "request_id": "req_3k8m1v6q9p2d7h4c"}))]) as stub, self.client(stub, {"apiKey": "test-token"}, validate=True) as client:
+            result = client.projects.delete("prj_4f8k2m7x9q1v6b3n")
+        self.assertEqual(plain(result), json.loads("{\"id\":\"prj_4f8k2m7x9q1v6b3n\",\"object\":\"project\",\"deleted\":true,\"request_id\":\"req_3k8m1v6q9p2d7h4c\"}"))
+
+    def test_validation_catches_a_drifted_body(self) -> None:
+        with Stub([Reply(200, json.dumps("__invalid_value__"))]) as stub, self.client(stub, {"apiKey": "test-token"}, validate=True) as client:
+            with self.assertRaises(ValidationError) as raised:
+                client.projects.delete("prj_4f8k2m7x9q1v6b3n")
+        self.assertEqual(raised.exception.direction, "response")
 
 
 if __name__ == "__main__":

@@ -2320,6 +2320,46 @@ class DraftResponse(BaseModel):
     checks: List[PackageCheck]
 
 
+class DraftConflictDecisionVariant1Param(TypedDict):
+    path: str
+    # Keep that version of the file exactly. Keeping an absent version deletes the path.
+    keep: Literal["yours", "generated"]
+
+
+GitFileModeParam = Literal["100644", "100755", "120000"]
+
+
+class DraftConflictDecisionVariant2Param(TypedDict):
+    path: str
+    keep: Literal["content"]
+    # Final file text, stored as UTF-8. An empty string creates an empty file.
+    content: str
+    mode: GitFileModeParam
+
+
+class DraftConflictDecisionVariant3Param(TypedDict):
+    path: str
+    keep: Literal["content"]
+    # Final file bytes as canonical base64, for binary files.
+    content_base64: str
+    mode: GitFileModeParam
+
+
+class DraftConflictDecisionVariant4Param(TypedDict):
+    path: str
+    keep: Literal["content"]
+    # Delete this file.
+    content: None
+
+
+DraftConflictDecisionParam = Union[
+    DraftConflictDecisionVariant1Param,
+    DraftConflictDecisionVariant2Param,
+    DraftConflictDecisionVariant3Param,
+    DraftConflictDecisionVariant4Param,
+]
+
+
 class DraftFileConflict(BaseModel):
     # Why the Draft needs a decision. no_common_version: there is no last merged version to compare,
     # such as the first Draft of an adopted package. file_ownership: generated output collides with
@@ -2386,46 +2426,6 @@ class DraftFileList(BaseModel):
     has_more: bool
     next_cursor: Optional[str]
     request_id: RequestId
-
-
-class DraftConflictDecisionVariant1Param(TypedDict):
-    path: str
-    # Keep that version of the file exactly. Keeping an absent version deletes the path.
-    keep: Literal["yours", "generated"]
-
-
-GitFileModeParam = Literal["100644", "100755", "120000"]
-
-
-class DraftConflictDecisionVariant2Param(TypedDict):
-    path: str
-    keep: Literal["content"]
-    # Final file text, stored as UTF-8. An empty string creates an empty file.
-    content: str
-    mode: GitFileModeParam
-
-
-class DraftConflictDecisionVariant3Param(TypedDict):
-    path: str
-    keep: Literal["content"]
-    # Final file bytes as canonical base64, for binary files.
-    content_base64: str
-    mode: GitFileModeParam
-
-
-class DraftConflictDecisionVariant4Param(TypedDict):
-    path: str
-    keep: Literal["content"]
-    # Delete this file.
-    content: None
-
-
-DraftConflictDecisionParam = Union[
-    DraftConflictDecisionVariant1Param,
-    DraftConflictDecisionVariant2Param,
-    DraftConflictDecisionVariant3Param,
-    DraftConflictDecisionVariant4Param,
-]
 
 
 DraftStatusParam = Literal["idle", "working", "action_required", "ready", "merged"]
@@ -2800,17 +2800,17 @@ __all__ = [
     "DraftResponseChanges",
     "DraftResponsePullRequestVariant1",
     "DraftResponse",
-    "DraftFileConflict",
-    "DraftFileHistory",
-    "DraftFileSides",
-    "DraftFile",
-    "DraftFileList",
     "DraftConflictDecisionVariant1Param",
     "GitFileModeParam",
     "DraftConflictDecisionVariant2Param",
     "DraftConflictDecisionVariant3Param",
     "DraftConflictDecisionVariant4Param",
     "DraftConflictDecisionParam",
+    "DraftFileConflict",
+    "DraftFileHistory",
+    "DraftFileSides",
+    "DraftFile",
+    "DraftFileList",
     "DraftStatusParam",
     "ReleaseList",
     "FileResponse",

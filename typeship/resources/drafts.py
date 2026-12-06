@@ -182,6 +182,90 @@ class DraftsResource:
         )
         return cast(DraftResponse, _response)
 
+    def resolve(
+        self,
+        draft_id: DraftId,
+        *,
+        expected_head_sha: str,
+        resolutions: List[DraftConflictDecisionParam],
+        request_options: Optional[RequestOptions] = None,
+    ) -> DraftResponse:
+        """Resolve Draft conflicts
+
+        Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
+        content as text or, for binary files, base64. Choosing generated for a customized path
+        replaces it with the generated file, or deletes a Draft-only file.
+
+        Conflict decisions are saved together and can be replaced until applied. Choosing
+        generated for customized paths commits those changes together on the Draft branch.
+        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
+        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
+        match the Draft change nothing.
+
+        POST /drafts/{draft_id}/resolve
+
+        Args:
+            expected_head_sha: The Draft's head_sha. A newer Draft commit returns 409
+                resource_changed without saving.
+            resolutions: Unique current conflict or customized paths. Choose generated
+                to discard a customization, including a Draft-only file. Final file
+                content must total at most 2 MiB. Decisions apply together or not at
+                all.
+        """
+        _body: Dict[str, Any] = {
+            "expected_head_sha": expected_head_sha,
+            "resolutions": resolutions,
+        }
+        _response = self._core.request(
+            "POST",
+            f"/drafts/{_quote(str(draft_id), safe='')}/resolve",
+            body=_body,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="drafts.resolve",
+            cast_to=DraftResponse,
+        )
+        return cast(DraftResponse, _response)
+
+    def recover(
+        self,
+        draft_id: DraftId,
+        *,
+        expected_default_sha: str,
+        expected_head_sha: Optional[str],
+        request_options: Optional[RequestOptions] = None,
+    ) -> DraftResponse:
+        """Recover a Draft's history
+
+        When the Draft has status `action_required` and reason `history_rewritten`, review
+        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
+        `history_recovery` revisions. Approval saves the recovery without changing Git and
+        returns the Draft; the next generation rebuilds it from the rewritten default branch.
+        The previous Draft branch stays available, and overlapping code comes back as conflicts
+        to resolve. A rewritten Draft branch alone needs no approval.
+
+        POST /drafts/{draft_id}/recover
+
+        Args:
+            expected_default_sha: The Draft's history_recovery.default_sha.
+            expected_head_sha: The Draft's history_recovery.head_sha; null when the
+                Draft branch is absent.
+        """
+        _body: Dict[str, Any] = {
+            "expected_default_sha": expected_default_sha,
+            "expected_head_sha": expected_head_sha,
+        }
+        _response = self._core.request(
+            "POST",
+            f"/drafts/{_quote(str(draft_id), safe='')}/recover",
+            body=_body,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="drafts.recover",
+            cast_to=DraftResponse,
+        )
+        return cast(DraftResponse, _response)
+
     def list_files(
         self,
         draft_id: DraftId,
@@ -267,90 +351,6 @@ class DraftsResource:
             cast_to=DraftFileList,
         )
         return cast(DraftFileList, _response)
-
-    def resolve(
-        self,
-        draft_id: DraftId,
-        *,
-        expected_head_sha: str,
-        resolutions: List[DraftConflictDecisionParam],
-        request_options: Optional[RequestOptions] = None,
-    ) -> DraftResponse:
-        """Resolve Draft conflicts
-
-        Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
-        content as text or, for binary files, base64. Choosing generated for a customized path
-        replaces it with the generated file, or deletes a Draft-only file.
-
-        Conflict decisions are saved together and can be replaced until applied. Choosing
-        generated for customized paths commits those changes together on the Draft branch.
-        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
-        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
-        match the Draft change nothing.
-
-        POST /drafts/{draft_id}/resolve
-
-        Args:
-            expected_head_sha: The Draft's head_sha. A newer Draft commit returns 409
-                resource_changed without saving.
-            resolutions: Unique current conflict or customized paths. Choose generated
-                to discard a customization, including a Draft-only file. Final file
-                content must total at most 2 MiB. Decisions apply together or not at
-                all.
-        """
-        _body: Dict[str, Any] = {
-            "expected_head_sha": expected_head_sha,
-            "resolutions": resolutions,
-        }
-        _response = self._core.request(
-            "POST",
-            f"/drafts/{_quote(str(draft_id), safe='')}/resolve",
-            body=_body,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="drafts.resolve",
-            cast_to=DraftResponse,
-        )
-        return cast(DraftResponse, _response)
-
-    def recover(
-        self,
-        draft_id: DraftId,
-        *,
-        expected_default_sha: str,
-        expected_head_sha: Optional[str],
-        request_options: Optional[RequestOptions] = None,
-    ) -> DraftResponse:
-        """Recover a Draft's history
-
-        When the Draft has status `action_required` and reason `history_rewritten`, review
-        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
-        `history_recovery` revisions. Approval saves the recovery without changing Git and
-        returns the Draft; the next generation rebuilds it from the rewritten default branch.
-        The previous Draft branch stays available, and overlapping code comes back as conflicts
-        to resolve. A rewritten Draft branch alone needs no approval.
-
-        POST /drafts/{draft_id}/recover
-
-        Args:
-            expected_default_sha: The Draft's history_recovery.default_sha.
-            expected_head_sha: The Draft's history_recovery.head_sha; null when the
-                Draft branch is absent.
-        """
-        _body: Dict[str, Any] = {
-            "expected_default_sha": expected_default_sha,
-            "expected_head_sha": expected_head_sha,
-        }
-        _response = self._core.request(
-            "POST",
-            f"/drafts/{_quote(str(draft_id), safe='')}/recover",
-            body=_body,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="drafts.recover",
-            cast_to=DraftResponse,
-        )
-        return cast(DraftResponse, _response)
 
 
 class AsyncDraftsResource:
@@ -523,6 +523,90 @@ class AsyncDraftsResource:
         )
         return cast(DraftResponse, _response)
 
+    async def resolve(
+        self,
+        draft_id: DraftId,
+        *,
+        expected_head_sha: str,
+        resolutions: List[DraftConflictDecisionParam],
+        request_options: Optional[RequestOptions] = None,
+    ) -> DraftResponse:
+        """Resolve Draft conflicts
+
+        Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
+        content as text or, for binary files, base64. Choosing generated for a customized path
+        replaces it with the generated file, or deletes a Draft-only file.
+
+        Conflict decisions are saved together and can be replaced until applied. Choosing
+        generated for customized paths commits those changes together on the Draft branch.
+        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
+        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
+        match the Draft change nothing.
+
+        POST /drafts/{draft_id}/resolve
+
+        Args:
+            expected_head_sha: The Draft's head_sha. A newer Draft commit returns 409
+                resource_changed without saving.
+            resolutions: Unique current conflict or customized paths. Choose generated
+                to discard a customization, including a Draft-only file. Final file
+                content must total at most 2 MiB. Decisions apply together or not at
+                all.
+        """
+        _body: Dict[str, Any] = {
+            "expected_head_sha": expected_head_sha,
+            "resolutions": resolutions,
+        }
+        _response = await self._core.arequest(
+            "POST",
+            f"/drafts/{_quote(str(draft_id), safe='')}/resolve",
+            body=_body,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="drafts.resolve",
+            cast_to=DraftResponse,
+        )
+        return cast(DraftResponse, _response)
+
+    async def recover(
+        self,
+        draft_id: DraftId,
+        *,
+        expected_default_sha: str,
+        expected_head_sha: Optional[str],
+        request_options: Optional[RequestOptions] = None,
+    ) -> DraftResponse:
+        """Recover a Draft's history
+
+        When the Draft has status `action_required` and reason `history_rewritten`, review
+        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
+        `history_recovery` revisions. Approval saves the recovery without changing Git and
+        returns the Draft; the next generation rebuilds it from the rewritten default branch.
+        The previous Draft branch stays available, and overlapping code comes back as conflicts
+        to resolve. A rewritten Draft branch alone needs no approval.
+
+        POST /drafts/{draft_id}/recover
+
+        Args:
+            expected_default_sha: The Draft's history_recovery.default_sha.
+            expected_head_sha: The Draft's history_recovery.head_sha; null when the
+                Draft branch is absent.
+        """
+        _body: Dict[str, Any] = {
+            "expected_default_sha": expected_default_sha,
+            "expected_head_sha": expected_head_sha,
+        }
+        _response = await self._core.arequest(
+            "POST",
+            f"/drafts/{_quote(str(draft_id), safe='')}/recover",
+            body=_body,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="drafts.recover",
+            cast_to=DraftResponse,
+        )
+        return cast(DraftResponse, _response)
+
     def list_files(
         self,
         draft_id: DraftId,
@@ -608,87 +692,3 @@ class AsyncDraftsResource:
             cast_to=DraftFileList,
         )
         return cast(DraftFileList, _response)
-
-    async def resolve(
-        self,
-        draft_id: DraftId,
-        *,
-        expected_head_sha: str,
-        resolutions: List[DraftConflictDecisionParam],
-        request_options: Optional[RequestOptions] = None,
-    ) -> DraftResponse:
-        """Resolve Draft conflicts
-
-        Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
-        content as text or, for binary files, base64. Choosing generated for a customized path
-        replaces it with the generated file, or deletes a Draft-only file.
-
-        Conflict decisions are saved together and can be replaced until applied. Choosing
-        generated for customized paths commits those changes together on the Draft branch.
-        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
-        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
-        match the Draft change nothing.
-
-        POST /drafts/{draft_id}/resolve
-
-        Args:
-            expected_head_sha: The Draft's head_sha. A newer Draft commit returns 409
-                resource_changed without saving.
-            resolutions: Unique current conflict or customized paths. Choose generated
-                to discard a customization, including a Draft-only file. Final file
-                content must total at most 2 MiB. Decisions apply together or not at
-                all.
-        """
-        _body: Dict[str, Any] = {
-            "expected_head_sha": expected_head_sha,
-            "resolutions": resolutions,
-        }
-        _response = await self._core.arequest(
-            "POST",
-            f"/drafts/{_quote(str(draft_id), safe='')}/resolve",
-            body=_body,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="drafts.resolve",
-            cast_to=DraftResponse,
-        )
-        return cast(DraftResponse, _response)
-
-    async def recover(
-        self,
-        draft_id: DraftId,
-        *,
-        expected_default_sha: str,
-        expected_head_sha: Optional[str],
-        request_options: Optional[RequestOptions] = None,
-    ) -> DraftResponse:
-        """Recover a Draft's history
-
-        When the Draft has status `action_required` and reason `history_rewritten`, review
-        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
-        `history_recovery` revisions. Approval saves the recovery without changing Git and
-        returns the Draft; the next generation rebuilds it from the rewritten default branch.
-        The previous Draft branch stays available, and overlapping code comes back as conflicts
-        to resolve. A rewritten Draft branch alone needs no approval.
-
-        POST /drafts/{draft_id}/recover
-
-        Args:
-            expected_default_sha: The Draft's history_recovery.default_sha.
-            expected_head_sha: The Draft's history_recovery.head_sha; null when the
-                Draft branch is absent.
-        """
-        _body: Dict[str, Any] = {
-            "expected_default_sha": expected_default_sha,
-            "expected_head_sha": expected_head_sha,
-        }
-        _response = await self._core.arequest(
-            "POST",
-            f"/drafts/{_quote(str(draft_id), safe='')}/recover",
-            body=_body,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="drafts.recover",
-            cast_to=DraftResponse,
-        )
-        return cast(DraftResponse, _response)

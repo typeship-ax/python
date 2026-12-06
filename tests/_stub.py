@@ -22,18 +22,26 @@ class Reply(NamedTuple):
 class Request(NamedTuple):
     method: str
     path: str
-    query: Dict[str, str]
-    headers: Dict[str, str]
+    #: Every value of each query parameter and (lowercase) header, in order.
+    query: Dict[str, List[str]]
+    headers: Dict[str, List[str]]
     body: bytes
 
 
+#: How many requests past its replies a stub still answers with the last one.
+REPEATS = 3
+
+
 class Stub:
-    """Answers each request with the next reply (the last one repeats) and
-    records what it received. Use as a context manager."""
+    """Answers each request with the next reply (the last one repeats a few
+    times) and records what it received. Use as a context manager. A client
+    that keeps calling past that, such as a walk that never stops, gets a 400
+    and leaving the context fails the test instead of it hanging."""
 
     def __init__(self, replies: List[Reply]) -> None:
         self.replies = replies
         self.requests: List[Request] = []
+        self.unexpected: Optional[str] = None
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -41,10 +49,18 @@ class Stub:
                 length = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(length) if length else b""
                 parts = urlsplit(self.path)
-                query = {key: values[0] for key, values in parse_qs(parts.query).items()}
-                headers = {key.lower(): value for key, value in self.headers.items()}
+                query = parse_qs(parts.query, keep_blank_values=True)
+                headers: Dict[str, List[str]] = {}
+                for key, value in self.headers.items():
+                    headers.setdefault(key.lower(), []).append(value)
                 stub.requests.append(Request(self.command, unquote(parts.path), query, headers, body))
-                reply = stub.replies[min(len(stub.requests), len(stub.replies)) - 1]
+                count = len(stub.requests)
+                if count > len(stub.replies) + REPEATS:
+                    if stub.unexpected is None:
+                        stub.unexpected = "unexpected request %d (%s %s): the stub has %d replies" % (count, self.command, parts.path, len(stub.replies))
+                    reply = Reply(400, '{"message":"unexpected request"}')
+                else:
+                    reply = stub.replies[min(count, len(stub.replies)) - 1]
                 payload = reply.body.replace(STUB_URL, stub.url).encode("utf-8")
                 self.send_response(reply.status)
                 self.send_header("Content-Type", "application/json")
@@ -72,3 +88,5 @@ class Stub:
         self._server.shutdown()
         self._server.server_close()
         self._thread.join()
+        if self.unexpected is not None:
+            raise AssertionError(self.unexpected)

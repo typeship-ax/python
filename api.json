@@ -125,15 +125,15 @@
       ],
       [
         "drafts",
-        "list_files"
-      ],
-      [
-        "drafts",
         "resolve"
       ],
       [
         "drafts",
         "recover"
+      ],
+      [
+        "drafts",
+        "list_files"
       ],
       [
         "releases",
@@ -506,17 +506,6 @@
       },
       {
         "resource": "drafts",
-        "method": "listFiles",
-        "command": [
-          "drafts",
-          "list-files"
-        ],
-        "tool": "drafts_list_files",
-        "httpMethod": "GET",
-        "path": "/drafts/{draft_id}/files"
-      },
-      {
-        "resource": "drafts",
         "method": "resolve",
         "command": [
           "drafts",
@@ -536,6 +525,17 @@
         "tool": "drafts_recover",
         "httpMethod": "POST",
         "path": "/drafts/{draft_id}/recover"
+      },
+      {
+        "resource": "drafts",
+        "method": "listFiles",
+        "command": [
+          "drafts",
+          "list-files"
+        ],
+        "tool": "drafts_list_files",
+        "httpMethod": "GET",
+        "path": "/drafts/{draft_id}/files"
       },
       {
         "resource": "releases",
@@ -10645,250 +10645,6 @@
       }
     },
     {
-      "operation": "drafts.listFiles",
-      "signature": "client.drafts.list_files(draft_id, *, filter=None, limit=None, cursor=None)",
-      "method": "GET",
-      "path": "/drafts/{draft_id}/files",
-      "summary": "List a Draft's files",
-      "description": "Lists the Draft's files that differ from the last merged package or need a conflict decision, ordered by path, without file content. Each conflict names its kind, the saved decision, and the sides you can read with getFile. With `filter=history`, lists files affected by a default-branch history rewrite; the list is empty when none is pending.\n\nReturns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.",
-      "safety": "read",
-      "auth": "required",
-      "security": [
-        {
-          "apiKey": []
-        }
-      ],
-      "paginated": true,
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "draft_id": {
-            "description": "Unique identifier for a Draft.",
-            "examples": [
-              "drf_3q7m1v8k2p5d9h4c"
-            ],
-            "pattern": "^drf_[a-z0-9]{16}$",
-            "type": "string"
-          },
-          "filter": {
-            "enum": [
-              "conflicted",
-              "customized",
-              "history"
-            ],
-            "type": "string",
-            "description": "conflicted: conflicts only. customized: files that differ from the last merged package. history: files affected by a default-branch history rewrite. Omit for conflicted and customized files."
-          },
-          "limit": {
-            "default": 20,
-            "minimum": 1,
-            "maximum": 100,
-            "type": "integer",
-            "description": "Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. Default: 20."
-          },
-          "cursor": {
-            "minLength": 1,
-            "maxLength": 2048,
-            "pattern": "^[A-Za-z0-9_-]+$",
-            "type": "string",
-            "description": "Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests."
-          }
-        },
-        "required": [
-          "draft_id"
-        ]
-      },
-      "output_schema": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "properties": {
-                "object": {
-                  "const": "draft_file",
-                  "type": "string"
-                },
-                "path": {
-                  "description": "Path relative to the Target's package directory.",
-                  "type": "string"
-                },
-                "customization": {
-                  "enum": [
-                    "added",
-                    "edited",
-                    "deleted",
-                    "mode_changed",
-                    null
-                  ],
-                  "description": "How the Draft differs from the last merged package at this path; null when it does not.",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "conflict": {
-                  "anyOf": [
-                    {
-                      "properties": {
-                        "type": {
-                          "enum": [
-                            "no_common_version",
-                            "file_ownership",
-                            "yours_deleted_generated_changed",
-                            "generated_deleted_yours_changed",
-                            "overlapping_text",
-                            "too_large_to_merge",
-                            "binary_changed",
-                            "file_mode_changed"
-                          ],
-                          "description": "Why the Draft needs a decision. no_common_version: there is no last merged version to compare, such as the first Draft of an adopted package. file_ownership: generated output collides with a file you added. yours_deleted_generated_changed and generated_deleted_yours_changed: one side deleted a file the other changed. overlapping_text: both sides edited the same lines. too_large_to_merge: the file has too many changed lines to merge line by line. binary_changed and file_mode_changed: both sides changed binary content or the file mode.",
-                          "type": "string"
-                        },
-                        "source": {
-                          "enum": [
-                            "generation",
-                            "default_branch",
-                            "previous_draft"
-                          ],
-                          "description": "Where the code in this Draft comes from: newly generated files, commits on the default branch, or edits from a Draft whose branch was rebased, reset, or deleted. Typeship may find another conflict after these decisions are applied.",
-                          "type": "string"
-                        },
-                        "decision": {
-                          "enum": [
-                            "yours",
-                            "generated",
-                            "content",
-                            null
-                          ],
-                          "description": "Decision saved for this conflict on head_sha; null when none. Typeship continues when every conflict has a decision.",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "history": {
-                  "anyOf": [
-                    {
-                      "properties": {
-                        "change": {
-                          "enum": [
-                            "added",
-                            "edited",
-                            "deleted",
-                            "mode_changed",
-                            null
-                          ],
-                          "description": "How the rewritten default branch differs from the last merged package; null when only the Draft differs.",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "draft_differs": {
-                          "description": "The Draft branch has a different version than the rewritten default branch. Recovery carries the Draft version forward.",
-                          "type": "boolean"
-                        }
-                      },
-                      "type": "object"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "sides": {
-                  "description": "File IDs to read with getFile for a conflict or history file; null for other customized files.",
-                  "anyOf": [
-                    {
-                      "description": "File IDs for each side of a conflict or history comparison. null means the file is absent on that side.",
-                      "properties": {
-                        "base": {
-                          "anyOf": [
-                            {
-                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
-                              "examples": [
-                                "file_4k8m2v7q1p9d5h6c"
-                              ],
-                              "pattern": "^file_[a-z0-9]{16}$",
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "yours": {
-                          "anyOf": [
-                            {
-                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
-                              "examples": [
-                                "file_4k8m2v7q1p9d5h6c"
-                              ],
-                              "pattern": "^file_[a-z0-9]{16}$",
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "generated": {
-                          "anyOf": [
-                            {
-                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
-                              "examples": [
-                                "file_4k8m2v7q1p9d5h6c"
-                              ],
-                              "pattern": "^file_[a-z0-9]{16}$",
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              },
-              "type": "object"
-            }
-          },
-          "hasMore": {
-            "type": "boolean",
-            "description": "Whether another page exists"
-          },
-          "nextPage": {
-            "type": "object",
-            "description": "Arguments that fetch the next page; pass them to this tool",
-            "additionalProperties": true
-          },
-          "truncated": {
-            "type": "object",
-            "description": "Present when the page was cut to fit the result size cap: how many items were omitted and how to get them",
-            "additionalProperties": true
-          }
-        }
-      },
-      "example_arguments": {
-        "draft_id": "drf_3q7m1v8k2p5d9h4c"
-      }
-    },
-    {
       "operation": "drafts.resolve",
       "signature": "client.drafts.resolve(draft_id, *, expected_head_sha, resolutions)",
       "method": "POST",
@@ -11588,6 +11344,250 @@
         "draft_id": "drf_3q7m1v8k2p5d9h4c",
         "expected_default_sha": "89abcdef0123456789abcdef0123456789abcdef",
         "expected_head_sha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "operation": "drafts.listFiles",
+      "signature": "client.drafts.list_files(draft_id, *, filter=None, limit=None, cursor=None)",
+      "method": "GET",
+      "path": "/drafts/{draft_id}/files",
+      "summary": "List a Draft's files",
+      "description": "Lists the Draft's files that differ from the last merged package or need a conflict decision, ordered by path, without file content. Each conflict names its kind, the saved decision, and the sides you can read with getFile. With `filter=history`, lists files affected by a default-branch history rewrite; the list is empty when none is pending.\n\nReturns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.",
+      "safety": "read",
+      "auth": "required",
+      "security": [
+        {
+          "apiKey": []
+        }
+      ],
+      "paginated": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_id": {
+            "description": "Unique identifier for a Draft.",
+            "examples": [
+              "drf_3q7m1v8k2p5d9h4c"
+            ],
+            "pattern": "^drf_[a-z0-9]{16}$",
+            "type": "string"
+          },
+          "filter": {
+            "enum": [
+              "conflicted",
+              "customized",
+              "history"
+            ],
+            "type": "string",
+            "description": "conflicted: conflicts only. customized: files that differ from the last merged package. history: files affected by a default-branch history rewrite. Omit for conflicted and customized files."
+          },
+          "limit": {
+            "default": 20,
+            "minimum": 1,
+            "maximum": 100,
+            "type": "integer",
+            "description": "Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. Default: 20."
+          },
+          "cursor": {
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "description": "Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests."
+          }
+        },
+        "required": [
+          "draft_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "object": {
+                  "const": "draft_file",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path relative to the Target's package directory.",
+                  "type": "string"
+                },
+                "customization": {
+                  "enum": [
+                    "added",
+                    "edited",
+                    "deleted",
+                    "mode_changed",
+                    null
+                  ],
+                  "description": "How the Draft differs from the last merged package at this path; null when it does not.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "conflict": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "no_common_version",
+                            "file_ownership",
+                            "yours_deleted_generated_changed",
+                            "generated_deleted_yours_changed",
+                            "overlapping_text",
+                            "too_large_to_merge",
+                            "binary_changed",
+                            "file_mode_changed"
+                          ],
+                          "description": "Why the Draft needs a decision. no_common_version: there is no last merged version to compare, such as the first Draft of an adopted package. file_ownership: generated output collides with a file you added. yours_deleted_generated_changed and generated_deleted_yours_changed: one side deleted a file the other changed. overlapping_text: both sides edited the same lines. too_large_to_merge: the file has too many changed lines to merge line by line. binary_changed and file_mode_changed: both sides changed binary content or the file mode.",
+                          "type": "string"
+                        },
+                        "source": {
+                          "enum": [
+                            "generation",
+                            "default_branch",
+                            "previous_draft"
+                          ],
+                          "description": "Where the code in this Draft comes from: newly generated files, commits on the default branch, or edits from a Draft whose branch was rebased, reset, or deleted. Typeship may find another conflict after these decisions are applied.",
+                          "type": "string"
+                        },
+                        "decision": {
+                          "enum": [
+                            "yours",
+                            "generated",
+                            "content",
+                            null
+                          ],
+                          "description": "Decision saved for this conflict on head_sha; null when none. Typeship continues when every conflict has a decision.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "history": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "change": {
+                          "enum": [
+                            "added",
+                            "edited",
+                            "deleted",
+                            "mode_changed",
+                            null
+                          ],
+                          "description": "How the rewritten default branch differs from the last merged package; null when only the Draft differs.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "draft_differs": {
+                          "description": "The Draft branch has a different version than the rewritten default branch. Recovery carries the Draft version forward.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sides": {
+                  "description": "File IDs to read with getFile for a conflict or history file; null for other customized files.",
+                  "anyOf": [
+                    {
+                      "description": "File IDs for each side of a conflict or history comparison. null means the file is absent on that side.",
+                      "properties": {
+                        "base": {
+                          "anyOf": [
+                            {
+                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
+                              "examples": [
+                                "file_4k8m2v7q1p9d5h6c"
+                              ],
+                              "pattern": "^file_[a-z0-9]{16}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "yours": {
+                          "anyOf": [
+                            {
+                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
+                              "examples": [
+                                "file_4k8m2v7q1p9d5h6c"
+                              ],
+                              "pattern": "^file_[a-z0-9]{16}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "generated": {
+                          "anyOf": [
+                            {
+                              "description": "Unique identifier for one immutable file snapshot. An ID always returns the same bytes: a Spec Revision, a Generation, and each Draft side name their own file IDs, and a new Draft commit gets new IDs.",
+                              "examples": [
+                                "file_4k8m2v7q1p9d5h6c"
+                              ],
+                              "pattern": "^file_[a-z0-9]{16}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether another page exists"
+          },
+          "nextPage": {
+            "type": "object",
+            "description": "Arguments that fetch the next page; pass them to this tool",
+            "additionalProperties": true
+          },
+          "truncated": {
+            "type": "object",
+            "description": "Present when the page was cut to fit the result size cap: how many items were omitted and how to get them",
+            "additionalProperties": true
+          }
+        }
+      },
+      "example_arguments": {
+        "draft_id": "drf_3q7m1v8k2p5d9h4c"
       }
     },
     {

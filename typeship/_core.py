@@ -77,7 +77,8 @@ class RequestOptions(TypedDict, total=False):
 
     timeout: float
     max_retries: int
-    headers: Mapping[str, str]
+    #: A None value is skipped, leaving the client's own header in place.
+    headers: Mapping[str, Optional[str]]
     #: Receives this call's ResponseMeta once a response arrives, whether the
     #: call succeeded or failed.
     on_response: Callable[[ResponseMeta], None]
@@ -247,11 +248,12 @@ def delimited(value: Any, separator: str) -> Any:
     )
 
 
-def _encode_deep(params: Mapping[str, Any]) -> List[Tuple[str, str]]:
+def _encode_deep(params: Mapping[str, Any], deep_object: Sequence[str] = ()) -> List[Tuple[str, str]]:
     """Nested values as bracketed pairs: {"created": {"gte": 5}} -> created[gte]=5.
 
-    Top-level lists repeat the key (expand=a&expand=b) rather than indexing,
-    matching how most APIs read repeated query parameters.
+    A top-level list repeats its key (ids=a&ids=b), OpenAPI's form/explode
+    default, unless the parameter is a deepObject, whose items are indexed
+    (expand[0]=a&expand[1]=b, as Stripe reads them).
     """
     out: List[Tuple[str, str]] = []
 
@@ -272,7 +274,7 @@ def _encode_deep(params: Mapping[str, Any]) -> List[Tuple[str, str]]:
             out.append((key, str(value)))
 
     for key, value in params.items():
-        add(key, value, True)
+        add(key, value, key not in deep_object)
     return out
 
 
@@ -494,6 +496,7 @@ class HttpCore:
         body_kind: str = "json",
         content_type: Optional[str] = None,
         body_encoding: Optional[Mapping[str, Mapping[str, Any]]] = None,
+        deep_object_query: Sequence[str] = (),
         errors: Optional[Mapping[str, str]] = None,
         idempotent: bool = False,
         idempotency_key_header: Optional[str] = None,
@@ -534,10 +537,13 @@ class HttpCore:
         # With a key this client chose, a retry the API refuses as a duplicate
         # still in progress (409/429) is about our own first attempt: raise
         # that original failure, with its request id, instead.
-        caller_headers = {**(headers or {}), **(options.get("headers") or {})}
+        # The caller's headers as they reach the wire: None values skipped,
+        # request_options replacing method headers whatever their case.
+        caller_headers: Dict[str, Any] = {key: value for key, value in (headers or {}).items() if value is not None}
+        for key, value in (options.get("headers") or {}).items():
+            _put_header(caller_headers, key, value)
         automatic_key = auto_key is not None and not any(
-            key.lower() == str(idempotency_key_header).lower() and value is not None
-            for key, value in caller_headers.items()
+            key.lower() == str(idempotency_key_header).lower() for key in caller_headers
         )
         original: Optional[BaseException] = None
 
@@ -551,10 +557,10 @@ class HttpCore:
         reauthenticated = False
         while True:
             auth = yield ("resolve", self._auth_values(selected))
-            url = self._build_url(path, query, auth["query"], absolute_url)
+            url = self._build_url(path, query, auth["query"], absolute_url, deep_object_query)
             request_headers = self._request_headers(headers, content_type, idempotency_key_header, auto_key, auth["headers"])
             for key, value in (options.get("headers") or {}).items():
-                request_headers[key] = value
+                _put_header(request_headers, key, value)
             if self._on_request is not None:
                 self._on_request(method, url, request_headers)
             started = time.monotonic()
@@ -835,8 +841,8 @@ class HttpCore:
                 if not nxt or nxt == params.get(cursor_param or "cursor"):
                     return
                 params[cursor_param or "cursor"] = nxt
-            else:
-                return
+                continue
+            return
 
     def _same_origin(self, url: str) -> str:
         """A next-page URL resolved against the base URL, refused when it
@@ -850,14 +856,14 @@ class HttpCore:
 
     def _build_url(
         self, path: str, query: Optional[Mapping[str, Any]], auth_query: Mapping[str, str],
-        absolute_url: Optional[str] = None,
+        absolute_url: Optional[str] = None, deep_object: Sequence[str] = (),
     ) -> str:
         # A next-page URL (already checked against the base origin) replaces
         # the path and query; credentials in the query still ride along.
         url = absolute_url if absolute_url is not None else self.base_url + path
         pairs: List[Tuple[str, str]] = list(auth_query.items())
         if query:
-            pairs.extend(_encode_deep({k: v for k, v in query.items() if v is not None}))
+            pairs.extend(_encode_deep({k: v for k, v in query.items() if v is not None}, deep_object))
         if pairs:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(pairs)
         return url
@@ -881,8 +887,20 @@ class HttpCore:
             if value is None:
                 continue
             # Booleans travel as JSON spells them, not as Python's True/False.
-            out[key] = ("true" if value else "false") if isinstance(value, bool) else str(value)
+            _put_header(out, key, ("true" if value else "false") if isinstance(value, bool) else str(value))
         return out
+
+
+def _put_header(headers: Dict[str, Any], name: str, value: Any) -> None:
+    """Set a header, replacing one of the same name in any case: header names
+    are case-insensitive, so a caller's content-type replaces the core's
+    Content-Type instead of being sent alongside it. A None value is skipped,
+    as TypeScript skips undefined, so the existing header stays."""
+    if value is None:
+        return
+    for existing in [key for key in headers if key.lower() == name.lower()]:
+        del headers[existing]
+    headers[name] = value
 
 
 _REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
@@ -1262,10 +1280,9 @@ class _AsyncResponse:
     async def read(self) -> bytes:
         return b"".join([chunk async for chunk in self.chunks()])
 
-    async def lines(self, timeout: float) -> AsyncGenerator[bytes, None]:
-        """The body split into lines, each read bounded by timeout."""
+    async def timed_chunks(self, timeout: float) -> AsyncGenerator[bytes, None]:
+        """The body's chunks, each read bounded by timeout."""
         chunks = self.chunks()
-        buffer = b""
         try:
             while True:
                 try:
@@ -1273,12 +1290,7 @@ class _AsyncResponse:
                         chunk = await chunks.__anext__()
                 except StopAsyncIteration:
                     break
-                buffer += chunk
-                while b"\n" in buffer:
-                    line, _, buffer = buffer.partition(b"\n")
-                    yield line + b"\n"
-            if buffer:
-                yield buffer
+                yield chunk
         finally:
             await chunks.aclose()
 

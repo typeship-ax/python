@@ -803,33 +803,6 @@ Body (required):
 Returns: `DraftResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `PreconditionFailedError` (412), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
 
-### `client.drafts.list_files(draft_id, *, filter=None, limit=None, cursor=None)`
-
-List a Draft's files
-
-`GET /drafts/{draft_id}/files`
-
-Lists the Draft's files that differ from the last merged package or need a conflict decision, ordered by path, without file content. Each conflict names its kind, the saved decision, and the sides you can read with getFile. With `filter=history`, lists files affected by a default-branch history rewrite; the list is empty when none is pending.
-
-Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.
-
-Safety: **read** · Authentication: **required**
-
-```python
-for item in client.drafts.list_files("drf_3q7m1v8k2p5d9h4c"):
-    print(item)
-```
-
-| Parameter | In | Type | Required | Description |
-| --- | --- | --- | --- | --- |
-| `draft_id` | path | `DraftId` | yes | — |
-| `filter` | query | `Literal["conflicted", "customized", "history"]` | no | conflicted: conflicts only. customized: files that differ from the last merged package. history: files affected by a default-branch history rewrite. Omit for conflicted and customized files. |
-| `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
-| `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
-
-Returns: `Iterator[DraftFile]` — auto-paginating (`for item in ...` walks every page)
-Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `RateLimitError` (429), `ServerError` (500)
-
 ### `client.drafts.resolve(draft_id, *, expected_head_sha, resolutions)`
 
 Resolve Draft conflicts
@@ -888,6 +861,33 @@ Body (required):
 | `expected_head_sha` | `Optional[str]` | yes | The Draft's history_recovery.head_sha; null when the Draft branch is absent. |
 
 Returns: `DraftResponse`
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `RateLimitError` (429), `ServerError` (500)
+
+### `client.drafts.list_files(draft_id, *, filter=None, limit=None, cursor=None)`
+
+List a Draft's files
+
+`GET /drafts/{draft_id}/files`
+
+Lists the Draft's files that differ from the last merged package or need a conflict decision, ordered by path, without file content. Each conflict names its kind, the saved decision, and the sides you can read with getFile. With `filter=history`, lists files affected by a default-branch history rewrite; the list is empty when none is pending.
+
+Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit forward (status working), or when the Draft changes between pages.
+
+Safety: **read** · Authentication: **required**
+
+```python
+for item in client.drafts.list_files("drf_3q7m1v8k2p5d9h4c"):
+    print(item)
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `draft_id` | path | `DraftId` | yes | — |
+| `filter` | query | `Literal["conflicted", "customized", "history"]` | no | conflicted: conflicts only. customized: files that differ from the last merged package. history: files affected by a default-branch history rewrite. Omit for conflicted and customized files. |
+| `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
+| `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+
+Returns: `Iterator[DraftFile]` — auto-paginating (`for item in ...` walks every page)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `RateLimitError` (429), `ServerError` (500)
 
 ## releases

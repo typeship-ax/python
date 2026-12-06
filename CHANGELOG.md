@@ -5,7 +5,7 @@
 
 
 
-## 0.26.0 (2026-12-05) (10 breaking)
+## 0.26.0 (2026-12-06) (10 breaking)
 
 ### Changed
 - `projects.create()`
@@ -571,6 +571,7 @@
 - SDK declaration `typeship.RepositorySpecSourceSettingsInput` removed
 - SDK declaration `typeship.RepositorySpecSourceSettingsRead` removed
 - SDK declaration `typeship.RequestId` removed
+- SDK declaration `typeship.RequestOptions.headers` changed
 - SDK declaration `typeship.RetryTuning` removed
 - SDK declaration `typeship.RetryTuningResponse` removed
 - SDK declaration `typeship.SpecFields` removed
@@ -1165,6 +1166,8 @@
 - SDK declaration `typeship.resources.targets.TargetsResource.update` changed
 - SDK declaration `typeship.*.AsyncTransport` added
 - SDK declaration `typeship.*.BaseModel` added
+- SDK declaration `typeship.*.ValidationError` added
+- SDK declaration `typeship.*.Violation` added
 - SDK declaration `typeship.AsyncTransport` added
 - SDK declaration `typeship.BaseModel` added
 - SDK declaration `typeship.models.*.ApiKey` added

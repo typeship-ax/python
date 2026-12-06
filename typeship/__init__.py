@@ -53,6 +53,8 @@ __all__ = [
     "ResponseParseError",
     "TransportError",
     "UnexpectedApiError",
+    "ValidationError",
+    "Violation",
     "PaginationError",
     "NotModifiedError",
     "BadRequestError",
