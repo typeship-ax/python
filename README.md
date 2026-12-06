@@ -7,7 +7,7 @@ Resolve an OpenAPI or GraphQL Spec, diagnose it, and keep every selected CLI, MC
 ## Installation
 
 ```sh
-python -m pip install typeship==0.25.0
+python -m pip install typeship==0.26.0
 ```
 
 Requires Python 3.11+. The package has no runtime dependencies.
@@ -35,9 +35,17 @@ The async client also accepts `async def` token callbacks. When a request sent w
 
 `default_headers=` adds headers to every request (API version headers, tenant ids).
 
+## Responses
+
+Methods return typed models: read fields as attributes (`result.id`), with nested objects as models, `date-time` strings as `datetime`, and an absent optional field as `None`. A response that adds fields or enum values never breaks a call, and `to_dict()` and `to_json()` give back the JSON exactly as received, undeclared fields included. A union of models resolves to the member whose literal fields (such as `type`) match. An unknown variant of a union with a `discriminator` comes back as a plain dict; without one, it resolves to the closest model by shared fields, so check the literal field before reading variant-specific fields. Inputs are plain dicts, typed as `...Param` TypedDicts. Every type lives in `typeship.models`:
+
+```python
+from typeship import models
+```
+
 ## Async
 
-`AsyncTypeshipClient` has the same methods, awaitable; pages and streams are `async for`. Requests run on the event loop's default executor, so nothing blocks the loop and there is still nothing to install:
+`AsyncTypeshipClient` has the same methods, awaitable; pages and streams are `async for`. Requests run natively on the event loop over the standard library's asyncio streams, with pooled keep-alive connections, so there is still nothing to install:
 
 ```python
 import asyncio
@@ -55,7 +63,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Because async calls run the synchronous standard-library transport in an executor, cancelling the coroutine stops waiting for its result but cannot interrupt a socket call already running in that worker. `timeout` still bounds each socket attempt; it is not one wall-clock deadline across retries.
+Cancelling a call's task cancels its request. `timeout` bounds each attempt, not one wall-clock deadline across retries. A custom synchronous `transport=` runs in a worker thread; pass an `async def` transport to stay on the loop.
 
 ## Errors
 
