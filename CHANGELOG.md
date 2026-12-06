@@ -4,6 +4,1769 @@
 
 
 
+
+## 0.26.0 (2026-12-06) (13 breaking)
+
+### Added
+- `specRevisions.files.list()`: GET `/spec-revisions/{spec_revision_id}/files`
+- `generations.files.list()`: GET `/generations/{generation_id}/files`
+- `drafts.files.list()`: GET `/drafts/{draft_id}/files`
+
+### Removed (breaking)
+- `specRevisions.listFiles()`: GET `/spec-revisions/{spec_revision_id}/files`
+- `generations.listFiles()`: GET `/generations/{generation_id}/files`
+- `drafts.listFiles()`: GET `/drafts/{draft_id}/files`
+
+### Changed
+- `projects.create()`
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.targets\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.targets\[\].config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.targets\[\].config.naming added: NamingConfig \(optional\)
+  - **breaking** `body-field-type-changed`: request body.targets\[\].type enum value removed: "go\_cli"
+  - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `projects.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.data\[\].config.naming added: NamingConfigResponse \(optional\)
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `projects.get()`
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `projects.update()`
+  - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `projects.delete()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `projects.generate()`
+  - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 413.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `specs.get()`
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `specs.update()`
+  - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - **breaking** `error-added`: 502: BadGatewayError
+- `specs.refresh()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `specRevisions.list()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `specRevisions.get()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.create()`
+  - **breaking** `body-field-type-changed`: request body.type enum value removed: "go\_cli"
+  - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
+  - `return-type-changed`: response.type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.data\[\].config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.data\[\].config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.data\[\].config.naming added: NamingConfigResponse \(optional\)
+  - **breaking** `return-type-changed`: response.data\[\].dependency removed \(was TargetDependency \| null\)
+  - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.get()`
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
+  - `return-type-changed`: response.type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.update()`
+  - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.cli.unit\_tests added: boolean \(optional\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `return-type-changed`: response.config.cli.update\_notice removed \(was boolean\)
+  - `return-type-changed`: response.config.cli.unit\_tests added: boolean \(optional\)
+  - `return-type-changed`: response.config.retries.idempotency\_header added: string \(optional\)
+  - `return-type-changed`: response.config.naming added: NamingConfigResponse \(optional\)
+  - **breaking** `return-type-changed`: response.dependency removed \(was TargetDependency \| null\)
+  - `return-type-changed`: response.type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 402.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.delete()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `targets.adopt()`
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `deliveries.create()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `deliveries.list()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `deliveries.get()`
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `deliveries.update()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `deliveries.delete()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `generations.get()`
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `generations.list()`
+  - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `return-type-changed`: response.data\[\].type enum value removed: "go\_cli"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `drafts.list()`
+  - `return-type-changed`: response.data\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `drafts.get()`
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `drafts.update()`
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `drafts.resolve()`
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `drafts.recover()`
+  - `return-type-changed`: response.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `releases.list()`
+  - `return-type-changed`: response.data\[\].publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `releases.get()`
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `releases.retry()`
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 502.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `files.get()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `packages.generate()`
+  - **breaking** `body-field-type-changed`: request body.target.type enum value removed: "go\_cli"
+  - **breaking** `body-field-type-changed`: request body.config.cli.update\_notice removed \(was boolean\)
+  - `body-field-type-changed`: request body.config.retries.idempotency\_header added: string \(optional\)
+  - `body-field-type-changed`: request body.config.naming added: NamingConfig \(optional\)
+  - **breaking** `body-field-removed`: request body.go\_sdk removed \(was GoSdkDescriptor\)
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 409.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 413.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 422.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error default.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `packages.download()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `organization.get()`
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `apiKeys.list()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `apiKeys.get()`
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+- `apiKeys.revoke()`
+  - `error-schema-changed`: error 400.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 401.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 403.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 404.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 412.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 429.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+  - `error-schema-changed`: error 500.errors\[\].code enum values removed: "dependency\_cross\_lineage", "dependency\_cross\_project", "dependency\_cycle", "dependency\_disabled", "dependency\_missing", "dependency\_module\_path\_missing", "dependency\_not\_found", "dependency\_revision\_mismatch", "dependency\_self", "dependency\_unreleased", "dependency\_wrong\_generator"
+
+### Package contract
+- SDK declaration `typeship.ApiKeyListRead` removed
+- SDK declaration `typeship.ApiKeyRead` removed
+- SDK declaration `typeship.ApiKeyResponseRead` removed
+- SDK declaration `typeship.AsyncTypeshipClient.__init__` changed
+- SDK declaration `typeship.AuthenticationConfig` removed
+- SDK declaration `typeship.AuthenticationConfigCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.AuthenticationConfigResponse` removed
+- SDK declaration `typeship.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.AuthenticationEnvironment` removed
+- SDK declaration `typeship.AuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.CliBehavior` removed
+- SDK declaration `typeship.CliBehaviorResponse` removed
+- SDK declaration `typeship.CompatibilityApprovalRead` removed
+- SDK declaration `typeship.Config` removed
+- SDK declaration `typeship.DeletedDeliveryRead` removed
+- SDK declaration `typeship.DeletedProjectRead` removed
+- SDK declaration `typeship.DeletedTargetRead` removed
+- SDK declaration `typeship.DeliveryCreateRequest` removed
+- SDK declaration `typeship.DeliveryId` removed
+- SDK declaration `typeship.DeliveryInput` removed
+- SDK declaration `typeship.DeliveryListRead` removed
+- SDK declaration `typeship.DeliveryRead` removed
+- SDK declaration `typeship.DeliveryResponseRead` removed
+- SDK declaration `typeship.DiagnosticFixRead` removed
+- SDK declaration `typeship.DiagnosticLocation` removed
+- SDK declaration `typeship.DiagnosticPolicy` removed
+- SDK declaration `typeship.DiagnosticPolicyResponseRead` removed
+- SDK declaration `typeship.DiagnosticRead` removed
+- SDK declaration `typeship.DiagnosticSummaryRead` removed
+- SDK declaration `typeship.DiagnosticSuppression` removed
+- SDK declaration `typeship.DiagnosticSuppressionResponse` removed
+- SDK declaration `typeship.DiagnosticWarningRead` removed
+- SDK declaration `typeship.DomainErrorRead` removed
+- SDK declaration `typeship.DraftActionReasonRead` removed
+- SDK declaration `typeship.DraftCompatibilityRead` removed
+- SDK declaration `typeship.DraftConflictDecision` removed
+- SDK declaration `typeship.DraftConflictDecisionVariant1` removed
+- SDK declaration `typeship.DraftConflictDecisionVariant2` removed
+- SDK declaration `typeship.DraftConflictDecisionVariant3` removed
+- SDK declaration `typeship.DraftConflictDecisionVariant4` removed
+- SDK declaration `typeship.DraftConflicts` removed
+- SDK declaration `typeship.DraftFileConflictRead` removed
+- SDK declaration `typeship.DraftFileHistoryRead` removed
+- SDK declaration `typeship.DraftFileListRead` removed
+- SDK declaration `typeship.DraftFileRead` removed
+- SDK declaration `typeship.DraftFileSides` removed
+- SDK declaration `typeship.DraftHistoryRecovery` removed
+- SDK declaration `typeship.DraftId` removed
+- SDK declaration `typeship.DraftListRead` removed
+- SDK declaration `typeship.DraftRead` removed
+- SDK declaration `typeship.DraftReadChanges` removed
+- SDK declaration `typeship.DraftReadPullRequestVariant1` removed
+- SDK declaration `typeship.DraftResponseRead` removed
+- SDK declaration `typeship.DraftResponseReadChanges` removed
+- SDK declaration `typeship.DraftResponseReadPullRequestVariant1` removed
+- SDK declaration `typeship.DraftStatus` removed
+- SDK declaration `typeship.DraftStatusRead` removed
+- SDK declaration `typeship.DraftVersionRead` removed
+- SDK declaration `typeship.ErrorCodeRead` removed
+- SDK declaration `typeship.ErrorDetailRead` removed
+- SDK declaration `typeship.ErrorTypeRead` removed
+- SDK declaration `typeship.FailurePhaseRead` removed
+- SDK declaration `typeship.FileId` removed
+- SDK declaration `typeship.FileListRead` removed
+- SDK declaration `typeship.FileRead` removed
+- SDK declaration `typeship.FileResponseRead` removed
+- SDK declaration `typeship.GeneratedFileRead` removed
+- SDK declaration `typeship.GenerationBatchRead` removed
+- SDK declaration `typeship.GenerationCoverageRead` removed
+- SDK declaration `typeship.GenerationDownload` removed
+- SDK declaration `typeship.GenerationId` removed
+- SDK declaration `typeship.GenerationListRead` removed
+- SDK declaration `typeship.GenerationRead` removed
+- SDK declaration `typeship.GenerationResponseRead` removed
+- SDK declaration `typeship.GenerationResultRead` removed
+- SDK declaration `typeship.GenerationResultReadClaimVariant1` removed
+- SDK declaration `typeship.GenerationStatus` removed
+- SDK declaration `typeship.GenerationStatusRead` removed
+- SDK declaration `typeship.GenerationTriggerRead` removed
+- SDK declaration `typeship.GenerationWarning` removed
+- SDK declaration `typeship.GeneratorKind` removed
+- SDK declaration `typeship.GeneratorKindRead` removed
+- SDK declaration `typeship.GitFileMode` removed
+- SDK declaration `typeship.GitFileModeRead` removed
+- SDK declaration `typeship.GoSdkDescriptor` removed
+- SDK declaration `typeship.GraphqlSettings` removed
+- SDK declaration `typeship.GraphqlSettingsEnvironmentsItem` removed
+- SDK declaration `typeship.GraphqlSettingsResponseRead` removed
+- SDK declaration `typeship.GraphqlSettingsResponseReadEnvironmentsItem` removed
+- SDK declaration `typeship.HostedMcpDeliveryCreateRequest` removed
+- SDK declaration `typeship.HostedMcpDeliveryInput` removed
+- SDK declaration `typeship.HostedMcpDeliveryRead` removed
+- SDK declaration `typeship.HostedMcpDeliverySettings` removed
+- SDK declaration `typeship.IdentityVerification` removed
+- SDK declaration `typeship.IdentityVerificationResponse` removed
+- SDK declaration `typeship.InitialTargetFields` removed
+- SDK declaration `typeship.InlineSpecInput` removed
+- SDK declaration `typeship.ListObjectRead` removed
+- SDK declaration `typeship.McpBehavior` removed
+- SDK declaration `typeship.McpBehaviorAccess` removed
+- SDK declaration `typeship.McpBehaviorReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.McpBehaviorResponseRead` removed
+- SDK declaration `typeship.McpBehaviorResponseReadAccess` removed
+- SDK declaration `typeship.McpBehaviorResponseReadReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.OAuthApplication` removed
+- SDK declaration `typeship.OAuthApplicationResponse` removed
+- SDK declaration `typeship.OAuthServer` removed
+- SDK declaration `typeship.OAuthServerResponse` removed
+- SDK declaration `typeship.OrganizationRead` removed
+- SDK declaration `typeship.PackageBehavior` removed
+- SDK declaration `typeship.PackageBehaviorResponse` removed
+- SDK declaration `typeship.PackageCheckRead` removed
+- SDK declaration `typeship.PackagesGenerateTarget` removed
+- SDK declaration `typeship.PaginationRule` removed
+- SDK declaration `typeship.PaginationRuleResponseRead` removed
+- SDK declaration `typeship.ProjectConfig` removed
+- SDK declaration `typeship.ProjectConfigResponseRead` removed
+- SDK declaration `typeship.ProjectId` removed
+- SDK declaration `typeship.ProjectListRead` removed
+- SDK declaration `typeship.ProjectRead` removed
+- SDK declaration `typeship.ProjectResponseRead` removed
+- SDK declaration `typeship.PublicationRead` removed
+- SDK declaration `typeship.ReadmeBehavior` removed
+- SDK declaration `typeship.ReadmeBehaviorResponse` removed
+- SDK declaration `typeship.ReleaseId` removed
+- SDK declaration `typeship.ReleaseListRead` removed
+- SDK declaration `typeship.ReleaseRead` removed
+- SDK declaration `typeship.ReleaseReadImportProvenance` removed
+- SDK declaration `typeship.ReleaseResponseRead` removed
+- SDK declaration `typeship.ReleaseResponseReadImportProvenance` removed
+- SDK declaration `typeship.RepositoryDeliveryCreateRequest` removed
+- SDK declaration `typeship.RepositoryDeliveryEventRead` removed
+- SDK declaration `typeship.RepositoryDeliveryInput` removed
+- SDK declaration `typeship.RepositoryDeliveryIssueRead` removed
+- SDK declaration `typeship.RepositoryDeliveryRead` removed
+- SDK declaration `typeship.RepositoryDeliverySettingsInput` removed
+- SDK declaration `typeship.RepositoryDeliverySettingsRead` removed
+- SDK declaration `typeship.RepositoryIdentifier` removed
+- SDK declaration `typeship.RepositoryProvider` removed
+- SDK declaration `typeship.RepositoryProviderRead` removed
+- SDK declaration `typeship.RepositoryReferenceResponseRead` removed
+- SDK declaration `typeship.RepositorySpecRevisionSourceRead` removed
+- SDK declaration `typeship.RepositorySpecRevisionSourceReadRepository` removed
+- SDK declaration `typeship.RepositorySpecSourceInput` removed
+- SDK declaration `typeship.RepositorySpecSourceRead` removed
+- SDK declaration `typeship.RepositorySpecSourceSettingsInput` removed
+- SDK declaration `typeship.RepositorySpecSourceSettingsRead` removed
+- SDK declaration `typeship.RequestId` removed
+- SDK declaration `typeship.RequestOptions.headers` changed
+- SDK declaration `typeship.RetryTuning` removed
+- SDK declaration `typeship.RetryTuningResponse` removed
+- SDK declaration `typeship.SpecFields` removed
+- SDK declaration `typeship.SpecId` removed
+- SDK declaration `typeship.SpecInput` removed
+- SDK declaration `typeship.SpecPatch` removed
+- SDK declaration `typeship.SpecPatchResponseRead` removed
+- SDK declaration `typeship.SpecRead` removed
+- SDK declaration `typeship.SpecRevisionFileListRead` removed
+- SDK declaration `typeship.SpecRevisionFileRead` removed
+- SDK declaration `typeship.SpecRevisionId` removed
+- SDK declaration `typeship.SpecRevisionListRead` removed
+- SDK declaration `typeship.SpecRevisionRead` removed
+- SDK declaration `typeship.SpecRevisionResponseRead` removed
+- SDK declaration `typeship.SpecRevisionSourceRead` removed
+- SDK declaration `typeship.SpecSourceInput` removed
+- SDK declaration `typeship.SpecSourceRead` removed
+- SDK declaration `typeship.TargetAuthenticationConfig` removed
+- SDK declaration `typeship.TargetAuthenticationConfigResponse` removed
+- SDK declaration `typeship.TargetAuthenticationEnvironment` removed
+- SDK declaration `typeship.TargetAuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.TargetChecks` removed
+- SDK declaration `typeship.TargetChecksCustomerItem` removed
+- SDK declaration `typeship.TargetChecksResponseRead` removed
+- SDK declaration `typeship.TargetChecksResponseReadCustomerItem` removed
+- SDK declaration `typeship.TargetCliBehavior` removed
+- SDK declaration `typeship.TargetCliBehaviorResponse` removed
+- SDK declaration `typeship.TargetConfig` removed
+- SDK declaration `typeship.TargetConfigResponseRead` removed
+- SDK declaration `typeship.TargetDependencyRead` removed
+- SDK declaration `typeship.TargetId` removed
+- SDK declaration `typeship.TargetListRead` removed
+- SDK declaration `typeship.TargetRead` removed
+- SDK declaration `typeship.TargetResponseRead` removed
+- SDK declaration `typeship.UrlSpecInput` removed
+- SDK declaration `typeship.UrlSpecRevisionSourceRead` removed
+- SDK declaration `typeship.UrlSpecRevisionSourceReadUrl` removed
+- SDK declaration `typeship.UrlSpecSourceInput` removed
+- SDK declaration `typeship.UrlSpecSourceRead` removed
+- SDK declaration `typeship.UrlSpecSourceSettings` removed
+- SDK declaration `typeship.UrlSpecSourceSettingsInput` removed
+- SDK declaration `typeship.models.*.ApiKeyListRead` removed
+- SDK declaration `typeship.models.*.ApiKeyRead` removed
+- SDK declaration `typeship.models.*.ApiKeyResponseRead` removed
+- SDK declaration `typeship.models.*.AuthenticationConfig` removed
+- SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.*.AuthenticationEnvironment` removed
+- SDK declaration `typeship.models.*.CliBehavior` removed
+- SDK declaration `typeship.models.*.CompatibilityApprovalRead` removed
+- SDK declaration `typeship.models.*.Config` removed
+- SDK declaration `typeship.models.*.DeletedDeliveryRead` removed
+- SDK declaration `typeship.models.*.DeletedProjectRead` removed
+- SDK declaration `typeship.models.*.DeletedTargetRead` removed
+- SDK declaration `typeship.models.*.DeliveryCreateRequest` removed
+- SDK declaration `typeship.models.*.DeliveryInput` removed
+- SDK declaration `typeship.models.*.DeliveryListRead` removed
+- SDK declaration `typeship.models.*.DeliveryRead` removed
+- SDK declaration `typeship.models.*.DeliveryResponseRead` removed
+- SDK declaration `typeship.models.*.DiagnosticFixRead` removed
+- SDK declaration `typeship.models.*.DiagnosticPolicy` removed
+- SDK declaration `typeship.models.*.DiagnosticPolicyResponseRead` removed
+- SDK declaration `typeship.models.*.DiagnosticRead` removed
+- SDK declaration `typeship.models.*.DiagnosticSummaryRead` removed
+- SDK declaration `typeship.models.*.DiagnosticSuppression` removed
+- SDK declaration `typeship.models.*.DiagnosticWarningRead` removed
+- SDK declaration `typeship.models.*.DomainErrorRead` removed
+- SDK declaration `typeship.models.*.DraftActionReasonRead` removed
+- SDK declaration `typeship.models.*.DraftCompatibilityRead` removed
+- SDK declaration `typeship.models.*.DraftConflictDecision` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant1` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant2` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant3` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant4` removed
+- SDK declaration `typeship.models.*.DraftFileConflictRead` removed
+- SDK declaration `typeship.models.*.DraftFileHistoryRead` removed
+- SDK declaration `typeship.models.*.DraftFileListRead` removed
+- SDK declaration `typeship.models.*.DraftFileRead` removed
+- SDK declaration `typeship.models.*.DraftListRead` removed
+- SDK declaration `typeship.models.*.DraftRead` removed
+- SDK declaration `typeship.models.*.DraftReadChanges` removed
+- SDK declaration `typeship.models.*.DraftReadPullRequestVariant1` removed
+- SDK declaration `typeship.models.*.DraftResponseRead` removed
+- SDK declaration `typeship.models.*.DraftResponseReadChanges` removed
+- SDK declaration `typeship.models.*.DraftResponseReadPullRequestVariant1` removed
+- SDK declaration `typeship.models.*.DraftStatusRead` removed
+- SDK declaration `typeship.models.*.DraftVersionRead` removed
+- SDK declaration `typeship.models.*.ErrorCodeRead` removed
+- SDK declaration `typeship.models.*.ErrorDetailRead` removed
+- SDK declaration `typeship.models.*.ErrorTypeRead` removed
+- SDK declaration `typeship.models.*.FailurePhaseRead` removed
+- SDK declaration `typeship.models.*.FileListRead` removed
+- SDK declaration `typeship.models.*.FileRead` removed
+- SDK declaration `typeship.models.*.FileResponseRead` removed
+- SDK declaration `typeship.models.*.GeneratedFileRead` removed
+- SDK declaration `typeship.models.*.GenerationBatchRead` removed
+- SDK declaration `typeship.models.*.GenerationCoverageRead` removed
+- SDK declaration `typeship.models.*.GenerationListRead` removed
+- SDK declaration `typeship.models.*.GenerationRead` removed
+- SDK declaration `typeship.models.*.GenerationResponseRead` removed
+- SDK declaration `typeship.models.*.GenerationResultRead` removed
+- SDK declaration `typeship.models.*.GenerationResultReadClaimVariant1` removed
+- SDK declaration `typeship.models.*.GenerationStatusRead` removed
+- SDK declaration `typeship.models.*.GenerationTriggerRead` removed
+- SDK declaration `typeship.models.*.GeneratorKindRead` removed
+- SDK declaration `typeship.models.*.GitFileModeRead` removed
+- SDK declaration `typeship.models.*.GoSdkDescriptor` removed
+- SDK declaration `typeship.models.*.GraphqlSettings` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsEnvironmentsItem` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsResponseRead` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsResponseReadEnvironmentsItem` removed
+- SDK declaration `typeship.models.*.HostedMcpDeliveryCreateRequest` removed
+- SDK declaration `typeship.models.*.HostedMcpDeliveryInput` removed
+- SDK declaration `typeship.models.*.HostedMcpDeliveryRead` removed
+- SDK declaration `typeship.models.*.IdentityVerification` removed
+- SDK declaration `typeship.models.*.InitialTargetFields` removed
+- SDK declaration `typeship.models.*.InlineSpecInput` removed
+- SDK declaration `typeship.models.*.ListObjectRead` removed
+- SDK declaration `typeship.models.*.McpBehavior` removed
+- SDK declaration `typeship.models.*.McpBehaviorAccess` removed
+- SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponseRead` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponseReadAccess` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponseReadReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.*.OAuthApplication` removed
+- SDK declaration `typeship.models.*.OAuthServer` removed
+- SDK declaration `typeship.models.*.OrganizationRead` removed
+- SDK declaration `typeship.models.*.PackageBehavior` removed
+- SDK declaration `typeship.models.*.PackageCheckRead` removed
+- SDK declaration `typeship.models.*.PackagesGenerateTarget` removed
+- SDK declaration `typeship.models.*.PaginationRule` removed
+- SDK declaration `typeship.models.*.PaginationRuleResponseRead` removed
+- SDK declaration `typeship.models.*.ProjectConfig` removed
+- SDK declaration `typeship.models.*.ProjectConfigResponseRead` removed
+- SDK declaration `typeship.models.*.ProjectListRead` removed
+- SDK declaration `typeship.models.*.ProjectRead` removed
+- SDK declaration `typeship.models.*.ProjectResponseRead` removed
+- SDK declaration `typeship.models.*.PublicationRead` removed
+- SDK declaration `typeship.models.*.ReadmeBehavior` removed
+- SDK declaration `typeship.models.*.ReleaseListRead` removed
+- SDK declaration `typeship.models.*.ReleaseRead` removed
+- SDK declaration `typeship.models.*.ReleaseReadImportProvenance` removed
+- SDK declaration `typeship.models.*.ReleaseResponseRead` removed
+- SDK declaration `typeship.models.*.ReleaseResponseReadImportProvenance` removed
+- SDK declaration `typeship.models.*.RepositoryDeliveryCreateRequest` removed
+- SDK declaration `typeship.models.*.RepositoryDeliveryEventRead` removed
+- SDK declaration `typeship.models.*.RepositoryDeliveryInput` removed
+- SDK declaration `typeship.models.*.RepositoryDeliveryIssueRead` removed
+- SDK declaration `typeship.models.*.RepositoryDeliveryRead` removed
+- SDK declaration `typeship.models.*.RepositoryDeliverySettingsInput` removed
+- SDK declaration `typeship.models.*.RepositoryDeliverySettingsRead` removed
+- SDK declaration `typeship.models.*.RepositoryProviderRead` removed
+- SDK declaration `typeship.models.*.RepositoryReferenceResponseRead` removed
+- SDK declaration `typeship.models.*.RepositorySpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.*.RepositorySpecRevisionSourceReadRepository` removed
+- SDK declaration `typeship.models.*.RepositorySpecSourceInput` removed
+- SDK declaration `typeship.models.*.RepositorySpecSourceRead` removed
+- SDK declaration `typeship.models.*.RepositorySpecSourceSettingsInput` removed
+- SDK declaration `typeship.models.*.RepositorySpecSourceSettingsRead` removed
+- SDK declaration `typeship.models.*.RetryTuning` removed
+- SDK declaration `typeship.models.*.SpecFields` removed
+- SDK declaration `typeship.models.*.SpecInput` removed
+- SDK declaration `typeship.models.*.SpecPatch` removed
+- SDK declaration `typeship.models.*.SpecPatchResponseRead` removed
+- SDK declaration `typeship.models.*.SpecRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionFileListRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionFileRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionListRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionResponseRead` removed
+- SDK declaration `typeship.models.*.SpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.*.SpecSourceInput` removed
+- SDK declaration `typeship.models.*.SpecSourceRead` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationConfig` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironment` removed
+- SDK declaration `typeship.models.*.TargetChecks` removed
+- SDK declaration `typeship.models.*.TargetChecksCustomerItem` removed
+- SDK declaration `typeship.models.*.TargetChecksResponseRead` removed
+- SDK declaration `typeship.models.*.TargetChecksResponseReadCustomerItem` removed
+- SDK declaration `typeship.models.*.TargetCliBehavior` removed
+- SDK declaration `typeship.models.*.TargetConfig` removed
+- SDK declaration `typeship.models.*.TargetConfigResponseRead` removed
+- SDK declaration `typeship.models.*.TargetDependencyRead` removed
+- SDK declaration `typeship.models.*.TargetListRead` removed
+- SDK declaration `typeship.models.*.TargetRead` removed
+- SDK declaration `typeship.models.*.TargetResponseRead` removed
+- SDK declaration `typeship.models.*.UrlSpecInput` removed
+- SDK declaration `typeship.models.*.UrlSpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.*.UrlSpecRevisionSourceReadUrl` removed
+- SDK declaration `typeship.models.*.UrlSpecSourceInput` removed
+- SDK declaration `typeship.models.*.UrlSpecSourceRead` removed
+- SDK declaration `typeship.models.*.UrlSpecSourceSettingsInput` removed
+- SDK declaration `typeship.models.ApiKeyListRead` removed
+- SDK declaration `typeship.models.ApiKeyRead` removed
+- SDK declaration `typeship.models.ApiKeyResponseRead` removed
+- SDK declaration `typeship.models.AuthenticationConfig` removed
+- SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.AuthenticationConfigResponse` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.approval_url` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.credential_parameters` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.credential_variables` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.environments` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.identity_verification` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.oauth_application` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.oauth_applications` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.oauth_server` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2` changed
+- SDK declaration `typeship.models.AuthenticationEnvironment` removed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse` changed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.audience` changed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.oauth_application` changed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.resource` changed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.scopes` changed
+- SDK declaration `typeship.models.CliBehavior` removed
+- SDK declaration `typeship.models.CliBehaviorResponse` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.changelog_url` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.command_name` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.mcp_url` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.skills_repo` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.support_url` changed
+- SDK declaration `typeship.models.CliBehaviorResponse.update_notice` removed
+- SDK declaration `typeship.models.CompatibilityApprovalRead` removed
+- SDK declaration `typeship.models.Config` removed
+- SDK declaration `typeship.models.DeletedDeliveryRead` removed
+- SDK declaration `typeship.models.DeletedProjectRead` removed
+- SDK declaration `typeship.models.DeletedTargetRead` removed
+- SDK declaration `typeship.models.DeliveryCreateRequest` removed
+- SDK declaration `typeship.models.DeliveryInput` removed
+- SDK declaration `typeship.models.DeliveryListRead` removed
+- SDK declaration `typeship.models.DeliveryRead` removed
+- SDK declaration `typeship.models.DeliveryResponseRead` removed
+- SDK declaration `typeship.models.DiagnosticFixRead` removed
+- SDK declaration `typeship.models.DiagnosticLocation` changed
+- SDK declaration `typeship.models.DiagnosticLocation.evidence` changed
+- SDK declaration `typeship.models.DiagnosticLocation.file_id` changed
+- SDK declaration `typeship.models.DiagnosticLocation.file_path` changed
+- SDK declaration `typeship.models.DiagnosticLocation.operation` changed
+- SDK declaration `typeship.models.DiagnosticPolicy` removed
+- SDK declaration `typeship.models.DiagnosticPolicyResponseRead` removed
+- SDK declaration `typeship.models.DiagnosticRead` removed
+- SDK declaration `typeship.models.DiagnosticSummaryRead` removed
+- SDK declaration `typeship.models.DiagnosticSuppression` removed
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse` changed
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.path` changed
+- SDK declaration `typeship.models.DiagnosticWarningRead` removed
+- SDK declaration `typeship.models.DomainErrorRead` removed
+- SDK declaration `typeship.models.DraftActionReasonRead` removed
+- SDK declaration `typeship.models.DraftCompatibilityRead` removed
+- SDK declaration `typeship.models.DraftConflictDecision` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant1` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant2` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant3` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant4` removed
+- SDK declaration `typeship.models.DraftConflicts` changed
+- SDK declaration `typeship.models.DraftFileConflictRead` removed
+- SDK declaration `typeship.models.DraftFileHistoryRead` removed
+- SDK declaration `typeship.models.DraftFileListRead` removed
+- SDK declaration `typeship.models.DraftFileRead` removed
+- SDK declaration `typeship.models.DraftFileSides` changed
+- SDK declaration `typeship.models.DraftHistoryRecovery` changed
+- SDK declaration `typeship.models.DraftListRead` removed
+- SDK declaration `typeship.models.DraftRead` removed
+- SDK declaration `typeship.models.DraftReadChanges` removed
+- SDK declaration `typeship.models.DraftReadPullRequestVariant1` removed
+- SDK declaration `typeship.models.DraftResponseRead` removed
+- SDK declaration `typeship.models.DraftResponseReadChanges` removed
+- SDK declaration `typeship.models.DraftResponseReadPullRequestVariant1` removed
+- SDK declaration `typeship.models.DraftStatus` changed
+- SDK declaration `typeship.models.DraftStatusRead` removed
+- SDK declaration `typeship.models.DraftVersionRead` removed
+- SDK declaration `typeship.models.ErrorCodeRead` removed
+- SDK declaration `typeship.models.ErrorDetailRead` removed
+- SDK declaration `typeship.models.ErrorTypeRead` removed
+- SDK declaration `typeship.models.FailurePhaseRead` removed
+- SDK declaration `typeship.models.FileListRead` removed
+- SDK declaration `typeship.models.FileRead` removed
+- SDK declaration `typeship.models.FileResponseRead` removed
+- SDK declaration `typeship.models.GeneratedFileRead` removed
+- SDK declaration `typeship.models.GenerationBatchRead` removed
+- SDK declaration `typeship.models.GenerationCoverageRead` removed
+- SDK declaration `typeship.models.GenerationDownload` changed
+- SDK declaration `typeship.models.GenerationDownload.expires_at` changed
+- SDK declaration `typeship.models.GenerationListRead` removed
+- SDK declaration `typeship.models.GenerationRead` removed
+- SDK declaration `typeship.models.GenerationResponseRead` removed
+- SDK declaration `typeship.models.GenerationResultRead` removed
+- SDK declaration `typeship.models.GenerationResultReadClaimVariant1` removed
+- SDK declaration `typeship.models.GenerationStatus` changed
+- SDK declaration `typeship.models.GenerationStatusRead` removed
+- SDK declaration `typeship.models.GenerationTriggerRead` removed
+- SDK declaration `typeship.models.GenerationWarning` changed
+- SDK declaration `typeship.models.GenerationWarning.operation` changed
+- SDK declaration `typeship.models.GeneratorKind` changed
+- SDK declaration `typeship.models.GeneratorKindRead` removed
+- SDK declaration `typeship.models.GitFileMode` changed
+- SDK declaration `typeship.models.GitFileModeRead` removed
+- SDK declaration `typeship.models.GoSdkDescriptor` removed
+- SDK declaration `typeship.models.GraphqlSettings` removed
+- SDK declaration `typeship.models.GraphqlSettingsEnvironmentsItem` removed
+- SDK declaration `typeship.models.GraphqlSettingsResponseRead` removed
+- SDK declaration `typeship.models.GraphqlSettingsResponseReadEnvironmentsItem` removed
+- SDK declaration `typeship.models.HostedMcpDeliveryCreateRequest` removed
+- SDK declaration `typeship.models.HostedMcpDeliveryInput` removed
+- SDK declaration `typeship.models.HostedMcpDeliveryRead` removed
+- SDK declaration `typeship.models.HostedMcpDeliverySettings` changed
+- SDK declaration `typeship.models.IdentityVerification` removed
+- SDK declaration `typeship.models.IdentityVerificationResponse` changed
+- SDK declaration `typeship.models.IdentityVerificationResponse.account_field` changed
+- SDK declaration `typeship.models.IdentityVerificationResponse.operation` changed
+- SDK declaration `typeship.models.IdentityVerificationResponse.organization_field` changed
+- SDK declaration `typeship.models.IdentityVerificationResponse.subject_field` changed
+- SDK declaration `typeship.models.InitialTargetFields` removed
+- SDK declaration `typeship.models.InlineSpecInput` removed
+- SDK declaration `typeship.models.ListObjectRead` removed
+- SDK declaration `typeship.models.McpBehavior` removed
+- SDK declaration `typeship.models.McpBehaviorAccess` removed
+- SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.McpBehaviorResponseRead` removed
+- SDK declaration `typeship.models.McpBehaviorResponseReadAccess` removed
+- SDK declaration `typeship.models.McpBehaviorResponseReadReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.OAuthApplication` removed
+- SDK declaration `typeship.models.OAuthApplicationResponse` changed
+- SDK declaration `typeship.models.OAuthApplicationResponse.client_auth_method` changed
+- SDK declaration `typeship.models.OAuthApplicationResponse.login_method` changed
+- SDK declaration `typeship.models.OAuthApplicationResponse.organization_parameter` changed
+- SDK declaration `typeship.models.OAuthApplicationResponse.redirect_uri` changed
+- SDK declaration `typeship.models.OAuthServer` removed
+- SDK declaration `typeship.models.OAuthServerResponse` changed
+- SDK declaration `typeship.models.OAuthServerResponse.audience` changed
+- SDK declaration `typeship.models.OAuthServerResponse.authorization_url` changed
+- SDK declaration `typeship.models.OAuthServerResponse.device_authorization_url` changed
+- SDK declaration `typeship.models.OAuthServerResponse.discovery_url` changed
+- SDK declaration `typeship.models.OAuthServerResponse.issuer` changed
+- SDK declaration `typeship.models.OAuthServerResponse.resource` changed
+- SDK declaration `typeship.models.OAuthServerResponse.scopes` changed
+- SDK declaration `typeship.models.OAuthServerResponse.token_url` changed
+- SDK declaration `typeship.models.OrganizationRead` removed
+- SDK declaration `typeship.models.PackageBehavior` removed
+- SDK declaration `typeship.models.PackageBehaviorResponse` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.copyright` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.go_package_name` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.homepage` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.license` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.license_text` changed
+- SDK declaration `typeship.models.PackageBehaviorResponse.title` changed
+- SDK declaration `typeship.models.PackageCheckRead` removed
+- SDK declaration `typeship.models.PackagesGenerateTarget` removed
+- SDK declaration `typeship.models.PaginationRule` removed
+- SDK declaration `typeship.models.PaginationRuleResponseRead` removed
+- SDK declaration `typeship.models.ProjectConfig` removed
+- SDK declaration `typeship.models.ProjectConfigResponseRead` removed
+- SDK declaration `typeship.models.ProjectListRead` removed
+- SDK declaration `typeship.models.ProjectRead` removed
+- SDK declaration `typeship.models.ProjectResponseRead` removed
+- SDK declaration `typeship.models.PublicationRead` removed
+- SDK declaration `typeship.models.ReadmeBehavior` removed
+- SDK declaration `typeship.models.ReadmeBehaviorResponse` changed
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.quickstart_operation` changed
+- SDK declaration `typeship.models.ReleaseListRead` removed
+- SDK declaration `typeship.models.ReleaseRead` removed
+- SDK declaration `typeship.models.ReleaseReadImportProvenance` removed
+- SDK declaration `typeship.models.ReleaseResponseRead` removed
+- SDK declaration `typeship.models.ReleaseResponseReadImportProvenance` removed
+- SDK declaration `typeship.models.RepositoryDeliveryCreateRequest` removed
+- SDK declaration `typeship.models.RepositoryDeliveryEventRead` removed
+- SDK declaration `typeship.models.RepositoryDeliveryInput` removed
+- SDK declaration `typeship.models.RepositoryDeliveryIssueRead` removed
+- SDK declaration `typeship.models.RepositoryDeliveryRead` removed
+- SDK declaration `typeship.models.RepositoryDeliverySettingsInput` removed
+- SDK declaration `typeship.models.RepositoryDeliverySettingsRead` removed
+- SDK declaration `typeship.models.RepositoryProvider` changed
+- SDK declaration `typeship.models.RepositoryProviderRead` removed
+- SDK declaration `typeship.models.RepositoryReferenceResponseRead` removed
+- SDK declaration `typeship.models.RepositorySpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.RepositorySpecRevisionSourceReadRepository` removed
+- SDK declaration `typeship.models.RepositorySpecSourceInput` removed
+- SDK declaration `typeship.models.RepositorySpecSourceRead` removed
+- SDK declaration `typeship.models.RepositorySpecSourceSettingsInput` removed
+- SDK declaration `typeship.models.RepositorySpecSourceSettingsRead` removed
+- SDK declaration `typeship.models.RetryTuning` removed
+- SDK declaration `typeship.models.RetryTuningResponse` changed
+- SDK declaration `typeship.models.RetryTuningResponse.disabled` changed
+- SDK declaration `typeship.models.RetryTuningResponse.initial_delay_ms` changed
+- SDK declaration `typeship.models.RetryTuningResponse.max_delay_ms` changed
+- SDK declaration `typeship.models.RetryTuningResponse.max_retries` changed
+- SDK declaration `typeship.models.RetryTuningResponse.operations` changed
+- SDK declaration `typeship.models.RetryTuningResponse.retry_non_idempotent` changed
+- SDK declaration `typeship.models.RetryTuningResponse.statuses` changed
+- SDK declaration `typeship.models.SpecFields` removed
+- SDK declaration `typeship.models.SpecInput` removed
+- SDK declaration `typeship.models.SpecPatch` removed
+- SDK declaration `typeship.models.SpecPatchResponseRead` removed
+- SDK declaration `typeship.models.SpecRead` removed
+- SDK declaration `typeship.models.SpecRevisionFileListRead` removed
+- SDK declaration `typeship.models.SpecRevisionFileRead` removed
+- SDK declaration `typeship.models.SpecRevisionListRead` removed
+- SDK declaration `typeship.models.SpecRevisionRead` removed
+- SDK declaration `typeship.models.SpecRevisionResponseRead` removed
+- SDK declaration `typeship.models.SpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.SpecSourceInput` removed
+- SDK declaration `typeship.models.SpecSourceRead` removed
+- SDK declaration `typeship.models.TargetAuthenticationConfig` removed
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse` changed
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.environments` changed
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.oauth_application` changed
+- SDK declaration `typeship.models.TargetAuthenticationEnvironment` removed
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse` changed
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.oauth_application` changed
+- SDK declaration `typeship.models.TargetChecks` removed
+- SDK declaration `typeship.models.TargetChecksCustomerItem` removed
+- SDK declaration `typeship.models.TargetChecksResponseRead` removed
+- SDK declaration `typeship.models.TargetChecksResponseReadCustomerItem` removed
+- SDK declaration `typeship.models.TargetCliBehavior` removed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.changelog_url` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.command_name` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.mcp_url` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.relay` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.skills_repo` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.support_url` changed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.update_notice` removed
+- SDK declaration `typeship.models.TargetConfig` removed
+- SDK declaration `typeship.models.TargetConfigResponseRead` removed
+- SDK declaration `typeship.models.TargetDependencyRead` removed
+- SDK declaration `typeship.models.TargetListRead` removed
+- SDK declaration `typeship.models.TargetRead` removed
+- SDK declaration `typeship.models.TargetResponseRead` removed
+- SDK declaration `typeship.models.UrlSpecInput` removed
+- SDK declaration `typeship.models.UrlSpecRevisionSourceRead` removed
+- SDK declaration `typeship.models.UrlSpecRevisionSourceReadUrl` removed
+- SDK declaration `typeship.models.UrlSpecSourceInput` removed
+- SDK declaration `typeship.models.UrlSpecSourceRead` removed
+- SDK declaration `typeship.models.UrlSpecSourceSettings` changed
+- SDK declaration `typeship.models.UrlSpecSourceSettingsInput` removed
+- SDK declaration `typeship.resources.ApiKeysResource.get` changed
+- SDK declaration `typeship.resources.ApiKeysResource.list` changed
+- SDK declaration `typeship.resources.ApiKeysResource.list_page` changed
+- SDK declaration `typeship.resources.ApiKeysResource.revoke` changed
+- SDK declaration `typeship.resources.DeliveriesResource.create` changed
+- SDK declaration `typeship.resources.DeliveriesResource.delete` changed
+- SDK declaration `typeship.resources.DeliveriesResource.get` changed
+- SDK declaration `typeship.resources.DeliveriesResource.list` changed
+- SDK declaration `typeship.resources.DeliveriesResource.list_page` changed
+- SDK declaration `typeship.resources.DeliveriesResource.update` changed
+- SDK declaration `typeship.resources.DraftsResource.get` changed
+- SDK declaration `typeship.resources.DraftsResource.list` changed
+- SDK declaration `typeship.resources.DraftsResource.list_files` removed
+- SDK declaration `typeship.resources.DraftsResource.list_files_page` removed
+- SDK declaration `typeship.resources.DraftsResource.list_page` changed
+- SDK declaration `typeship.resources.DraftsResource.recover` changed
+- SDK declaration `typeship.resources.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.DraftsResource.update` changed
+- SDK declaration `typeship.resources.FilesResource.get` changed
+- SDK declaration `typeship.resources.GenerationsResource.get` changed
+- SDK declaration `typeship.resources.GenerationsResource.list` changed
+- SDK declaration `typeship.resources.GenerationsResource.list_files` removed
+- SDK declaration `typeship.resources.GenerationsResource.list_files_page` removed
+- SDK declaration `typeship.resources.GenerationsResource.list_page` changed
+- SDK declaration `typeship.resources.GenerationsResource.wait` changed
+- SDK declaration `typeship.resources.OrganizationResource.get` changed
+- SDK declaration `typeship.resources.PackagesResource.generate` changed
+- SDK declaration `typeship.resources.ProjectsResource.create` changed
+- SDK declaration `typeship.resources.ProjectsResource.delete` changed
+- SDK declaration `typeship.resources.ProjectsResource.generate` changed
+- SDK declaration `typeship.resources.ProjectsResource.get` changed
+- SDK declaration `typeship.resources.ProjectsResource.list` changed
+- SDK declaration `typeship.resources.ProjectsResource.list_page` changed
+- SDK declaration `typeship.resources.ProjectsResource.update` changed
+- SDK declaration `typeship.resources.ReleasesResource.get` changed
+- SDK declaration `typeship.resources.ReleasesResource.list` changed
+- SDK declaration `typeship.resources.ReleasesResource.list_page` changed
+- SDK declaration `typeship.resources.ReleasesResource.retry` changed
+- SDK declaration `typeship.resources.SpecRevisionsResource.get` changed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list_files` removed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list_files_page` removed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list_page` changed
+- SDK declaration `typeship.resources.SpecsResource.get` changed
+- SDK declaration `typeship.resources.SpecsResource.refresh` changed
+- SDK declaration `typeship.resources.SpecsResource.update` changed
+- SDK declaration `typeship.resources.TargetsResource.adopt` changed
+- SDK declaration `typeship.resources.TargetsResource.create` changed
+- SDK declaration `typeship.resources.TargetsResource.delete` changed
+- SDK declaration `typeship.resources.TargetsResource.get` changed
+- SDK declaration `typeship.resources.TargetsResource.list` changed
+- SDK declaration `typeship.resources.TargetsResource.list_page` changed
+- SDK declaration `typeship.resources.TargetsResource.update` changed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.get` changed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.list` changed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.list_page` changed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.revoke` changed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.get` changed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list` changed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list_page` changed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.revoke` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.create` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.delete` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.get` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list_page` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.update` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.create` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.delete` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.get` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.list` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.list_page` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.update` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list_files` removed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list_files_page` removed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list_page` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.recover` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.update` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list_files` removed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list_files_page` removed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list_page` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.recover` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.update` changed
+- SDK declaration `typeship.resources.files.AsyncFilesResource.get` changed
+- SDK declaration `typeship.resources.files.FilesResource.get` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.get` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list_files` removed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list_files_page` removed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list_page` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.wait` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.get` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list_files` removed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list_files_page` removed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list_page` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.wait` changed
+- SDK declaration `typeship.resources.organization.AsyncOrganizationResource.get` changed
+- SDK declaration `typeship.resources.organization.OrganizationResource.get` changed
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.generate` changed
+- SDK declaration `typeship.resources.packages.PackagesResource.generate` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.create` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.delete` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.generate` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.get` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.update` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.create` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.delete` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.generate` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.get` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.list` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.list_page` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.update` changed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.get` changed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.list` changed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.list_page` changed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.retry` changed
+- SDK declaration `typeship.resources.releases.ReleasesResource.get` changed
+- SDK declaration `typeship.resources.releases.ReleasesResource.list` changed
+- SDK declaration `typeship.resources.releases.ReleasesResource.list_page` changed
+- SDK declaration `typeship.resources.releases.ReleasesResource.retry` changed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.get` changed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list_files` removed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list_files_page` removed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list_page` changed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.get` changed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list_files` removed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list_files_page` removed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list_page` changed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.get` changed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.refresh` changed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.update` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.get` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.refresh` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.update` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.adopt` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.delete` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.get` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.list` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.list_page` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.update` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.adopt` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.delete` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.get` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.list` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.list_page` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.update` changed
+- SDK declaration `typeship.*.AsyncTransport` added
+- SDK declaration `typeship.*.BaseModel` added
+- SDK declaration `typeship.*.ValidationError` added
+- SDK declaration `typeship.*.Violation` added
+- SDK declaration `typeship.AsyncTransport` added
+- SDK declaration `typeship.BaseModel` added
+- SDK declaration `typeship.models.*.ApiKey` added
+- SDK declaration `typeship.models.*.ApiKeyList` added
+- SDK declaration `typeship.models.*.ApiKeyResponse` added
+- SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` added
+- SDK declaration `typeship.models.*.AuthenticationConfigParam` added
+- SDK declaration `typeship.models.*.AuthenticationEnvironmentParam` added
+- SDK declaration `typeship.models.*.CliBehaviorParam` added
+- SDK declaration `typeship.models.*.CompatibilityApproval` added
+- SDK declaration `typeship.models.*.ConfigParam` added
+- SDK declaration `typeship.models.*.DeletedDelivery` added
+- SDK declaration `typeship.models.*.DeletedProject` added
+- SDK declaration `typeship.models.*.DeletedTarget` added
+- SDK declaration `typeship.models.*.Delivery` added
+- SDK declaration `typeship.models.*.DeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.*.DeliveryInputParam` added
+- SDK declaration `typeship.models.*.DeliveryList` added
+- SDK declaration `typeship.models.*.DeliveryResponse` added
+- SDK declaration `typeship.models.*.Diagnostic` added
+- SDK declaration `typeship.models.*.DiagnosticFix` added
+- SDK declaration `typeship.models.*.DiagnosticPolicyParam` added
+- SDK declaration `typeship.models.*.DiagnosticPolicyResponse` added
+- SDK declaration `typeship.models.*.DiagnosticSummary` added
+- SDK declaration `typeship.models.*.DiagnosticSuppressionParam` added
+- SDK declaration `typeship.models.*.DiagnosticWarning` added
+- SDK declaration `typeship.models.*.DomainError` added
+- SDK declaration `typeship.models.*.Draft` added
+- SDK declaration `typeship.models.*.DraftActionReason` added
+- SDK declaration `typeship.models.*.DraftChanges` added
+- SDK declaration `typeship.models.*.DraftCompatibility` added
+- SDK declaration `typeship.models.*.DraftConflictDecisionParam` added
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant1Param` added
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant2Param` added
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant3Param` added
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant4Param` added
+- SDK declaration `typeship.models.*.DraftFile` added
+- SDK declaration `typeship.models.*.DraftFileConflict` added
+- SDK declaration `typeship.models.*.DraftFileHistory` added
+- SDK declaration `typeship.models.*.DraftFileList` added
+- SDK declaration `typeship.models.*.DraftList` added
+- SDK declaration `typeship.models.*.DraftPullRequestVariant1` added
+- SDK declaration `typeship.models.*.DraftResponse` added
+- SDK declaration `typeship.models.*.DraftResponseChanges` added
+- SDK declaration `typeship.models.*.DraftResponsePullRequestVariant1` added
+- SDK declaration `typeship.models.*.DraftStatusParam` added
+- SDK declaration `typeship.models.*.DraftVersion` added
+- SDK declaration `typeship.models.*.ErrorCode` added
+- SDK declaration `typeship.models.*.ErrorDetail` added
+- SDK declaration `typeship.models.*.ErrorType` added
+- SDK declaration `typeship.models.*.FailurePhase` added
+- SDK declaration `typeship.models.*.File` added
+- SDK declaration `typeship.models.*.FileList` added
+- SDK declaration `typeship.models.*.FileResponse` added
+- SDK declaration `typeship.models.*.GeneratedFile` added
+- SDK declaration `typeship.models.*.Generation` added
+- SDK declaration `typeship.models.*.GenerationBatch` added
+- SDK declaration `typeship.models.*.GenerationCoverage` added
+- SDK declaration `typeship.models.*.GenerationList` added
+- SDK declaration `typeship.models.*.GenerationResponse` added
+- SDK declaration `typeship.models.*.GenerationResult` added
+- SDK declaration `typeship.models.*.GenerationResultClaimVariant1` added
+- SDK declaration `typeship.models.*.GenerationStatusParam` added
+- SDK declaration `typeship.models.*.GenerationTrigger` added
+- SDK declaration `typeship.models.*.GeneratorKindParam` added
+- SDK declaration `typeship.models.*.GitFileModeParam` added
+- SDK declaration `typeship.models.*.GraphqlSettingsEnvironmentsItemParam` added
+- SDK declaration `typeship.models.*.GraphqlSettingsParam` added
+- SDK declaration `typeship.models.*.GraphqlSettingsResponse` added
+- SDK declaration `typeship.models.*.GraphqlSettingsResponseEnvironmentsItem` added
+- SDK declaration `typeship.models.*.HostedMcpDelivery` added
+- SDK declaration `typeship.models.*.HostedMcpDeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.*.HostedMcpDeliveryInputParam` added
+- SDK declaration `typeship.models.*.IdentityVerificationParam` added
+- SDK declaration `typeship.models.*.InitialTargetFieldsParam` added
+- SDK declaration `typeship.models.*.InlineSpecInputParam` added
+- SDK declaration `typeship.models.*.ListObject` added
+- SDK declaration `typeship.models.*.McpBehaviorAccessParam` added
+- SDK declaration `typeship.models.*.McpBehaviorParam` added
+- SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2Param` added
+- SDK declaration `typeship.models.*.McpBehaviorResponse` added
+- SDK declaration `typeship.models.*.McpBehaviorResponseAccess` added
+- SDK declaration `typeship.models.*.McpBehaviorResponseReferenceResolversValueValueVariant2` added
+- SDK declaration `typeship.models.*.NamingConfigParam` added
+- SDK declaration `typeship.models.*.NamingConfigResponse` added
+- SDK declaration `typeship.models.*.OAuthApplicationParam` added
+- SDK declaration `typeship.models.*.OAuthServerParam` added
+- SDK declaration `typeship.models.*.Organization` added
+- SDK declaration `typeship.models.*.PackageBehaviorParam` added
+- SDK declaration `typeship.models.*.PackageCheck` added
+- SDK declaration `typeship.models.*.PackagesGenerateTargetParam` added
+- SDK declaration `typeship.models.*.PaginationRuleParam` added
+- SDK declaration `typeship.models.*.PaginationRuleResponse` added
+- SDK declaration `typeship.models.*.Project` added
+- SDK declaration `typeship.models.*.ProjectConfigParam` added
+- SDK declaration `typeship.models.*.ProjectConfigResponse` added
+- SDK declaration `typeship.models.*.ProjectList` added
+- SDK declaration `typeship.models.*.ProjectResponse` added
+- SDK declaration `typeship.models.*.Publication` added
+- SDK declaration `typeship.models.*.ReadmeBehaviorParam` added
+- SDK declaration `typeship.models.*.Release` added
+- SDK declaration `typeship.models.*.ReleaseImportProvenance` added
+- SDK declaration `typeship.models.*.ReleaseList` added
+- SDK declaration `typeship.models.*.ReleaseResponse` added
+- SDK declaration `typeship.models.*.ReleaseResponseImportProvenance` added
+- SDK declaration `typeship.models.*.RepositoryDelivery` added
+- SDK declaration `typeship.models.*.RepositoryDeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.*.RepositoryDeliveryEvent` added
+- SDK declaration `typeship.models.*.RepositoryDeliveryInputParam` added
+- SDK declaration `typeship.models.*.RepositoryDeliveryIssue` added
+- SDK declaration `typeship.models.*.RepositoryDeliverySettings` added
+- SDK declaration `typeship.models.*.RepositoryDeliverySettingsInputParam` added
+- SDK declaration `typeship.models.*.RepositoryProviderParam` added
+- SDK declaration `typeship.models.*.RepositoryReferenceResponse` added
+- SDK declaration `typeship.models.*.RepositorySpecRevisionSource` added
+- SDK declaration `typeship.models.*.RepositorySpecRevisionSourceRepository` added
+- SDK declaration `typeship.models.*.RepositorySpecSource` added
+- SDK declaration `typeship.models.*.RepositorySpecSourceInputParam` added
+- SDK declaration `typeship.models.*.RepositorySpecSourceSettings` added
+- SDK declaration `typeship.models.*.RepositorySpecSourceSettingsInputParam` added
+- SDK declaration `typeship.models.*.RetryTuningParam` added
+- SDK declaration `typeship.models.*.Spec` added
+- SDK declaration `typeship.models.*.SpecFieldsParam` added
+- SDK declaration `typeship.models.*.SpecInputParam` added
+- SDK declaration `typeship.models.*.SpecPatchParam` added
+- SDK declaration `typeship.models.*.SpecPatchResponse` added
+- SDK declaration `typeship.models.*.SpecRevision` added
+- SDK declaration `typeship.models.*.SpecRevisionFile` added
+- SDK declaration `typeship.models.*.SpecRevisionFileList` added
+- SDK declaration `typeship.models.*.SpecRevisionList` added
+- SDK declaration `typeship.models.*.SpecRevisionResponse` added
+- SDK declaration `typeship.models.*.SpecRevisionSource` added
+- SDK declaration `typeship.models.*.SpecSource` added
+- SDK declaration `typeship.models.*.SpecSourceInputParam` added
+- SDK declaration `typeship.models.*.Target` added
+- SDK declaration `typeship.models.*.TargetAuthenticationConfigParam` added
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironmentParam` added
+- SDK declaration `typeship.models.*.TargetChecksCustomerItemParam` added
+- SDK declaration `typeship.models.*.TargetChecksParam` added
+- SDK declaration `typeship.models.*.TargetChecksResponse` added
+- SDK declaration `typeship.models.*.TargetChecksResponseCustomerItem` added
+- SDK declaration `typeship.models.*.TargetCliBehaviorParam` added
+- SDK declaration `typeship.models.*.TargetConfigParam` added
+- SDK declaration `typeship.models.*.TargetConfigResponse` added
+- SDK declaration `typeship.models.*.TargetList` added
+- SDK declaration `typeship.models.*.TargetResponse` added
+- SDK declaration `typeship.models.*.UrlSpecInputParam` added
+- SDK declaration `typeship.models.*.UrlSpecRevisionSource` added
+- SDK declaration `typeship.models.*.UrlSpecRevisionSourceUrl` added
+- SDK declaration `typeship.models.*.UrlSpecSource` added
+- SDK declaration `typeship.models.*.UrlSpecSourceInputParam` added
+- SDK declaration `typeship.models.*.UrlSpecSourceSettingsInputParam` added
+- SDK declaration `typeship.models.ApiKey` added
+- SDK declaration `typeship.models.ApiKeyList` added
+- SDK declaration `typeship.models.ApiKeyResponse` added
+- SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2Param` added
+- SDK declaration `typeship.models.AuthenticationConfigParam` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__copy__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__deepcopy__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__eq__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__getitem__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__init__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__init_subclass__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__json_keys__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__reduce__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__repr__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.__setattr__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.from_dict` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.to_dict` added
+- SDK declaration `typeship.models.AuthenticationConfigResponse.to_json` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__copy__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__deepcopy__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__eq__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__getitem__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__init__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__init_subclass__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__json_keys__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__reduce__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__repr__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.__setattr__` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.from_dict` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.to_dict` added
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2.to_json` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentParam` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__copy__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__deepcopy__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__eq__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__getitem__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__init__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__init_subclass__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__json_keys__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__reduce__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__repr__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.__setattr__` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.from_dict` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.to_dict` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse.to_json` added
+- SDK declaration `typeship.models.CliBehaviorParam` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__copy__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__deepcopy__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__eq__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__getitem__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__init__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__init_subclass__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__json_keys__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__reduce__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__repr__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.__setattr__` added
+- SDK declaration `typeship.models.CliBehaviorResponse.from_dict` added
+- SDK declaration `typeship.models.CliBehaviorResponse.to_dict` added
+- SDK declaration `typeship.models.CliBehaviorResponse.to_json` added
+- SDK declaration `typeship.models.CompatibilityApproval` added
+- SDK declaration `typeship.models.ConfigParam` added
+- SDK declaration `typeship.models.DeletedDelivery` added
+- SDK declaration `typeship.models.DeletedProject` added
+- SDK declaration `typeship.models.DeletedTarget` added
+- SDK declaration `typeship.models.Delivery` added
+- SDK declaration `typeship.models.DeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.DeliveryInputParam` added
+- SDK declaration `typeship.models.DeliveryList` added
+- SDK declaration `typeship.models.DeliveryResponse` added
+- SDK declaration `typeship.models.Diagnostic` added
+- SDK declaration `typeship.models.DiagnosticFix` added
+- SDK declaration `typeship.models.DiagnosticLocation.__copy__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__deepcopy__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__eq__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__getitem__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__init__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__init_subclass__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__json_keys__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__reduce__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__repr__` added
+- SDK declaration `typeship.models.DiagnosticLocation.__setattr__` added
+- SDK declaration `typeship.models.DiagnosticLocation.from_dict` added
+- SDK declaration `typeship.models.DiagnosticLocation.to_dict` added
+- SDK declaration `typeship.models.DiagnosticLocation.to_json` added
+- SDK declaration `typeship.models.DiagnosticPolicyParam` added
+- SDK declaration `typeship.models.DiagnosticPolicyResponse` added
+- SDK declaration `typeship.models.DiagnosticSummary` added
+- SDK declaration `typeship.models.DiagnosticSuppressionParam` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__copy__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__deepcopy__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__eq__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__getitem__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__init__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__init_subclass__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__json_keys__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__reduce__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__repr__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.__setattr__` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.from_dict` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.to_dict` added
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse.to_json` added
+- SDK declaration `typeship.models.DiagnosticWarning` added
+- SDK declaration `typeship.models.DomainError` added
+- SDK declaration `typeship.models.Draft` added
+- SDK declaration `typeship.models.DraftActionReason` added
+- SDK declaration `typeship.models.DraftChanges` added
+- SDK declaration `typeship.models.DraftCompatibility` added
+- SDK declaration `typeship.models.DraftConflictDecisionParam` added
+- SDK declaration `typeship.models.DraftConflictDecisionVariant1Param` added
+- SDK declaration `typeship.models.DraftConflictDecisionVariant2Param` added
+- SDK declaration `typeship.models.DraftConflictDecisionVariant3Param` added
+- SDK declaration `typeship.models.DraftConflictDecisionVariant4Param` added
+- SDK declaration `typeship.models.DraftConflicts.__copy__` added
+- SDK declaration `typeship.models.DraftConflicts.__deepcopy__` added
+- SDK declaration `typeship.models.DraftConflicts.__eq__` added
+- SDK declaration `typeship.models.DraftConflicts.__getitem__` added
+- SDK declaration `typeship.models.DraftConflicts.__init__` added
+- SDK declaration `typeship.models.DraftConflicts.__init_subclass__` added
+- SDK declaration `typeship.models.DraftConflicts.__json_keys__` added
+- SDK declaration `typeship.models.DraftConflicts.__reduce__` added
+- SDK declaration `typeship.models.DraftConflicts.__repr__` added
+- SDK declaration `typeship.models.DraftConflicts.__setattr__` added
+- SDK declaration `typeship.models.DraftConflicts.from_dict` added
+- SDK declaration `typeship.models.DraftConflicts.to_dict` added
+- SDK declaration `typeship.models.DraftConflicts.to_json` added
+- SDK declaration `typeship.models.DraftFile` added
+- SDK declaration `typeship.models.DraftFileConflict` added
+- SDK declaration `typeship.models.DraftFileHistory` added
+- SDK declaration `typeship.models.DraftFileList` added
+- SDK declaration `typeship.models.DraftFileSides.__copy__` added
+- SDK declaration `typeship.models.DraftFileSides.__deepcopy__` added
+- SDK declaration `typeship.models.DraftFileSides.__eq__` added
+- SDK declaration `typeship.models.DraftFileSides.__getitem__` added
+- SDK declaration `typeship.models.DraftFileSides.__init__` added
+- SDK declaration `typeship.models.DraftFileSides.__init_subclass__` added
+- SDK declaration `typeship.models.DraftFileSides.__json_keys__` added
+- SDK declaration `typeship.models.DraftFileSides.__reduce__` added
+- SDK declaration `typeship.models.DraftFileSides.__repr__` added
+- SDK declaration `typeship.models.DraftFileSides.__setattr__` added
+- SDK declaration `typeship.models.DraftFileSides.from_dict` added
+- SDK declaration `typeship.models.DraftFileSides.to_dict` added
+- SDK declaration `typeship.models.DraftFileSides.to_json` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__copy__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__deepcopy__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__eq__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__getitem__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__init__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__init_subclass__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__json_keys__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__reduce__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__repr__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.__setattr__` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.from_dict` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.to_dict` added
+- SDK declaration `typeship.models.DraftHistoryRecovery.to_json` added
+- SDK declaration `typeship.models.DraftList` added
+- SDK declaration `typeship.models.DraftPullRequestVariant1` added
+- SDK declaration `typeship.models.DraftResponse` added
+- SDK declaration `typeship.models.DraftResponseChanges` added
+- SDK declaration `typeship.models.DraftResponsePullRequestVariant1` added
+- SDK declaration `typeship.models.DraftStatusParam` added
+- SDK declaration `typeship.models.DraftVersion` added
+- SDK declaration `typeship.models.ErrorCode` added
+- SDK declaration `typeship.models.ErrorDetail` added
+- SDK declaration `typeship.models.ErrorType` added
+- SDK declaration `typeship.models.FailurePhase` added
+- SDK declaration `typeship.models.File` added
+- SDK declaration `typeship.models.FileList` added
+- SDK declaration `typeship.models.FileResponse` added
+- SDK declaration `typeship.models.GeneratedFile` added
+- SDK declaration `typeship.models.Generation` added
+- SDK declaration `typeship.models.GenerationBatch` added
+- SDK declaration `typeship.models.GenerationCoverage` added
+- SDK declaration `typeship.models.GenerationDownload.__copy__` added
+- SDK declaration `typeship.models.GenerationDownload.__deepcopy__` added
+- SDK declaration `typeship.models.GenerationDownload.__eq__` added
+- SDK declaration `typeship.models.GenerationDownload.__getitem__` added
+- SDK declaration `typeship.models.GenerationDownload.__init__` added
+- SDK declaration `typeship.models.GenerationDownload.__init_subclass__` added
+- SDK declaration `typeship.models.GenerationDownload.__json_keys__` added
+- SDK declaration `typeship.models.GenerationDownload.__reduce__` added
+- SDK declaration `typeship.models.GenerationDownload.__repr__` added
+- SDK declaration `typeship.models.GenerationDownload.__setattr__` added
+- SDK declaration `typeship.models.GenerationDownload.from_dict` added
+- SDK declaration `typeship.models.GenerationDownload.to_dict` added
+- SDK declaration `typeship.models.GenerationDownload.to_json` added
+- SDK declaration `typeship.models.GenerationList` added
+- SDK declaration `typeship.models.GenerationResponse` added
+- SDK declaration `typeship.models.GenerationResult` added
+- SDK declaration `typeship.models.GenerationResultClaimVariant1` added
+- SDK declaration `typeship.models.GenerationStatusParam` added
+- SDK declaration `typeship.models.GenerationTrigger` added
+- SDK declaration `typeship.models.GenerationWarning.__copy__` added
+- SDK declaration `typeship.models.GenerationWarning.__deepcopy__` added
+- SDK declaration `typeship.models.GenerationWarning.__eq__` added
+- SDK declaration `typeship.models.GenerationWarning.__getitem__` added
+- SDK declaration `typeship.models.GenerationWarning.__init__` added
+- SDK declaration `typeship.models.GenerationWarning.__init_subclass__` added
+- SDK declaration `typeship.models.GenerationWarning.__json_keys__` added
+- SDK declaration `typeship.models.GenerationWarning.__reduce__` added
+- SDK declaration `typeship.models.GenerationWarning.__repr__` added
+- SDK declaration `typeship.models.GenerationWarning.__setattr__` added
+- SDK declaration `typeship.models.GenerationWarning.from_dict` added
+- SDK declaration `typeship.models.GenerationWarning.to_dict` added
+- SDK declaration `typeship.models.GenerationWarning.to_json` added
+- SDK declaration `typeship.models.GeneratorKindParam` added
+- SDK declaration `typeship.models.GitFileModeParam` added
+- SDK declaration `typeship.models.GraphqlSettingsEnvironmentsItemParam` added
+- SDK declaration `typeship.models.GraphqlSettingsParam` added
+- SDK declaration `typeship.models.GraphqlSettingsResponse` added
+- SDK declaration `typeship.models.GraphqlSettingsResponseEnvironmentsItem` added
+- SDK declaration `typeship.models.HostedMcpDelivery` added
+- SDK declaration `typeship.models.HostedMcpDeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.HostedMcpDeliveryInputParam` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__copy__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__deepcopy__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__eq__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__getitem__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__init__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__init_subclass__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__json_keys__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__reduce__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__repr__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.__setattr__` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.from_dict` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.to_dict` added
+- SDK declaration `typeship.models.HostedMcpDeliverySettings.to_json` added
+- SDK declaration `typeship.models.IdentityVerificationParam` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__copy__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__deepcopy__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__eq__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__getitem__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__init__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__init_subclass__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__json_keys__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__reduce__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__repr__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.__setattr__` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.from_dict` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.to_dict` added
+- SDK declaration `typeship.models.IdentityVerificationResponse.to_json` added
+- SDK declaration `typeship.models.InitialTargetFieldsParam` added
+- SDK declaration `typeship.models.InlineSpecInputParam` added
+- SDK declaration `typeship.models.ListObject` added
+- SDK declaration `typeship.models.McpBehaviorAccessParam` added
+- SDK declaration `typeship.models.McpBehaviorParam` added
+- SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2Param` added
+- SDK declaration `typeship.models.McpBehaviorResponse` added
+- SDK declaration `typeship.models.McpBehaviorResponseAccess` added
+- SDK declaration `typeship.models.McpBehaviorResponseReferenceResolversValueValueVariant2` added
+- SDK declaration `typeship.models.NamingConfigParam` added
+- SDK declaration `typeship.models.NamingConfigResponse` added
+- SDK declaration `typeship.models.OAuthApplicationParam` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__copy__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__deepcopy__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__eq__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__getitem__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__init__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__init_subclass__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__json_keys__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__reduce__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__repr__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.__setattr__` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.from_dict` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.to_dict` added
+- SDK declaration `typeship.models.OAuthApplicationResponse.to_json` added
+- SDK declaration `typeship.models.OAuthServerParam` added
+- SDK declaration `typeship.models.OAuthServerResponse.__copy__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__deepcopy__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__eq__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__getitem__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__init__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__init_subclass__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__json_keys__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__reduce__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__repr__` added
+- SDK declaration `typeship.models.OAuthServerResponse.__setattr__` added
+- SDK declaration `typeship.models.OAuthServerResponse.from_dict` added
+- SDK declaration `typeship.models.OAuthServerResponse.to_dict` added
+- SDK declaration `typeship.models.OAuthServerResponse.to_json` added
+- SDK declaration `typeship.models.Organization` added
+- SDK declaration `typeship.models.PackageBehaviorParam` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__copy__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__deepcopy__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__eq__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__getitem__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__init__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__init_subclass__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__json_keys__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__reduce__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__repr__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.__setattr__` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.from_dict` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.to_dict` added
+- SDK declaration `typeship.models.PackageBehaviorResponse.to_json` added
+- SDK declaration `typeship.models.PackageCheck` added
+- SDK declaration `typeship.models.PackagesGenerateTargetParam` added
+- SDK declaration `typeship.models.PaginationRuleParam` added
+- SDK declaration `typeship.models.PaginationRuleResponse` added
+- SDK declaration `typeship.models.Project` added
+- SDK declaration `typeship.models.ProjectConfigParam` added
+- SDK declaration `typeship.models.ProjectConfigResponse` added
+- SDK declaration `typeship.models.ProjectList` added
+- SDK declaration `typeship.models.ProjectResponse` added
+- SDK declaration `typeship.models.Publication` added
+- SDK declaration `typeship.models.ReadmeBehaviorParam` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__copy__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__deepcopy__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__eq__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__getitem__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__init__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__init_subclass__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__json_keys__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__reduce__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__repr__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.__setattr__` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.from_dict` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.to_dict` added
+- SDK declaration `typeship.models.ReadmeBehaviorResponse.to_json` added
+- SDK declaration `typeship.models.Release` added
+- SDK declaration `typeship.models.ReleaseImportProvenance` added
+- SDK declaration `typeship.models.ReleaseList` added
+- SDK declaration `typeship.models.ReleaseResponse` added
+- SDK declaration `typeship.models.ReleaseResponseImportProvenance` added
+- SDK declaration `typeship.models.RepositoryDelivery` added
+- SDK declaration `typeship.models.RepositoryDeliveryCreateRequestParam` added
+- SDK declaration `typeship.models.RepositoryDeliveryEvent` added
+- SDK declaration `typeship.models.RepositoryDeliveryInputParam` added
+- SDK declaration `typeship.models.RepositoryDeliveryIssue` added
+- SDK declaration `typeship.models.RepositoryDeliverySettings` added
+- SDK declaration `typeship.models.RepositoryDeliverySettingsInputParam` added
+- SDK declaration `typeship.models.RepositoryProviderParam` added
+- SDK declaration `typeship.models.RepositoryReferenceResponse` added
+- SDK declaration `typeship.models.RepositorySpecRevisionSource` added
+- SDK declaration `typeship.models.RepositorySpecRevisionSourceRepository` added
+- SDK declaration `typeship.models.RepositorySpecSource` added
+- SDK declaration `typeship.models.RepositorySpecSourceInputParam` added
+- SDK declaration `typeship.models.RepositorySpecSourceSettings` added
+- SDK declaration `typeship.models.RepositorySpecSourceSettingsInputParam` added
+- SDK declaration `typeship.models.RetryTuningParam` added
+- SDK declaration `typeship.models.RetryTuningResponse.__copy__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__deepcopy__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__eq__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__getitem__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__init__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__init_subclass__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__json_keys__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__reduce__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__repr__` added
+- SDK declaration `typeship.models.RetryTuningResponse.__setattr__` added
+- SDK declaration `typeship.models.RetryTuningResponse.from_dict` added
+- SDK declaration `typeship.models.RetryTuningResponse.idempotency_header` added
+- SDK declaration `typeship.models.RetryTuningResponse.to_dict` added
+- SDK declaration `typeship.models.RetryTuningResponse.to_json` added
+- SDK declaration `typeship.models.Spec` added
+- SDK declaration `typeship.models.SpecFieldsParam` added
+- SDK declaration `typeship.models.SpecInputParam` added
+- SDK declaration `typeship.models.SpecPatchParam` added
+- SDK declaration `typeship.models.SpecPatchResponse` added
+- SDK declaration `typeship.models.SpecRevision` added
+- SDK declaration `typeship.models.SpecRevisionFile` added
+- SDK declaration `typeship.models.SpecRevisionFileList` added
+- SDK declaration `typeship.models.SpecRevisionList` added
+- SDK declaration `typeship.models.SpecRevisionResponse` added
+- SDK declaration `typeship.models.SpecRevisionSource` added
+- SDK declaration `typeship.models.SpecSource` added
+- SDK declaration `typeship.models.SpecSourceInputParam` added
+- SDK declaration `typeship.models.Target` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigParam` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__copy__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__deepcopy__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__eq__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__getitem__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__init__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__init_subclass__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__json_keys__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__reduce__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__repr__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.__setattr__` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.from_dict` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.to_dict` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse.to_json` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentParam` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__copy__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__deepcopy__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__eq__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__getitem__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__init__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__init_subclass__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__json_keys__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__reduce__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__repr__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.__setattr__` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.from_dict` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.to_dict` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse.to_json` added
+- SDK declaration `typeship.models.TargetChecksCustomerItemParam` added
+- SDK declaration `typeship.models.TargetChecksParam` added
+- SDK declaration `typeship.models.TargetChecksResponse` added
+- SDK declaration `typeship.models.TargetChecksResponseCustomerItem` added
+- SDK declaration `typeship.models.TargetCliBehaviorParam` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__copy__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__deepcopy__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__eq__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__getitem__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__init__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__init_subclass__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__json_keys__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__reduce__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__repr__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.__setattr__` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.from_dict` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.to_dict` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.to_json` added
+- SDK declaration `typeship.models.TargetCliBehaviorResponse.unit_tests` added
+- SDK declaration `typeship.models.TargetConfigParam` added
+- SDK declaration `typeship.models.TargetConfigResponse` added
+- SDK declaration `typeship.models.TargetList` added
+- SDK declaration `typeship.models.TargetResponse` added
+- SDK declaration `typeship.models.UrlSpecInputParam` added
+- SDK declaration `typeship.models.UrlSpecRevisionSource` added
+- SDK declaration `typeship.models.UrlSpecRevisionSourceUrl` added
+- SDK declaration `typeship.models.UrlSpecSource` added
+- SDK declaration `typeship.models.UrlSpecSourceInputParam` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__copy__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__deepcopy__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__eq__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__getitem__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__init__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__init_subclass__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__json_keys__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__reduce__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__repr__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.__setattr__` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.from_dict` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.to_dict` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.to_json` added
+- SDK declaration `typeship.models.UrlSpecSourceSettingsInputParam` added
+- SDK declaration `typeship.resources.DraftsFilesResource` added
+- SDK declaration `typeship.resources.DraftsResource.files` added
+- SDK declaration `typeship.resources.GenerationsFilesResource` added
+- SDK declaration `typeship.resources.GenerationsResource.files` added
+- SDK declaration `typeship.resources.SpecRevisionsFilesResource` added
+- SDK declaration `typeship.resources.SpecRevisionsResource.files` added
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.files` added
+- SDK declaration `typeship.resources.drafts.DraftsResource.files` added
+- SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource` added
+- SDK declaration `typeship.resources.drafts_files.DraftsFilesResource` added
+- SDK declaration `typeship.resources.drafts_files.annotations` added
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.files` added
+- SDK declaration `typeship.resources.generations.GenerationsResource.files` added
+- SDK declaration `typeship.resources.generations_files.AsyncGenerationsFilesResource` added
+- SDK declaration `typeship.resources.generations_files.GenerationsFilesResource` added
+- SDK declaration `typeship.resources.generations_files.annotations` added
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.files` added
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.files` added
+- SDK declaration `typeship.resources.spec_revisions_files.AsyncSpecRevisionsFilesResource` added
+- SDK declaration `typeship.resources.spec_revisions_files.SpecRevisionsFilesResource` added
+- SDK declaration `typeship.resources.spec_revisions_files.annotations` added
 ## 0.25.0 (2026-09-28) (41 breaking)
 
 ### Added
