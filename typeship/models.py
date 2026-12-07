@@ -362,7 +362,7 @@ class AuthenticationConfigResponse(BaseModel):
 TargetId = str
 
 
-GeneratorKind = Union[Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"], str]
+TargetType = Union[Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"], str]
 
 
 DraftId = str
@@ -392,9 +392,12 @@ class GenerationWarning(BaseModel):
 
 
 class GenerationCoverage(BaseModel):
-    generated: int
-    omitted: int
-    total: int
+    generated_count: int
+    """Operations in the package."""
+    omitted_count: int
+    """Operations left out of the package."""
+    total_count: int
+    """Operations in the Spec."""
     omitted_operations: List[str]
     """METHOD/path identities of operations omitted from the package."""
     reason: Optional[Union[Literal["anonymous", "free_plan"], str]]
@@ -525,7 +528,7 @@ class Generation(BaseModel):
     status: Union[GenerationStatus, str]
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     name: Optional[str]
     """Package name; null until known."""
     version: Optional[str]
@@ -546,6 +549,9 @@ class Generation(BaseModel):
     """Format: date-time."""
 
 
+GitSha = str
+
+
 ReleaseId = str
 
 
@@ -553,16 +559,19 @@ class PackageCheck(BaseModel):
     name: str
     source: Union[Literal["typeship", "customer", "repository", "compatibility"], str]
     required: bool
-    status: Union[Literal["pending", "passed", "failed", "not_assessed"], str]
+    status: Union[Literal["queued", "passed", "failed", "not_assessed"], str]
+    """queued: the check has not reported for commit_sha yet. passed and failed: its result.
+    not_assessed: it cannot run until the Draft is generated.
+    """
     reason: str
-    commit_sha: str
+    commit_sha: GitSha
     url: Optional[str]
     """Format: uri."""
     observed_at: Optional[_dt.datetime]
     """Format: date-time."""
 
 
-DraftStatus = Union[Literal["idle", "working", "action_required", "ready", "merged"], str]
+DraftStatus = Union[Literal["idle", "running", "action_required", "ready", "merged"], str]
 
 
 DraftActionReason = Union[
@@ -586,19 +595,6 @@ class DraftCompatibility(BaseModel):
     """Package and supported SDK source comparison. unknown means analysis is incomplete or
     unavailable.
     """
-
-
-class DraftVersion(BaseModel):
-    """How version_next relates to the assessed change."""
-
-    bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
-    """Minimum assessed version bump. Approval never waives an insufficient bump. Null when
-    no bump has been determined.
-    """
-    correct: Optional[bool]
-    """Whether version_next satisfies the assessed change. Null when no verdict is available."""
-    previous: Optional[str]
-    """Latest release version used for the comparison. Null before the first release."""
 
 
 class ErrorDetail(BaseModel):
@@ -635,7 +631,9 @@ class ErrorDetail(BaseModel):
 
 class DraftChanges(BaseModel):
     changelog: Optional[str]
-    """Cumulative changelog against the latest release."""
+    """Cumulative changelog against the latest release. Present only with include=changelog
+    on getDraft.
+    """
     breaking_count: Optional[int]
 
 
@@ -645,19 +643,12 @@ class DraftPullRequestVariant1(BaseModel):
     number: int
 
 
-class DraftConflicts(BaseModel):
-    total: int
-    """Conflicts in the current merge stage."""
-    decided: int
-    """Conflicts with a saved decision for head_sha."""
-
-
 class DraftHistoryRecovery(BaseModel):
     """The approval inputs for a default-branch history rewrite."""
 
-    default_sha: str
+    default_sha: GitSha
     """Rewritten default-branch commit. Send it as expected_default_sha."""
-    head_sha: Optional[str]
+    head_sha: Optional[GitSha]
     """Draft commit Typeship last observed. Send it as expected_head_sha."""
     preserved_branch: Optional[str]
     """Existing Draft branch that stays available after recovery opens a new Draft."""
@@ -758,10 +749,13 @@ class RepositoryReferenceResponse(BaseModel):
 
 
 class CompatibilityApproval(BaseModel):
-    source: Union[Literal["source_pr", "draft_pr"], str]
+    source: Union[Literal["source_pull_request", "draft_pull_request"], str]
+    """Where the approval was given: the pull request that changed the Spec source, or the
+    Draft pull request.
+    """
     reason: str
     approved_by: str
-    approved_sha: str
+    approved_sha: GitSha
     approved_at: _dt.datetime
     """Format: date-time."""
 
@@ -830,7 +824,7 @@ class Release(BaseModel):
     """The Target's release_channel when this version was released."""
     repository: Optional[RepositoryReferenceResponse]
     spec_revision_id: Optional[SpecRevisionId]
-    commit_sha: str
+    commit_sha: GitSha
     """Git commit containing the accepted package. Compare it with the Delivery repository
     history or checked-out commit.
     """
@@ -872,14 +866,24 @@ class Draft(BaseModel):
     """Where version_next was selected; null once the Draft merged."""
     compatibility: Optional[DraftCompatibility]
     """Null until the Draft has a generated change, and on a merged Draft."""
-    version: Optional[DraftVersion]
-    """Null until the Draft has a generated change, and on a merged Draft."""
+    version_previous: Optional[str]
+    """Latest release version that version_next is compared with. Null before the first
+    release, until the Draft has a generated change, and on a merged Draft.
+    """
+    version_bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
+    """Minimum assessed version bump. Approval never waives an insufficient bump. Null when
+    no bump has been determined, and on a merged Draft.
+    """
+    version_correct: Optional[bool]
+    """Whether version_next satisfies the assessed change. Null when no verdict is available,
+    and on a merged Draft.
+    """
     errors: List[ErrorDetail]
     """What blocks the Draft, one entry per finding, each with a code and suggested_action.
     Empty unless status is action_required.
     """
     changes: Optional[DraftChanges]
-    head_sha: Optional[str]
+    head_sha: Optional[GitSha]
     """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
     expected_head_sha when resolving or discarding.
     """
@@ -895,14 +899,20 @@ class Draft(BaseModel):
     """When the Draft opened. Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
-    conflicts: Optional[DraftConflicts]
-    """Conflict counts for the current merge stage; null when the Draft has no conflicts."""
-    customized_files: Optional[int]
+    conflict_count: int
+    """Conflicts in the current merge stage; 0 when the Draft has none."""
+    conflict_decided_count: int
+    """Conflicts with a saved decision for head_sha. Typeship continues once it equals
+    conflict_count.
+    """
+    customized_file_count: Optional[int]
     """Files where the Draft differs from the last accepted package; null until the Draft is
     integrated.
     """
     history_recovery: Optional[DraftHistoryRecovery]
-    """Present only while status is action_required and reason is history_rewritten."""
+    """Present only with include=history_recovery on getDraft. Null unless status is
+    action_required and reason is history_rewritten.
+    """
     request_id: Optional[RequestId]
     checks: List[PackageCheck]
 
@@ -1129,7 +1139,7 @@ class Target(BaseModel):
     project_id: ProjectId
     spec_id: SpecId
     name: str
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     status: Union[Literal["active", "disabled"], str]
     release_channel: Union[Literal["stable", "prerelease"], str]
     version_current: Optional[str]
@@ -1409,7 +1419,7 @@ class SpecFieldsParam(_SpecFieldsParamRequired, total=False):
     diagnostic_policy: DiagnosticPolicyParam
 
 
-GeneratorKindParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
+TargetTypeParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
 
 
 class TargetChecksCustomerItemParam(TypedDict):
@@ -1729,7 +1739,7 @@ DeliveryInputParam = Union[RepositoryDeliveryInputParam, HostedMcpDeliveryInputP
 
 class _InitialTargetFieldsParamRequired(TypedDict):
     name: str
-    type: GeneratorKindParam
+    type: TargetTypeParam
 
 
 class InitialTargetFieldsParam(_InitialTargetFieldsParamRequired, total=False):
@@ -1964,7 +1974,7 @@ class RepositorySpecRevisionSourceRepository(BaseModel):
     """Repository-relative Spec entrypoint path."""
     ref: Optional[str]
     """Git ref resolved for this revision, when recorded."""
-    commit_sha: Optional[str]
+    commit_sha: Optional[GitSha]
     """Exact Git commit consumed, when recorded."""
 
 
@@ -2073,8 +2083,8 @@ class DiagnosticSummary(BaseModel):
     include=diagnostics for each Diagnostic.
     """
 
-    status: Union[Literal["passed", "blocked"], str]
-    """passed: no Diagnostic fails the Spec's Diagnostic policy. blocked: at least one does;
+    status: Union[Literal["passed", "failed"], str]
+    """passed: no Diagnostic fails the Spec's Diagnostic policy. failed: at least one does;
     retrieve with include=diagnostics and fix those marked blocking.
     """
     error_count: int
@@ -2206,7 +2216,7 @@ class TargetResponse(BaseModel):
     project_id: ProjectId
     spec_id: SpecId
     name: str
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     status: Union[Literal["active", "disabled"], str]
     release_channel: Union[Literal["stable", "prerelease"], str]
     version_current: Optional[str]
@@ -2272,7 +2282,7 @@ class ReleaseResponse(BaseModel):
     """The Target's release_channel when this version was released."""
     repository: Optional[RepositoryReferenceResponse]
     spec_revision_id: Optional[SpecRevisionId]
-    commit_sha: str
+    commit_sha: GitSha
     """Git commit containing the accepted package. Compare it with the Delivery repository
     history or checked-out commit.
     """
@@ -2357,7 +2367,7 @@ class GenerationResponse(BaseModel):
     status: Union[GenerationStatus, str]
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     name: Optional[str]
     """Package name; null until known."""
     version: Optional[str]
@@ -2426,7 +2436,9 @@ class DraftList(BaseModel):
 
 class DraftResponseChanges(BaseModel):
     changelog: Optional[str]
-    """Cumulative changelog against the latest release."""
+    """Cumulative changelog against the latest release. Present only with include=changelog
+    on getDraft.
+    """
     breaking_count: Optional[int]
 
 
@@ -2450,14 +2462,24 @@ class DraftResponse(BaseModel):
     """Where version_next was selected; null once the Draft merged."""
     compatibility: Optional[DraftCompatibility]
     """Null until the Draft has a generated change, and on a merged Draft."""
-    version: Optional[DraftVersion]
-    """Null until the Draft has a generated change, and on a merged Draft."""
+    version_previous: Optional[str]
+    """Latest release version that version_next is compared with. Null before the first
+    release, until the Draft has a generated change, and on a merged Draft.
+    """
+    version_bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
+    """Minimum assessed version bump. Approval never waives an insufficient bump. Null when
+    no bump has been determined, and on a merged Draft.
+    """
+    version_correct: Optional[bool]
+    """Whether version_next satisfies the assessed change. Null when no verdict is available,
+    and on a merged Draft.
+    """
     errors: List[ErrorDetail]
     """What blocks the Draft, one entry per finding, each with a code and suggested_action.
     Empty unless status is action_required.
     """
     changes: Optional[DraftResponseChanges]
-    head_sha: Optional[str]
+    head_sha: Optional[GitSha]
     """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
     expected_head_sha when resolving or discarding.
     """
@@ -2473,16 +2495,25 @@ class DraftResponse(BaseModel):
     """When the Draft opened. Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
-    conflicts: Optional[DraftConflicts]
-    """Conflict counts for the current merge stage; null when the Draft has no conflicts."""
-    customized_files: Optional[int]
+    conflict_count: int
+    """Conflicts in the current merge stage; 0 when the Draft has none."""
+    conflict_decided_count: int
+    """Conflicts with a saved decision for head_sha. Typeship continues once it equals
+    conflict_count.
+    """
+    customized_file_count: Optional[int]
     """Files where the Draft differs from the last accepted package; null until the Draft is
     integrated.
     """
     history_recovery: Optional[DraftHistoryRecovery]
-    """Present only while status is action_required and reason is history_rewritten."""
+    """Present only with include=history_recovery on getDraft. Null unless status is
+    action_required and reason is history_rewritten.
+    """
     request_id: RequestId
     checks: List[PackageCheck]
+
+
+GitShaInput = str
 
 
 class DraftKeepDecisionParam(TypedDict):
@@ -2495,22 +2526,20 @@ class DraftKeepDecisionParam(TypedDict):
 GitFileModeParam = Literal["100644", "100755", "120000"]
 
 
-class DraftTextDecisionParam(TypedDict):
-    """Replace the file with final text."""
+class _DraftContentDecisionParamRequired(TypedDict):
     path: str
     keep: Literal["content"]
     content: str
-    """Final file text, stored as UTF-8. An empty string creates an empty file."""
+    """Final file content, encoded as encoding says. An empty string creates an empty file."""
     mode: GitFileModeParam
 
 
-class DraftBinaryDecisionParam(TypedDict):
-    """Replace the file with final binary bytes."""
-    path: str
-    keep: Literal["content"]
-    content_base64: str
-    """Final file bytes as canonical base64, for binary files."""
-    mode: GitFileModeParam
+class DraftContentDecisionParam(_DraftContentDecisionParamRequired, total=False):
+    """Replace the file with final content."""
+    encoding: Literal["utf8", "base64"]
+    """utf8: content is text, stored as UTF-8. base64: content is canonical base64 of the
+    exact bytes, for binary files.
+    """
 
 
 class DraftDeleteDecisionParam(TypedDict):
@@ -2523,13 +2552,15 @@ class DraftDeleteDecisionParam(TypedDict):
 
 DraftConflictDecisionParam = Union[
     DraftKeepDecisionParam,
-    DraftTextDecisionParam,
-    DraftBinaryDecisionParam,
+    DraftContentDecisionParam,
     DraftDeleteDecisionParam,
 ]
 
 
-DraftStatusParam = Literal["idle", "working", "action_required", "ready", "merged"]
+DraftStatusParam = Literal["idle", "running", "action_required", "ready", "merged"]
+
+
+FileChange = Union[Literal["added", "edited", "deleted", "mode_changed"], str]
 
 
 class DraftFileConflict(BaseModel):
@@ -2566,7 +2597,7 @@ class DraftFileConflict(BaseModel):
 
 
 class DraftFileHistory(BaseModel):
-    change: Optional[Union[Literal["added", "edited", "deleted", "mode_changed"], str]]
+    change: Optional[Union[FileChange, str]]
     """How the rewritten default branch differs from the last merged package; null when only
     the Draft differs.
     """
@@ -2590,7 +2621,7 @@ class DraftFile(BaseModel):
     object: Literal["draft_file"]
     path: str
     """Path relative to the Target's package directory."""
-    customization: Optional[Union[Literal["added", "edited", "deleted", "mode_changed"], str]]
+    customization: Optional[Union[FileChange, str]]
     """How the Draft differs from the last merged package at this path; null when it does
     not.
     """
@@ -2716,8 +2747,8 @@ SpecInputParam = Union[UrlSpecInputParam, InlineSpecInputParam]
 
 
 class PackagesGenerateTargetParam(TypedDict):
-    """One-shot generator descriptor; no persisted Target is created."""
-    type: GeneratorKindParam
+    """One-shot Target descriptor; no persisted Target is created."""
+    type: TargetTypeParam
 
 
 class ConfigParam(TypedDict, total=False):
@@ -2862,7 +2893,7 @@ __all__ = [
     "BasicCredentialVariablesResponse",
     "AuthenticationConfigResponse",
     "TargetId",
-    "GeneratorKind",
+    "TargetType",
     "DraftId",
     "TargetChecksResponseCustomerItem",
     "GenerationId",
@@ -2875,16 +2906,15 @@ __all__ = [
     "FailurePhase",
     "DomainError",
     "Generation",
+    "GitSha",
     "ReleaseId",
     "PackageCheck",
     "DraftStatus",
     "DraftActionReason",
     "DraftCompatibility",
-    "DraftVersion",
     "ErrorDetail",
     "DraftChanges",
     "DraftPullRequestVariant1",
-    "DraftConflicts",
     "DraftHistoryRecovery",
     "DeliveryId",
     "RepositoryDeliverySettings",
@@ -2927,7 +2957,7 @@ __all__ = [
     "DiagnosticSuppressionParam",
     "DiagnosticPolicyParam",
     "SpecFieldsParam",
-    "GeneratorKindParam",
+    "TargetTypeParam",
     "TargetChecksCustomerItemParam",
     "TargetChecksParam",
     "RetryTuningParam",
@@ -2996,13 +3026,14 @@ __all__ = [
     "DraftResponseChanges",
     "DraftResponsePullRequestVariant1",
     "DraftResponse",
+    "GitShaInput",
     "DraftKeepDecisionParam",
     "GitFileModeParam",
-    "DraftTextDecisionParam",
-    "DraftBinaryDecisionParam",
+    "DraftContentDecisionParam",
     "DraftDeleteDecisionParam",
     "DraftConflictDecisionParam",
     "DraftStatusParam",
+    "FileChange",
     "DraftFileConflict",
     "DraftFileHistory",
     "DraftFileSides",

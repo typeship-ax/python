@@ -33,7 +33,7 @@ class DraftsFilesResource:
         affected by a default-branch history rewrite; the list is empty when none is pending.
 
         Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit
-        forward (status working), or when the Draft changes between pages.
+        forward (status running), or when the Draft changes between pages.
 
         GET /drafts/{draft_id}/files
 
@@ -124,7 +124,7 @@ class AsyncDraftsFilesResource:
         affected by a default-branch history rewrite; the list is empty when none is pending.
 
         Returns `409 resource_changed` while Typeship is carrying the Draft's latest commit
-        forward (status working), or when the Draft changes between pages.
+        forward (status running), or when the Draft changes between pages.
 
         GET /drafts/{draft_id}/files
 

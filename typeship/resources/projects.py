@@ -32,6 +32,13 @@ class ProjectsResource:
         Creates a Project from a URL or GitHub Spec.
         Automatic generation is enabled by default for a saved Project.
 
+        This is a create shortcut: the inline `spec` and `targets`, including each Target's
+        initial `deliveries`, create the Spec, Targets, and Deliveries in one request.
+        Afterwards each is its own resource. The Project does not return or update them: change
+        the Spec with `updateSpec`, Targets with `createTarget`, `updateTarget`, and
+        `deleteTarget`, and Deliveries with `createDelivery`, `updateDelivery`, and
+        `deleteDelivery`.
+
         Free includes one saved Project, all selected Targets, and the first 25 operations per
         Target, with regeneration, history, delivery pull requests, and previews. Pro supports
         additional Projects and all operations. One-shot generation does not use a Project slot.
@@ -39,8 +46,8 @@ class ProjectsResource:
         POST /projects
 
         Args:
-            targets: Initial first-class Targets. More than one may use the same
-                generator with different identities or Deliveries.
+            targets: Initial first-class Targets. More than one may use the same type
+                with different identities or Deliveries.
             auto_generate: Whether Typeship should regenerate automatically when the
                 source or saved configuration changes.
             config: Shared defaults inherited by every Target. GraphQL settings belong
@@ -345,6 +352,13 @@ class AsyncProjectsResource:
         Creates a Project from a URL or GitHub Spec.
         Automatic generation is enabled by default for a saved Project.
 
+        This is a create shortcut: the inline `spec` and `targets`, including each Target's
+        initial `deliveries`, create the Spec, Targets, and Deliveries in one request.
+        Afterwards each is its own resource. The Project does not return or update them: change
+        the Spec with `updateSpec`, Targets with `createTarget`, `updateTarget`, and
+        `deleteTarget`, and Deliveries with `createDelivery`, `updateDelivery`, and
+        `deleteDelivery`.
+
         Free includes one saved Project, all selected Targets, and the first 25 operations per
         Target, with regeneration, history, delivery pull requests, and previews. Pro supports
         additional Projects and all operations. One-shot generation does not use a Project slot.
@@ -352,8 +366,8 @@ class AsyncProjectsResource:
         POST /projects
 
         Args:
-            targets: Initial first-class Targets. More than one may use the same
-                generator with different identities or Deliveries.
+            targets: Initial first-class Targets. More than one may use the same type
+                with different identities or Deliveries.
             auto_generate: Whether Typeship should regenerate automatically when the
                 source or saved configuration changes.
             config: Shared defaults inherited by every Target. GraphQL settings belong

@@ -49,7 +49,7 @@ class PackagesResource:
         POST /generate
 
         Args:
-            target: One-shot generator descriptor; no persisted Target is created.
+            target: One-shot Target descriptor; no persisted Target is created.
             package_name: npm package or Python distribution override. Valid only for
                 the TypeScript and Python SDK targets.
             module_path: Go module path override for the generated artifact's own
@@ -159,7 +159,7 @@ class AsyncPackagesResource:
         POST /generate
 
         Args:
-            target: One-shot generator descriptor; no persisted Target is created.
+            target: One-shot Target descriptor; no persisted Target is created.
             package_name: npm package or Python distribution override. Valid only for
                 the TypeScript and Python SDK targets.
             module_path: Go module path override for the generated artifact's own

@@ -6,15 +6,17 @@
 
 
 
-## 0.27.0 (2026-12-07) (14 breaking)
+## 0.27.0 (2026-12-07) (28 breaking)
 
 ### Changed
 - `projects.create()`
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.targets\[\].type type changed: GeneratorKind -&gt; TargetType
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - `documentation-changed`: summary or description changed
 - `projects.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
@@ -26,20 +28,53 @@
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `projects.generate()`
+  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
+  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
 - `specs.refresh()`
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 413: PayloadTooLargeError
+- `specRevisions.list()`
+  - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
+  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
+- `specRevisions.get()`
+  - `return-type-changed`: response.diagnostic\_summary.status enum value removed: "blocked"
+  - **breaking** `return-type-changed`: response.diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
+  - `documentation-changed`: summary or description changed
 - `targets.create()`
+  - **breaking** `body-field-type-changed`: request body.type type changed: GeneratorKind -&gt; TargetType
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - `documentation-changed`: summary or description changed
 - `targets.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
 - `targets.get()`
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
 - `targets.update()`
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - `documentation-changed`: summary or description changed
+- `targets.adopt()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
 - `deliveries.create()`
   - **breaking** `error-added`: 402: PaymentRequiredError
 - `deliveries.update()`
@@ -47,18 +82,193 @@
 - `deliveries.delete()`
   - **breaking** `error-added`: 402: PaymentRequiredError
   - **breaking** `error-added`: 422: UnprocessableEntityError
+- `generations.get()`
+  - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
+  - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+- `generations.list()`
+  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
+  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+- `drafts.list()`
+  - **breaking** `param-type-changed`: request parameter.status enum value removed: "working"
+  - `param-type-changed`: request parameter.status enum value added: "running"
+  - `return-type-changed`: response.data\[\].changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.data\[\].conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.data\[\].customized\_files removed \(was number \| null\)
+  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.data\[\].history\_recovery is now optional
+  - `return-type-changed`: response.data\[\].status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.data\[\].status enum value added: "running"
+  - **breaking** `return-type-changed`: response.data\[\].version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.data\[\].conflict\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.data\[\].customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.data\[\].version\_previous added: string \| null \(required\)
+- `drafts.get()`
+  - `param-added`: request parameter.include added: Array&lt;"changelog" \| "history\_recovery"&gt; \(optional\)
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 400: BadRequestError
+- `drafts.update()`
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
 - `drafts.resolve()`
+  - **breaking** `body-field-type-changed`: request body.expected\_head\_sha type changed: string -&gt; GitShaInput
   - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content removed \(was null\)
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 added: string \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content type changed: null -&gt; string
+  - `body-field-type-changed`: request body.resolutions\[\].encoding added: "utf8" \| "base64" \(optional\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode added: GitFileMode \(required\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 removed \(was string\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode removed \(was GitFileMode\)
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].content added: null \(required\)
-  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; keep: "content"; /\*\* Final file text, sto... -&gt; DraftTextDecision
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] variant removed: \{ path: string; keep: "content"; /\*\* Final file text, sto...
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `drafts.recover()`
+  - **breaking** `body-field-type-changed`: request body.expected\_default\_sha type changed: string -&gt; GitShaInput
+  - `body-field-type-changed`: request body.expected\_head\_sha variant added: GitShaInput
+  - `body-field-type-changed`: request body.expected\_head\_sha variant added: null
+  - `return-type-changed`: response.changes.breaking\_count is now required
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
+  - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
+  - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - `return-type-changed`: response.status enum value removed: "working"
+  - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
+  - `return-type-changed`: response.conflict\_count added: number \(required\)
+  - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
+  - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
+  - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `drafts.files.list()`
+  - `return-type-changed`: response.data\[\].customization enum values removed: "added", "deleted", "edited", "mode\_changed", null
+  - **breaking** `return-type-changed`: response.data\[\].customization variant added: FileChange \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.data\[\].customization variant added: null
+  - `return-type-changed`: response.data\[\].history.change enum values removed: "added", "deleted", "edited", "mode\_changed", null
+  - **breaking** `return-type-changed`: response.data\[\].history.change variant added: FileChange \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.data\[\].history.change variant added: null
+  - `documentation-changed`: summary or description changed
+- `releases.list()`
+  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.data\[\].commit\_sha type changed: string -&gt; GitSha
+- `releases.get()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
+- `releases.retry()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
+  - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
+  - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
+  - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
+  - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
 - `packages.generate()`
+  - **breaking** `body-field-type-changed`: request body.target.type type changed: GeneratorKind -&gt; TargetType
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
+  - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
+  - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
+  - `return-type-changed`: response.coverage.total\_count added: number \(required\)
   - `documentation-changed`: summary or description changed
 - `packages.download()`
   - `documentation-changed`: summary or description changed
@@ -72,42 +282,123 @@
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant2Param` removed
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant3Param` removed
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant4Param` removed
+- SDK declaration `typeship.models.*.DraftConflicts` removed
+- SDK declaration `typeship.models.*.DraftVersion` removed
+- SDK declaration `typeship.models.*.GeneratorKind` removed
+- SDK declaration `typeship.models.*.GeneratorKindParam` removed
 - SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2Param` removed
 - SDK declaration `typeship.models.*.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
 - SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
 - SDK declaration `typeship.models.AuthenticationConfigParam.credential_variables` changed
 - SDK declaration `typeship.models.AuthenticationConfigResponse.credential_variables` changed
 - SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.CompatibilityApproval.approved_sha` changed
+- SDK declaration `typeship.models.CompatibilityApproval.source` changed
 - SDK declaration `typeship.models.ConfigParam.auth.credential_variables` changed
 - SDK declaration `typeship.models.ConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.DiagnosticSummary.status` changed
+- SDK declaration `typeship.models.Draft.conflicts` removed
+- SDK declaration `typeship.models.Draft.customized_files` removed
+- SDK declaration `typeship.models.Draft.head_sha` changed
+- SDK declaration `typeship.models.Draft.version` removed
 - SDK declaration `typeship.models.DraftConflictDecisionParam` changed
 - SDK declaration `typeship.models.DraftConflictDecisionVariant1Param` removed
 - SDK declaration `typeship.models.DraftConflictDecisionVariant2Param` removed
 - SDK declaration `typeship.models.DraftConflictDecisionVariant3Param` removed
 - SDK declaration `typeship.models.DraftConflictDecisionVariant4Param` removed
+- SDK declaration `typeship.models.DraftConflicts` removed
+- SDK declaration `typeship.models.DraftFile.customization` changed
+- SDK declaration `typeship.models.DraftFileHistory.change` changed
+- SDK declaration `typeship.models.DraftHistoryRecovery.default_sha` changed
+- SDK declaration `typeship.models.DraftHistoryRecovery.head_sha` changed
+- SDK declaration `typeship.models.DraftResponse.conflicts` removed
+- SDK declaration `typeship.models.DraftResponse.customized_files` removed
+- SDK declaration `typeship.models.DraftResponse.head_sha` changed
+- SDK declaration `typeship.models.DraftResponse.version` removed
+- SDK declaration `typeship.models.DraftStatus` changed
+- SDK declaration `typeship.models.DraftStatusParam` changed
+- SDK declaration `typeship.models.DraftVersion` removed
+- SDK declaration `typeship.models.Generation.type` changed
+- SDK declaration `typeship.models.GenerationCoverage.generated` removed
+- SDK declaration `typeship.models.GenerationCoverage.omitted` removed
+- SDK declaration `typeship.models.GenerationCoverage.total` removed
+- SDK declaration `typeship.models.GenerationResponse.type` changed
+- SDK declaration `typeship.models.GenerationResult.coverage.generated` removed
+- SDK declaration `typeship.models.GenerationResult.coverage.omitted` removed
+- SDK declaration `typeship.models.GenerationResult.coverage.total` removed
+- SDK declaration `typeship.models.GeneratorKind` removed
+- SDK declaration `typeship.models.GeneratorKindParam` removed
+- SDK declaration `typeship.models.InitialTargetFieldsParam.type` changed
 - SDK declaration `typeship.models.McpBehaviorParam.reference_resolvers` changed
 - SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2Param` removed
 - SDK declaration `typeship.models.McpBehaviorResponse.reference_resolvers` changed
 - SDK declaration `typeship.models.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.PackageCheck.commit_sha` changed
+- SDK declaration `typeship.models.PackageCheck.status` changed
+- SDK declaration `typeship.models.PackagesGenerateTargetParam.type` changed
 - SDK declaration `typeship.models.ProjectConfigParam.auth.credential_variables` changed
 - SDK declaration `typeship.models.ProjectConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.Release.commit_sha` changed
+- SDK declaration `typeship.models.ReleaseResponse.commit_sha` changed
+- SDK declaration `typeship.models.RepositorySpecRevisionSource.repository.commit_sha` changed
+- SDK declaration `typeship.models.RepositorySpecRevisionSourceRepository.commit_sha` changed
+- SDK declaration `typeship.models.Target.type` changed
 - SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.TargetResponse.type` changed
+- SDK declaration `typeship.resources.DraftsResource.get` changed
+- SDK declaration `typeship.resources.DraftsResource.recover` changed
+- SDK declaration `typeship.resources.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.TargetsResource.create` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.recover` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.recover` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.create` changed
 - SDK declaration `typeship.models.*.BasicCredentialVariablesParam` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesResponse` added
-- SDK declaration `typeship.models.*.DraftBinaryDecisionParam` added
+- SDK declaration `typeship.models.*.DraftContentDecisionParam` added
 - SDK declaration `typeship.models.*.DraftDeleteDecisionParam` added
 - SDK declaration `typeship.models.*.DraftKeepDecisionParam` added
-- SDK declaration `typeship.models.*.DraftTextDecisionParam` added
+- SDK declaration `typeship.models.*.FileChange` added
+- SDK declaration `typeship.models.*.GitSha` added
+- SDK declaration `typeship.models.*.GitShaInput` added
 - SDK declaration `typeship.models.*.ReferenceResolverParam` added
 - SDK declaration `typeship.models.*.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.*.TargetType` added
+- SDK declaration `typeship.models.*.TargetTypeParam` added
 - SDK declaration `typeship.models.BasicCredentialVariablesParam` added
 - SDK declaration `typeship.models.BasicCredentialVariablesResponse` added
-- SDK declaration `typeship.models.DraftBinaryDecisionParam` added
+- SDK declaration `typeship.models.Draft.conflict_count` added
+- SDK declaration `typeship.models.Draft.conflict_decided_count` added
+- SDK declaration `typeship.models.Draft.customized_file_count` added
+- SDK declaration `typeship.models.Draft.version_bump_required` added
+- SDK declaration `typeship.models.Draft.version_correct` added
+- SDK declaration `typeship.models.Draft.version_previous` added
+- SDK declaration `typeship.models.DraftContentDecisionParam` added
 - SDK declaration `typeship.models.DraftDeleteDecisionParam` added
 - SDK declaration `typeship.models.DraftKeepDecisionParam` added
-- SDK declaration `typeship.models.DraftTextDecisionParam` added
+- SDK declaration `typeship.models.DraftResponse.conflict_count` added
+- SDK declaration `typeship.models.DraftResponse.conflict_decided_count` added
+- SDK declaration `typeship.models.DraftResponse.customized_file_count` added
+- SDK declaration `typeship.models.DraftResponse.version_bump_required` added
+- SDK declaration `typeship.models.DraftResponse.version_correct` added
+- SDK declaration `typeship.models.DraftResponse.version_previous` added
+- SDK declaration `typeship.models.FileChange` added
+- SDK declaration `typeship.models.GenerationCoverage.generated_count` added
+- SDK declaration `typeship.models.GenerationCoverage.omitted_count` added
+- SDK declaration `typeship.models.GenerationCoverage.total_count` added
+- SDK declaration `typeship.models.GenerationResult.coverage.generated_count` added
+- SDK declaration `typeship.models.GenerationResult.coverage.omitted_count` added
+- SDK declaration `typeship.models.GenerationResult.coverage.total_count` added
+- SDK declaration `typeship.models.GitSha` added
+- SDK declaration `typeship.models.GitShaInput` added
 - SDK declaration `typeship.models.ReferenceResolverParam` added
 - SDK declaration `typeship.models.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.TargetType` added
+- SDK declaration `typeship.models.TargetTypeParam` added
 ## 0.26.0 (2026-12-06) (13 breaking)
 
 ### Added

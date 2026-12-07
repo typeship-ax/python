@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, AsyncIterator, Dict, Iterator, List, Literal, Optional, Union, cast
 from urllib.parse import quote as _quote
 
-from .._core import HttpCore, RequestOptions
+from .._core import delimited, HttpCore, RequestOptions
 from ..models import *  # noqa: F401,F403 — generated payload types
 from .drafts_files import DraftsFilesResource, AsyncDraftsFilesResource
 
@@ -104,20 +104,32 @@ class DraftsResource:
         self,
         draft_id: DraftId,
         *,
+        include: Optional[List[Literal["changelog", "history_recovery"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Get a Draft
 
         Returns the Draft's status. An open Draft also reports its typed reason when action is
         required, next version and its source, compatibility and version assessment, blocking
-        errors, checks, and conflict counts. The response carries an `ETag`; send it in
-        `If-Match` when updating the Draft to avoid changing a newer version selection.
+        errors, checks, and conflict counts. Request the cumulative changelog with
+        `include=changelog`, and the recovery inputs for a rewritten default branch with
+        `include=history_recovery`. The response carries an `ETag`; send it in `If-Match` when
+        updating the Draft to avoid changing a newer version selection.
 
         GET /drafts/{draft_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. changelog adds
+                changes.changelog. history_recovery adds history_recovery, the inputs
+                for recoverDraft.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = self._core.request(
             "GET",
             f"/drafts/{_quote(str(draft_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"apiKey":[]}],
             request_options=request_options,
@@ -188,20 +200,20 @@ class DraftsResource:
         self,
         draft_id: DraftId,
         *,
-        expected_head_sha: str,
+        expected_head_sha: GitShaInput,
         resolutions: List[DraftConflictDecisionParam],
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Resolve Draft conflicts
 
         Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
-        content as text or, for binary files, base64. Choosing generated for a customized path
-        replaces it with the generated file, or deletes a Draft-only file.
+        content as text or, with encoding base64, as binary bytes. Choosing generated for a
+        customized path replaces it with the generated file, or deletes a Draft-only file.
 
         Conflict decisions are saved together and can be replaced until applied. Choosing
         generated for customized paths commits those changes together on the Draft branch.
-        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
-        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
+        Returns the Draft. When every conflict has a decision, `conflict_decided_count` equals
+        `conflict_count` and Typeship continues the Draft and runs checks. Paths that already
         match the Draft change nothing.
 
         POST /drafts/{draft_id}/resolve
@@ -233,18 +245,19 @@ class DraftsResource:
         self,
         draft_id: DraftId,
         *,
-        expected_default_sha: str,
-        expected_head_sha: Optional[str],
+        expected_default_sha: GitShaInput,
+        expected_head_sha: Optional[GitShaInput],
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Recover a Draft's history
 
         When the Draft has status `action_required` and reason `history_rewritten`, review
-        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
-        `history_recovery` revisions. Approval saves the recovery without changing Git and
-        returns the Draft; the next generation rebuilds it from the rewritten default branch.
-        The previous Draft branch stays available, and overlapping code comes back as conflicts
-        to resolve. A rewritten Draft branch alone needs no approval.
+        affected files with `listDraftFiles` and `filter=history`, then approve with the
+        revisions in the Draft's `history_recovery`, which `getDraft` returns with
+        `include=history_recovery`. Approval saves the recovery without changing Git and returns
+        the Draft; the next generation rebuilds it from the rewritten default branch. The
+        previous Draft branch stays available, and overlapping code comes back as conflicts to
+        resolve. A rewritten Draft branch alone needs no approval.
 
         POST /drafts/{draft_id}/recover
 
@@ -360,20 +373,32 @@ class AsyncDraftsResource:
         self,
         draft_id: DraftId,
         *,
+        include: Optional[List[Literal["changelog", "history_recovery"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Get a Draft
 
         Returns the Draft's status. An open Draft also reports its typed reason when action is
         required, next version and its source, compatibility and version assessment, blocking
-        errors, checks, and conflict counts. The response carries an `ETag`; send it in
-        `If-Match` when updating the Draft to avoid changing a newer version selection.
+        errors, checks, and conflict counts. Request the cumulative changelog with
+        `include=changelog`, and the recovery inputs for a rewritten default branch with
+        `include=history_recovery`. The response carries an `ETag`; send it in `If-Match` when
+        updating the Draft to avoid changing a newer version selection.
 
         GET /drafts/{draft_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. changelog adds
+                changes.changelog. history_recovery adds history_recovery, the inputs
+                for recoverDraft.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = await self._core.arequest(
             "GET",
             f"/drafts/{_quote(str(draft_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"apiKey":[]}],
             request_options=request_options,
@@ -444,20 +469,20 @@ class AsyncDraftsResource:
         self,
         draft_id: DraftId,
         *,
-        expected_head_sha: str,
+        expected_head_sha: GitShaInput,
         resolutions: List[DraftConflictDecisionParam],
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Resolve Draft conflicts
 
         Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply final
-        content as text or, for binary files, base64. Choosing generated for a customized path
-        replaces it with the generated file, or deletes a Draft-only file.
+        content as text or, with encoding base64, as binary bytes. Choosing generated for a
+        customized path replaces it with the generated file, or deletes a Draft-only file.
 
         Conflict decisions are saved together and can be replaced until applied. Choosing
         generated for customized paths commits those changes together on the Draft branch.
-        Returns the Draft. When every conflict has a decision, `conflicts.decided` equals
-        `conflicts.total` and Typeship continues the Draft and runs checks. Paths that already
+        Returns the Draft. When every conflict has a decision, `conflict_decided_count` equals
+        `conflict_count` and Typeship continues the Draft and runs checks. Paths that already
         match the Draft change nothing.
 
         POST /drafts/{draft_id}/resolve
@@ -489,18 +514,19 @@ class AsyncDraftsResource:
         self,
         draft_id: DraftId,
         *,
-        expected_default_sha: str,
-        expected_head_sha: Optional[str],
+        expected_default_sha: GitShaInput,
+        expected_head_sha: Optional[GitShaInput],
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Recover a Draft's history
 
         When the Draft has status `action_required` and reason `history_rewritten`, review
-        affected files with `listDraftFiles` and `filter=history`, then approve with the Draft's
-        `history_recovery` revisions. Approval saves the recovery without changing Git and
-        returns the Draft; the next generation rebuilds it from the rewritten default branch.
-        The previous Draft branch stays available, and overlapping code comes back as conflicts
-        to resolve. A rewritten Draft branch alone needs no approval.
+        affected files with `listDraftFiles` and `filter=history`, then approve with the
+        revisions in the Draft's `history_recovery`, which `getDraft` returns with
+        `include=history_recovery`. Approval saves the recovery without changing Git and returns
+        the Draft; the next generation rebuilds it from the rewritten default branch. The
+        previous Draft branch stays available, and overlapping code comes back as conflicts to
+        resolve. A rewritten Draft branch alone needs no approval.
 
         POST /drafts/{draft_id}/recover
 

@@ -21,7 +21,7 @@ class TargetsResource:
         *,
         project_id: ProjectId,
         name: str,
-        type: GeneratorKindParam,
+        type: TargetTypeParam,
         status: Optional[Literal["active", "disabled"]] = None,
         release_channel: Optional[Literal["stable", "prerelease"]] = None,
         checks: Optional[TargetChecksParam] = None,
@@ -33,7 +33,7 @@ class TargetsResource:
         """Create a Target
 
         Creates a Target with its own configuration, Deliveries, and release history. Multiple
-        Targets can use the same generator.
+        Targets can use the same type.
 
         POST /targets
 
@@ -342,7 +342,7 @@ class AsyncTargetsResource:
         *,
         project_id: ProjectId,
         name: str,
-        type: GeneratorKindParam,
+        type: TargetTypeParam,
         status: Optional[Literal["active", "disabled"]] = None,
         release_channel: Optional[Literal["stable", "prerelease"]] = None,
         checks: Optional[TargetChecksParam] = None,
@@ -354,7 +354,7 @@ class AsyncTargetsResource:
         """Create a Target
 
         Creates a Target with its own configuration, Deliveries, and release history. Multiple
-        Targets can use the same generator.
+        Targets can use the same type.
 
         POST /targets
 
