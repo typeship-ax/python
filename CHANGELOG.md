@@ -6,7 +6,7 @@
 
 
 
-## 0.27.0 (2026-12-07) (10 breaking)
+## 0.27.0 (2026-12-07) (11 breaking)
 
 ### Changed
 - `projects.create()`
@@ -28,6 +28,7 @@
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
 - `specs.refresh()`
   - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 413: PayloadTooLargeError
 - `targets.create()`
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
