@@ -6,11 +6,99 @@
 
 
 
-## 0.26.1 (2026-12-07)
+## 0.27.0 (2026-12-07) (10 breaking)
 
 ### Changed
+- `projects.create()`
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `projects.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `projects.get()`
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `projects.update()`
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
 - `specs.refresh()`
   - `documentation-changed`: summary or description changed
+- `targets.create()`
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `targets.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `targets.get()`
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `targets.update()`
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+- `drafts.resolve()`
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content removed \(was null\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 added: string \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode added: GitFileMode \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content\_base64 removed \(was string\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].mode removed \(was GitFileMode\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\].content added: null \(required\)
+  - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; keep: "content"; /\*\* Final file text, sto... -&gt; DraftTextDecision
+- `packages.generate()`
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - `documentation-changed`: summary or description changed
+- `packages.download()`
+  - `documentation-changed`: summary or description changed
+- `organization.get()`
+  - `documentation-changed`: summary or description changed
+
+### Package contract
+- SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
+- SDK declaration `typeship.models.*.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant1Param` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant2Param` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant3Param` removed
+- SDK declaration `typeship.models.*.DraftConflictDecisionVariant4Param` removed
+- SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2Param` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
+- SDK declaration `typeship.models.AuthenticationConfigParam.credential_variables` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponse.credential_variables` changed
+- SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.ConfigParam.auth.credential_variables` changed
+- SDK declaration `typeship.models.ConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.DraftConflictDecisionParam` changed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant1Param` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant2Param` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant3Param` removed
+- SDK declaration `typeship.models.DraftConflictDecisionVariant4Param` removed
+- SDK declaration `typeship.models.McpBehaviorParam.reference_resolvers` changed
+- SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2Param` removed
+- SDK declaration `typeship.models.McpBehaviorResponse.reference_resolvers` changed
+- SDK declaration `typeship.models.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.ProjectConfigParam.auth.credential_variables` changed
+- SDK declaration `typeship.models.ProjectConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.*.BasicCredentialVariablesParam` added
+- SDK declaration `typeship.models.*.BasicCredentialVariablesResponse` added
+- SDK declaration `typeship.models.*.DraftBinaryDecisionParam` added
+- SDK declaration `typeship.models.*.DraftDeleteDecisionParam` added
+- SDK declaration `typeship.models.*.DraftKeepDecisionParam` added
+- SDK declaration `typeship.models.*.DraftTextDecisionParam` added
+- SDK declaration `typeship.models.*.ReferenceResolverParam` added
+- SDK declaration `typeship.models.*.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.BasicCredentialVariablesParam` added
+- SDK declaration `typeship.models.BasicCredentialVariablesResponse` added
+- SDK declaration `typeship.models.DraftBinaryDecisionParam` added
+- SDK declaration `typeship.models.DraftDeleteDecisionParam` added
+- SDK declaration `typeship.models.DraftKeepDecisionParam` added
+- SDK declaration `typeship.models.DraftTextDecisionParam` added
+- SDK declaration `typeship.models.ReferenceResolverParam` added
+- SDK declaration `typeship.models.ReferenceResolverResponse` added
 ## 0.26.0 (2026-12-06) (13 breaking)
 
 ### Added

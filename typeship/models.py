@@ -318,7 +318,9 @@ class AuthenticationEnvironmentResponse(BaseModel):
     """Format: uri."""
 
 
-class AuthenticationConfigResponseCredentialVariablesValueVariant2(BaseModel):
+class BasicCredentialVariablesResponse(BaseModel):
+    """Environment variable names for a Basic security scheme's username and password."""
+
     username: str
     password: str
 
@@ -342,9 +344,7 @@ class AuthenticationConfigResponse(BaseModel):
     """
     environments: Optional[Dict[str, AuthenticationEnvironmentResponse]]
     """Authentication selections keyed by generated API environment name."""
-    credential_variables: Optional[
-        Dict[str, Union[str, AuthenticationConfigResponseCredentialVariablesValueVariant2]]
-    ]
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesResponse]]]
     """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
     read, keyed by security scheme name. A string names the token or key variable; a Basic
     scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
@@ -939,7 +939,9 @@ class McpBehaviorResponseAccess(BaseModel):
     """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class McpBehaviorResponseReferenceResolversValueValueVariant2(BaseModel):
+class ReferenceResolverResponse(BaseModel):
+    """Resolves a name to an ID by matching item fields from one read collection operation."""
+
     via: str
     """OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list
     operation.
@@ -979,16 +981,7 @@ class McpBehaviorResponse(BaseModel):
     multi-step upload. Keys that match no operation are reported as generation warnings.
     """
     reference_resolvers: Optional[
-        Dict[
-            str,
-            Dict[
-                str,
-                Union[
-                    Union[Literal[False], str],
-                    McpBehaviorResponseReferenceResolversValueValueVariant2,
-                ],
-            ],
-        ]
+        Dict[str, Dict[str, Union[Union[Literal[False], str], ReferenceResolverResponse]]]
     ]
     """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
     /path", then by its wire argument name. A resolver names one read collection operation
@@ -1574,7 +1567,7 @@ class McpBehaviorAccessParam(_McpBehaviorAccessParamRequired, total=False):
     """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class _McpBehaviorReferenceResolversValueValueVariant2ParamRequired(TypedDict):
+class _ReferenceResolverParamRequired(TypedDict):
     via: str
     """OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list
     operation.
@@ -1585,10 +1578,8 @@ class _McpBehaviorReferenceResolversValueValueVariant2ParamRequired(TypedDict):
     """
 
 
-class McpBehaviorReferenceResolversValueValueVariant2Param(
-    _McpBehaviorReferenceResolversValueValueVariant2ParamRequired,
-    total=False,
-):
+class ReferenceResolverParam(_ReferenceResolverParamRequired, total=False):
+    """Resolves a name to an ID by matching item fields from one read collection operation."""
     id: str
     """Item field substituted into the requested argument. Defaults to id."""
 
@@ -1618,13 +1609,7 @@ class McpBehaviorParam(TypedDict, total=False):
     and path, deprecation and auth notes). For flows the spec cannot describe, such as a
     multi-step upload. Keys that match no operation are reported as generation warnings.
     """
-    reference_resolvers: Dict[
-        str,
-        Dict[
-            str,
-            Union[Literal[False], McpBehaviorReferenceResolversValueValueVariant2Param],
-        ],
-    ]
+    reference_resolvers: Dict[str, Dict[str, Union[Literal[False], ReferenceResolverParam]]]
     """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
     /path", then by its wire argument name. A resolver names one read collection operation
     plus 1-4 item fields to match case-insensitively; false opts that argument out of
@@ -1826,7 +1811,8 @@ class AuthenticationEnvironmentParam(TypedDict, total=False):
     """Format: uri."""
 
 
-class AuthenticationConfigCredentialVariablesValueVariant2Param(TypedDict):
+class BasicCredentialVariablesParam(TypedDict):
+    """Environment variable names for a Basic security scheme's username and password."""
     username: str
     password: str
 
@@ -1849,9 +1835,7 @@ class AuthenticationConfigParam(TypedDict, total=False):
     """
     environments: Optional[Dict[str, AuthenticationEnvironmentParam]]
     """Authentication selections keyed by generated API environment name."""
-    credential_variables: Optional[
-        Dict[str, Union[str, AuthenticationConfigCredentialVariablesValueVariant2Param]]
-    ]
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesParam]]]
     """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
     read, keyed by security scheme name. A string names the token or key variable; a Basic
     scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
@@ -2501,7 +2485,8 @@ class DraftResponse(BaseModel):
     checks: List[PackageCheck]
 
 
-class DraftConflictDecisionVariant1Param(TypedDict):
+class DraftKeepDecisionParam(TypedDict):
+    """Keep one version of the file exactly."""
     path: str
     keep: Literal["yours", "generated"]
     """Keep that version of the file exactly. Keeping an absent version deletes the path."""
@@ -2510,7 +2495,8 @@ class DraftConflictDecisionVariant1Param(TypedDict):
 GitFileModeParam = Literal["100644", "100755", "120000"]
 
 
-class DraftConflictDecisionVariant2Param(TypedDict):
+class DraftTextDecisionParam(TypedDict):
+    """Replace the file with final text."""
     path: str
     keep: Literal["content"]
     content: str
@@ -2518,7 +2504,8 @@ class DraftConflictDecisionVariant2Param(TypedDict):
     mode: GitFileModeParam
 
 
-class DraftConflictDecisionVariant3Param(TypedDict):
+class DraftBinaryDecisionParam(TypedDict):
+    """Replace the file with final binary bytes."""
     path: str
     keep: Literal["content"]
     content_base64: str
@@ -2526,7 +2513,8 @@ class DraftConflictDecisionVariant3Param(TypedDict):
     mode: GitFileModeParam
 
 
-class DraftConflictDecisionVariant4Param(TypedDict):
+class DraftDeleteDecisionParam(TypedDict):
+    """Delete the file."""
     path: str
     keep: Literal["content"]
     content: None
@@ -2534,10 +2522,10 @@ class DraftConflictDecisionVariant4Param(TypedDict):
 
 
 DraftConflictDecisionParam = Union[
-    DraftConflictDecisionVariant1Param,
-    DraftConflictDecisionVariant2Param,
-    DraftConflictDecisionVariant3Param,
-    DraftConflictDecisionVariant4Param,
+    DraftKeepDecisionParam,
+    DraftTextDecisionParam,
+    DraftBinaryDecisionParam,
+    DraftDeleteDecisionParam,
 ]
 
 
@@ -2871,7 +2859,7 @@ __all__ = [
     "OAuthApplicationResponse",
     "IdentityVerificationResponse",
     "AuthenticationEnvironmentResponse",
-    "AuthenticationConfigResponseCredentialVariablesValueVariant2",
+    "BasicCredentialVariablesResponse",
     "AuthenticationConfigResponse",
     "TargetId",
     "GeneratorKind",
@@ -2914,7 +2902,7 @@ __all__ = [
     "Draft",
     "TargetChecksResponse",
     "McpBehaviorResponseAccess",
-    "McpBehaviorResponseReferenceResolversValueValueVariant2",
+    "ReferenceResolverResponse",
     "McpBehaviorResponse",
     "ReadmeBehaviorResponse",
     "PackageBehaviorResponse",
@@ -2949,7 +2937,7 @@ __all__ = [
     "TargetAuthenticationConfigParam",
     "TargetCliBehaviorParam",
     "McpBehaviorAccessParam",
-    "McpBehaviorReferenceResolversValueValueVariant2Param",
+    "ReferenceResolverParam",
     "McpBehaviorParam",
     "ReadmeBehaviorParam",
     "PackageBehaviorParam",
@@ -2963,7 +2951,7 @@ __all__ = [
     "OAuthApplicationParam",
     "IdentityVerificationParam",
     "AuthenticationEnvironmentParam",
-    "AuthenticationConfigCredentialVariablesValueVariant2Param",
+    "BasicCredentialVariablesParam",
     "AuthenticationConfigParam",
     "CliBehaviorParam",
     "ProjectConfigParam",
@@ -3008,11 +2996,11 @@ __all__ = [
     "DraftResponseChanges",
     "DraftResponsePullRequestVariant1",
     "DraftResponse",
-    "DraftConflictDecisionVariant1Param",
+    "DraftKeepDecisionParam",
     "GitFileModeParam",
-    "DraftConflictDecisionVariant2Param",
-    "DraftConflictDecisionVariant3Param",
-    "DraftConflictDecisionVariant4Param",
+    "DraftTextDecisionParam",
+    "DraftBinaryDecisionParam",
+    "DraftDeleteDecisionParam",
     "DraftConflictDecisionParam",
     "DraftStatusParam",
     "DraftFileConflict",
