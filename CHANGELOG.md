@@ -6,7 +6,7 @@
 
 
 
-## 0.27.0 (2026-12-07) (11 breaking)
+## 0.27.0 (2026-12-07) (14 breaking)
 
 ### Changed
 - `projects.create()`
@@ -39,6 +39,14 @@
 - `targets.update()`
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - `documentation-changed`: summary or description changed
+- `deliveries.create()`
+  - **breaking** `error-added`: 402: PaymentRequiredError
+- `deliveries.update()`
+  - **breaking** `error-added`: 402: PaymentRequiredError
+- `deliveries.delete()`
+  - **breaking** `error-added`: 402: PaymentRequiredError
+  - **breaking** `error-added`: 422: UnprocessableEntityError
 - `drafts.resolve()`
   - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
   - **breaking** `body-field-type-changed`: request body.resolutions\[\].content removed \(was null\)
