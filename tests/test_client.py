@@ -46,6 +46,8 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/projects")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(json.loads(stub.requests[0].body), {"name": "Parcel API", "spec": {"source": {"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}}}, "targets": [{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}]})
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_specs_get(self) -> None:
@@ -56,6 +58,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/specs/spec_2p8m4q7k1v9d6h3c")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_spec_revisions_get(self) -> None:
@@ -66,16 +69,19 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/spec-revisions/srev_6m1q8v4k2p9d7h3c")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_targets_create(self) -> None:
         """POST /targets"""
         body = json.dumps({"id": "tgt_5m8q2v7k1p9d4h6c", "object": "target", "project_id": "prj_4f8k2m7x9q1v6b3n", "spec_id": "spec_2p8m4q7k1v9d6h3c", "name": "example", "type": "cli", "status": "active", "release_channel": "stable", "version_current": "example", "draft_id": "drf_3q7m1v8k2p5d9h4c", "checks": {"generated": ["build", "package", "public_entrypoint"], "repository_required": ["example"], "customer": [{"name": "example", "command": "example"}]}, "config": {"globals": ["example"], "include": ["example"], "exclude": ["example"], "retries": {"max_retries": 1, "statuses": [1], "initial_delay_ms": 1, "max_delay_ms": 1, "retry_non_idempotent": True, "idempotency_header": "Idempotency-Key", "disabled": True, "operations": {}}, "pagination": {}, "naming": {"operations": {}, "resources": {}, "models": {}, "client": "example"}, "auth": {"oauth_application": "example", "environments": {}}, "cli": {"command_name": "example", "changelog_url": "https://example.com", "support_url": "https://example.com", "mcp_url": "https://example.com", "skills_repo": "example", "relay": True, "unit_tests": True}, "mcp": {"registry_name": "example", "access": {"issuer": "https://example.com", "resource": "https://example.com", "jwks_url": "https://example.com", "scopes": ["example"]}, "tool_mode": "auto", "instructions": "Hello, world!", "tool_descriptions": {}, "reference_resolvers": {}}, "readme": {"quickstart_operation": "example"}, "package": {"title": "Hello, world", "homepage": "https://example.com", "license": "example", "license_text": "example", "copyright": "example", "go_package_name": "example"}, "docs_url": "https://example.com", "docs_index_url": "https://example.com"}, "deliveries": [{"id": "dlv_4q8m2v7k1p9d5h6c", "object": "delivery", "target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "status": "active", "repository": {"provider": "github", "identifier": "parcel-example/api", "directory": "example", "package_name": "example", "module_path": "path/to/file.txt", "publish_on_merge": True}, "issues": [{"code": "app_not_installed", "message": "Hello, world!"}], "required_checks": ["example"], "last_event": {"event": "example", "status": "queued", "created_at": "2026-01-15T12:00:00Z"}, "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z"}], "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
         with Stub([Reply(201, body)]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
-            result = client.targets.create(project_id="prj_4f8k2m7x9q1v6b3n", name="Parcel CLI", type="cli")
+            result = client.targets.create(project_id="prj_4f8k2m7x9q1v6b3n", name="Parcel CLI", type="cli", config={"cli": {"command_name": "parcel"}}, deliveries=[{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}])
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/targets")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(json.loads(stub.requests[0].body), {"project_id": "prj_4f8k2m7x9q1v6b3n", "name": "Parcel CLI", "type": "cli", "config": {"cli": {"command_name": "parcel"}}, "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]})
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_deliveries_create(self) -> None:
@@ -86,6 +92,8 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/deliveries")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(json.loads(stub.requests[0].body), {"target_id": "tgt_5m8q2v7k1p9d4h6c", "type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}})
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_generations_get(self) -> None:
@@ -96,6 +104,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/generations/gen_7h2p5d9c3m8w1k6q")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_drafts_get(self) -> None:
@@ -106,6 +115,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/drafts/drf_3q7m1v8k2p5d9h4c")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_releases_get(self) -> None:
@@ -116,6 +126,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/releases/rel_7m2q8v4k1p9d5h6c")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_files_get(self) -> None:
@@ -126,6 +137,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/files/file_4k8m2v7q1p9d5h6c")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_packages_generate(self) -> None:
@@ -136,6 +148,8 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "POST")
         self.assertEqual(stub.requests[0].path, "/generate")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(json.loads(stub.requests[0].body), {"spec": {"url": "https://typeship.dev/examples/petstore/openapi.yaml"}, "target": {"type": "cli"}})
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_organization_get(self) -> None:
@@ -146,6 +160,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/organization")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_api_keys_get(self) -> None:
@@ -156,6 +171,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(stub.requests[0].method, "GET")
         self.assertEqual(stub.requests[0].path, "/api-keys/apikey_2nY8mR6pQ4vK9cH3")
         self.assertEqual(stub.requests[0].headers.get("authorization"), ["Bearer test-token"])
+        self.assertEqual(stub.requests[0].query, {})
         self.assertEqual(plain(result), json.loads(body))
 
     def test_error_status_raises_its_class(self) -> None:

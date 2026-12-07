@@ -5,6 +5,12 @@
 
 
 
+
+## 0.26.1 (2026-12-07)
+
+### Changed
+- `specs.refresh()`
+  - `documentation-changed`: summary or description changed
 ## 0.26.0 (2026-12-06) (13 breaking)
 
 ### Added
