@@ -14,10 +14,10 @@ import json as _json
 import random
 import re
 import select
+import socket
 import ssl
 import threading
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -25,8 +25,10 @@ from typing import Any, AsyncGenerator, AsyncIterator, Awaitable, Callable, Dict
 
 from ._models import construct
 
-from ._errors import ApiError, NotModifiedError, PayloadError, RateLimitError, ResponseParseError, TransportError
-from ._errors import SdkError, UnexpectedApiError, error_for_status, rate_limit_info, status_family
+from ._errors import ApiError, NotModifiedError, PayloadError, RateLimitError, ResponseParseError, TooManyRedirectsError, TransportError
+from ._errors import SdkError, UnexpectedApiError, _next_step, error_for_status, rate_limit_info, status_family
+from typing import Generic, TypeVar
+
 from ._errors import PaginationError
 
 from ._schemas import DEFS, SCHEMAS
@@ -307,6 +309,325 @@ def _link_next(header: Optional[str]) -> Optional[str]:
     return None
 
 
+_T = TypeVar("_T")
+
+
+class _PageWalk:
+    """A list call's pagination rules and arguments, shared by its pages.
+
+    A page is fetched from a state: the query (or GraphQL variables) for its
+    request, its page number and offset, a next-page URL, and how many items
+    came before it. advance() derives the next page's state from a fetched
+    page without fetching, so a page knows whether another follows.
+    """
+
+    def __init__(
+        self,
+        core: "HttpCore",
+        method: str,
+        path: str,
+        *,
+        style: str,
+        items_field: str,
+        query: Optional[Mapping[str, Any]] = None,
+        cursor_param: Optional[str] = None,
+        next_cursor_field: Optional[str] = None,
+        has_more_field: Optional[str] = None,
+        id_field: Optional[str] = None,
+        page_param: Optional[str] = None,
+        offset_param: Optional[str] = None,
+        limit_param: Optional[str] = None,
+        next_url_field: Optional[str] = None,
+        first_page: int = 1,
+        total_field: Optional[str] = None,
+        total_pages_field: Optional[str] = None,
+        item_path: Optional[str] = None,
+        default_limit: Optional[int] = None,
+        backward: Optional[Mapping[str, str]] = None,
+        request_options: Optional[RequestOptions] = None,
+        cast_to: Any = None,
+        **kwargs: Any,
+    ) -> None:
+        self.core = core
+        self.method = method
+        self.path = path
+        self.style = style
+        self.items_field = items_field
+        self.cursor_param = cursor_param
+        self.next_cursor_field = next_cursor_field
+        self.has_more_field = has_more_field
+        self.id_field = id_field
+        self.page_param = page_param
+        self.offset_param = offset_param
+        self.limit_param = limit_param
+        self.next_url_field = next_url_field
+        self.first_page = first_page
+        self.total_field = total_field
+        self.total_pages_field = total_pages_field
+        self.item_path = item_path
+        self.request_options: Dict[str, Any] = dict(request_options or {})
+        self.cast_to = cast_to
+        self.kwargs = kwargs
+        params: Dict[str, Any] = dict(query or {})
+        # Relay: `last` pages backward; neither `first` nor `last` gets a
+        # default page size, which Relay servers require.
+        paging_back = False
+        if backward is not None and params.get(backward["limitParam"]) is not None:
+            paging_back = True
+            self.has_more_field = backward["hasMoreField"]
+            self.next_cursor_field = backward["cursorField"]
+            self.cursor_param = backward["cursorParam"]
+        if default_limit is not None and limit_param and params.get(limit_param) is None and not paging_back:
+            params[limit_param] = default_limit
+        # Start where the caller pointed: list(page=3) walks 3, 4, 5, ...
+        start_page = params.get(page_param) if page_param else None
+        start_offset = params.get(offset_param) if offset_param else None
+        self.start: Dict[str, Any] = {
+            "params": params,
+            "page_number": start_page if isinstance(start_page, int) else first_page,
+            "offset": start_offset if isinstance(start_offset, int) else 0,
+            "next_url": None,
+            "count": 0,
+        }
+
+    def request(self, state: Mapping[str, Any], seen: Dict[str, Any]) -> Dict[str, Any]:
+        """The request arguments for a page; its ResponseMeta lands in seen."""
+        options: Dict[str, Any] = dict(self.request_options)
+        caller_hook = options.get("on_response")
+
+        def capture(meta: ResponseMeta) -> None:
+            seen["meta"] = meta
+            if caller_hook is not None:
+                caller_hook(meta)
+
+        options["on_response"] = capture
+        if state["next_url"] is not None:
+            # Checked when it is fetched, not when the page that named it
+            # arrived: that page's own items stay readable.
+            return {**self.kwargs, "absolute_url": self.core._same_origin(state["next_url"]), "request_options": options}
+        return {**self.kwargs, "query": dict(state["params"]), "request_options": options}
+
+    def settle(self, state: Mapping[str, Any], body: Any, meta: Optional[ResponseMeta]) -> Tuple[List[Any], Optional[Dict[str, Any]]]:
+        """A fetched page's items, and the next page's state (None when last)."""
+        items = body if self.items_field == "" else _get_path(body, self.items_field, _MISSING)
+        if items is None and self.items_field != "":
+            items = []
+        if not isinstance(items, list):
+            # A page without its item array is a contract break, not an
+            # empty page: iterating it would silently end the walk.
+            raise PaginationError(
+                ("The list response is not an array" if self.items_field == "" else "The list response has no " + repr(self.items_field) + " array")
+                + ". Check the API response against the spec, or configure this operation's pagination.",
+                meta.status if meta is not None else None, body, meta.request_id if meta is not None else None,
+            )
+        if self.item_path:
+            items = [entry.get(self.item_path) if isinstance(entry, Mapping) else None for entry in items]
+        return [_cast(self.cast_to, item) for item in items], self.advance(state, body, meta, items)
+
+    def advance(self, state: Mapping[str, Any], body: Any, meta: Optional[ResponseMeta], items: List[Any]) -> Optional[Dict[str, Any]]:
+        count: int = state["count"] + len(items)
+        params: Dict[str, Any] = dict(state["params"])
+        following: Dict[str, Any] = {**state, "params": params, "count": count, "next_url": None}
+        has_more = _get_path(body, self.has_more_field) if self.has_more_field else None
+        if has_more is False:
+            return None
+        total = _get_path(body, self.total_field) if self.total_field else None
+        if isinstance(total, (int, float)) and not isinstance(total, bool) and count >= total:
+            return None
+        if self.style in ("nextUrl", "link"):
+            if self.style == "nextUrl":
+                candidate = _get_path(body, self.next_url_field)
+            else:
+                candidate = _link_next(meta.headers.get("link") if meta is not None else None)
+            if not isinstance(candidate, str) or not candidate.strip():
+                return None
+            following["next_url"] = urllib.parse.urljoin(self.core.base_url + "/", candidate)
+            return following
+        # An explicit cursor is authoritative even when filtering or
+        # permissions produced an empty page. Page/offset styles have no
+        # such signal, so an empty page remains their stop condition.
+        if not items and self.style != "cursor":
+            return None
+        if self.style == "cursor":
+            nxt = _get_path(body, self.next_cursor_field) if self.next_cursor_field else None
+            if not nxt or nxt == params.get(self.cursor_param or "cursor"):
+                return None
+            params[self.cursor_param or "cursor"] = nxt
+            return following
+        return None
+
+
+def _next_page_params(state: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
+    if state is None:
+        return None
+    # A URL style's next request is the URL itself, as in TypeScript.
+    if state["next_url"] is not None:
+        return {"page_url": state["next_url"]}
+    return {key: value for key, value in state["params"].items() if value is not None}
+
+
+class SyncPage(Generic[_T]):
+    """One page of a list call, fetched when first read.
+
+    Iterating yields every item on this page and the pages after it,
+    fetching each as needed: ``for item in client.x.list():``. Like a
+    generator, a page is iterated once; call the method again to start over.
+    ``items`` is this page's alone, and ``get_next_page()`` fetches the next
+    one, so ``client.x.list(limit=10).items`` reads a single page.
+    """
+
+    def __init__(self, walk: _PageWalk, state: Optional[Dict[str, Any]] = None) -> None:
+        self._walk = walk
+        self._state: Dict[str, Any] = state if state is not None else walk.start
+        self._loaded = False
+        self._body: Any = None
+        self._response: Optional[ResponseMeta] = None
+        self._items: List[_T] = []
+        self._next: Optional[Dict[str, Any]] = None
+        self._cursor: Optional[Iterator[_T]] = None
+
+    def _load(self) -> None:
+        if self._loaded:
+            return
+        seen: Dict[str, Any] = {}
+        body = self._walk.core.request(self._walk.method, self._walk.path, **self._walk.request(self._state, seen))
+        self._items, self._next = self._walk.settle(self._state, body, seen.get("meta"))
+        self._body, self._response, self._loaded = body, seen.get("meta"), True
+
+    @property
+    def items(self) -> List[_T]:
+        """This page's items."""
+        self._load()
+        return self._items
+
+    @property
+    def body(self) -> Any:
+        """This page's response body, exactly as the API returned it."""
+        self._load()
+        return self._body
+
+    @property
+    def response(self) -> Optional[ResponseMeta]:
+        """This page's status, headers, and request ID."""
+        self._load()
+        return self._response
+
+    def has_next_page(self) -> bool:
+        self._load()
+        return self._next is not None
+
+    def next_page_params(self) -> Optional[Dict[str, Any]]:
+        """The next page's query parameters by their wire names (or its
+        ``page_url``), or None on the last page."""
+        self._load()
+        return _next_page_params(self._next)
+
+    def get_next_page(self) -> "Optional[SyncPage[_T]]":
+        """The next page, or None when this is the last one."""
+        self._load()
+        return SyncPage(self._walk, self._next) if self._next is not None else None
+
+    def iter_pages(self) -> "Iterator[SyncPage[_T]]":
+        """This page and every page after it."""
+        page: Optional[SyncPage[_T]] = self
+        while page is not None:
+            yield page
+            page = page.get_next_page()
+
+    def __iter__(self) -> "SyncPage[_T]":
+        return self
+
+    def __next__(self) -> _T:
+        if self._cursor is None:
+            self._cursor = (item for page in self.iter_pages() for item in page.items)
+        return next(self._cursor)
+
+    def __repr__(self) -> str:
+        if not self._loaded:
+            return "SyncPage(not fetched)"
+        return "SyncPage(items=%d, has_next_page=%s)" % (len(self._items), self._next is not None)
+
+
+class AsyncPage(Generic[_T]):
+    """One fetched page of an async list call. ``async for`` walks every item
+    on this page and the pages after it; ``items`` is this page's alone."""
+
+    def __init__(self, walk: _PageWalk, state: Dict[str, Any], body: Any, response: Optional[ResponseMeta]) -> None:
+        self._walk = walk
+        self._items: List[_T]
+        self._items, self._next = walk.settle(state, body, response)
+        #: This page's response body, exactly as the API returned it.
+        self.body = body
+        #: This page's status, headers, and request ID.
+        self.response = response
+
+    @property
+    def items(self) -> List[_T]:
+        """This page's items."""
+        return self._items
+
+    def has_next_page(self) -> bool:
+        return self._next is not None
+
+    def next_page_params(self) -> Optional[Dict[str, Any]]:
+        """The next page's query parameters by their wire names (or its
+        ``page_url``), or None on the last page."""
+        return _next_page_params(self._next)
+
+    async def get_next_page(self) -> "Optional[AsyncPage[_T]]":
+        """The next page, or None when this is the last one."""
+        return await _fetch_page(self._walk, self._next) if self._next is not None else None
+
+    async def iter_pages(self) -> "AsyncIterator[AsyncPage[_T]]":
+        """This page and every page after it."""
+        page: Optional[AsyncPage[_T]] = self
+        while page is not None:
+            yield page
+            page = await page.get_next_page()
+
+    async def _walk_items(self) -> AsyncIterator[_T]:
+        async for page in self.iter_pages():
+            for item in page.items:
+                yield item
+
+    def __aiter__(self) -> AsyncIterator[_T]:
+        return self._walk_items()
+
+    def __repr__(self) -> str:
+        return "AsyncPage(items=%d, has_next_page=%s)" % (len(self._items), self._next is not None)
+
+
+async def _fetch_page(walk: _PageWalk, state: Dict[str, Any]) -> "AsyncPage[Any]":
+    seen: Dict[str, Any] = {}
+    body = await walk.core.arequest(walk.method, walk.path, **walk.request(state, seen))
+    return AsyncPage(walk, state, body, seen.get("meta"))
+
+
+class AsyncPager(Generic[_T]):
+    """What an async list call returns: ``await`` it for the first
+    AsyncPage, or ``async for`` over every item on every page."""
+
+    def __init__(self, walk: _PageWalk) -> None:
+        self._walk = walk
+        self._cursor: Optional[AsyncIterator[_T]] = None
+
+    def __await__(self) -> "Generator[Any, None, AsyncPage[_T]]":
+        return _fetch_page(self._walk, self._walk.start).__await__()
+
+    def __aiter__(self) -> "AsyncPager[_T]":
+        return self
+
+    async def __anext__(self) -> _T:
+        if self._cursor is None:
+            self._cursor = self._walk_items()
+        return await self._cursor.__anext__()
+
+    async def _walk_items(self) -> AsyncIterator[_T]:
+        page: AsyncPage[_T] = await self
+        async for item in page:
+            yield item
+
+
 def _select_security(requirements: Sequence[Mapping[str, Sequence[str]]], credentials: Mapping[str, Mapping[str, Mapping[str, AuthValue]]]) -> Dict[str, Dict[str, AuthValue]]:
     """Select one complete alternative without resolving unused callbacks."""
     for requirement in requirements:
@@ -545,6 +866,11 @@ class HttpCore:
         automatic_key = auto_key is not None and not any(
             key.lower() == str(idempotency_key_header).lower() for key in caller_headers
         )
+        # What a failure records: whether sending again is safe, and the key
+        # the call carried (the caller's own, else the generated one).
+        safe = idempotent or method in ("GET", "HEAD")
+        call_key = auto_key if automatic_key else next(
+            (str(value) for key, value in caller_headers.items() if key.lower() == str(idempotency_key_header).lower()), None)
         original: Optional[BaseException] = None
 
         payload, content_type = _encode_body(body, body_kind, content_type, body_encoding)
@@ -564,9 +890,18 @@ class HttpCore:
             if self._on_request is not None:
                 self._on_request(method, url, request_headers)
             started = time.monotonic()
+            # Every send counts, the 401 resend included, which does not
+            # spend the retry budget.
+            sent = attempt + 1 + int(reauthenticated)
             try:
                 status, raw_headers, raw = yield ("send", (method, url, request_headers, payload, deadline))
                 response_headers = _lower_headers(raw_headers.items())
+            except TooManyRedirectsError as exc:
+                # Not a network failure: a retry would walk the same chain.
+                _annotate(exc, sent, safe, idempotency_key_header, call_key)
+                if self._on_error is not None:
+                    self._on_error(exc, method, path)
+                raise
             except Exception as exc:  # noqa: BLE001 — re-raised as TransportError below
                 self._emit_debug({
                     "method": method,
@@ -575,7 +910,7 @@ class HttpCore:
                     "attempt": attempt + 1,
                     "error": _redact_urls(str(exc)),
                 })
-                if attempt < attempts and retry_allowed:
+                if attempt < attempts and retry_allowed and not _fails_again(exc):
                     if automatic_key:
                         original = TransportError(_transport_message(method, url, exc))
                         original.__cause__ = exc
@@ -583,6 +918,7 @@ class HttpCore:
                     attempt += 1
                     continue
                 failure: SdkError = TransportError(_transport_message(method, url, exc))
+                _annotate(failure, sent, safe, idempotency_key_header, call_key, exc)
                 if self._on_error is not None:
                     self._on_error(failure, method, path)
                 raise failure from exc
@@ -667,6 +1003,7 @@ class HttpCore:
             if wait is None:
                 wait = _retry_after(response_headers)
             if original is not None and status in (409, 429):
+                _annotate(original, sent, safe, idempotency_key_header, call_key, original.__cause__)
                 if self._on_error is not None:
                     self._on_error(original, method, path)
                 raise original
@@ -679,6 +1016,7 @@ class HttpCore:
                 continue
 
             failure = _api_error(status, parsed, response_headers, errors)
+            _annotate(failure, sent, safe, idempotency_key_header, call_key)
             if self._on_error is not None:
                 self._on_error(failure, method, path)
             raise failure
@@ -699,150 +1037,14 @@ class HttpCore:
             self._on_error(error, method, path)
         raise error
 
-    def paginate(self, method: str, path: str, **options: Any) -> Iterator[Any]:
-        """Yield every item across every page, fetching lazily."""
-        flow = self._page_flow(method, path, **options)
-        sent: Any = None
-        try:
-            while True:
-                try:
-                    kind, value = flow.send(sent)
-                except StopIteration:
-                    return
-                if kind == "fetch":
-                    sent = self.request(method, path, **value)
-                else:
-                    sent = None
-                    yield value
-        finally:
-            flow.close()
+    def paginate(self, method: str, path: str, **options: Any) -> "SyncPage[Any]":
+        """The first page of a list call, fetched when first read."""
+        return SyncPage(_PageWalk(self, method, path, **options))
 
-    async def apaginate(self, method: str, path: str, **options: Any) -> AsyncIterator[Any]:
-        """paginate(), as an async iterator: each page is fetched on the loop as needed."""
-        flow = self._page_flow(method, path, **options)
-        sent: Any = None
-        try:
-            while True:
-                try:
-                    kind, value = flow.send(sent)
-                except StopIteration:
-                    return
-                if kind == "fetch":
-                    sent = await self.arequest(method, path, **value)
-                else:
-                    sent = None
-                    yield value
-        finally:
-            flow.close()
-
-    def _page_flow(
-        self,
-        method: str,
-        path: str,
-        *,
-        style: str,
-        items_field: str,
-        query: Optional[Mapping[str, Any]] = None,
-        cursor_param: Optional[str] = None,
-        next_cursor_field: Optional[str] = None,
-        has_more_field: Optional[str] = None,
-        id_field: Optional[str] = None,
-        page_param: Optional[str] = None,
-        offset_param: Optional[str] = None,
-        limit_param: Optional[str] = None,
-        next_url_field: Optional[str] = None,
-        first_page: int = 1,
-        total_field: Optional[str] = None,
-        total_pages_field: Optional[str] = None,
-        item_path: Optional[str] = None,
-        default_limit: Optional[int] = None,
-        backward: Optional[Mapping[str, str]] = None,
-        request_options: Optional[RequestOptions] = None,
-        cast_to: Any = None,
-        **kwargs: Any,
-    ) -> Generator[_Effect, Any, None]:
-        """A walk across pages: yields ("fetch", request arguments) and gets
-        the page body back, and yields ("item", item) for each item."""
-        params: Dict[str, Any] = dict(query or {})
-        # Relay: `last` pages backward; neither `first` nor `last` gets a
-        # default page size, which Relay servers require.
-        paging_back = False
-        if backward is not None and params.get(backward["limitParam"]) is not None:
-            paging_back = True
-            has_more_field = backward["hasMoreField"]
-            next_cursor_field = backward["cursorField"]
-            cursor_param = backward["cursorParam"]
-        if default_limit is not None and limit_param and params.get(limit_param) is None and not paging_back:
-            params[limit_param] = default_limit
-        # Start where the caller pointed: list(page=3) walks 3, 4, 5, ...
-        start_page = params.get(page_param) if page_param else None
-        page_number: int = start_page if isinstance(start_page, int) else first_page
-        start_offset = params.get(offset_param) if offset_param else None
-        offset: int = start_offset if isinstance(start_offset, int) else 0
-        # The Link header is read from each response's metadata.
-        seen: Dict[str, Any] = {}
-        options: Dict[str, Any] = dict(request_options or {})
-        caller_hook = options.get("on_response")
-
-        def capture(meta: ResponseMeta) -> None:
-            seen["meta"] = meta
-            if caller_hook is not None:
-                caller_hook(meta)
-
-        options["on_response"] = capture
-        next_url: Optional[str] = None
-        count = 0
-        while True:
-            if next_url is not None:
-                body = yield ("fetch", {**kwargs, "absolute_url": next_url, "request_options": options})
-            else:
-                body = yield ("fetch", {**kwargs, "query": dict(params), "request_options": options})
-            meta = seen.get("meta")
-            items = body if items_field == "" else _get_path(body, items_field, _MISSING)
-            if items is None and items_field != "":
-                items = []
-            if not isinstance(items, list):
-                # A page without its item array is a contract break, not an
-                # empty page: iterating it would silently end the walk.
-                raise PaginationError(
-                    ("The list response is not an array" if items_field == "" else "The list response has no " + repr(items_field) + " array")
-                    + ". Check the API response against the spec, or configure this operation's pagination.",
-                    meta.status if meta is not None else None, body, meta.request_id if meta is not None else None,
-                )
-            if item_path:
-                items = [entry.get(item_path) if isinstance(entry, Mapping) else None for entry in items]
-            for item in items:
-                yield ("item", _cast(cast_to, item))
-            count += len(items)
-
-            has_more = _get_path(body, has_more_field) if has_more_field else None
-            if has_more is False:
-                return
-            total = _get_path(body, total_field) if total_field else None
-            if isinstance(total, (int, float)) and not isinstance(total, bool) and count >= total:
-                return
-            if style in ("nextUrl", "link"):
-                if style == "nextUrl":
-                    candidate = _get_path(body, next_url_field)
-                else:
-                    candidate = _link_next(meta.headers.get("link") if meta is not None else None)
-                if not isinstance(candidate, str) or not candidate.strip():
-                    return
-                next_url = self._same_origin(candidate)
-                continue
-            # An explicit cursor is authoritative even when filtering or
-            # permissions produced an empty page. Page/offset styles have no
-            # such signal, so an empty page remains their stop condition.
-            if not items and style != "cursor":
-                return
-
-            if style == "cursor":
-                nxt = _get_path(body, next_cursor_field) if next_cursor_field else None
-                if not nxt or nxt == params.get(cursor_param or "cursor"):
-                    return
-                params[cursor_param or "cursor"] = nxt
-                continue
-            return
+    def apaginate(self, method: str, path: str, **options: Any) -> "AsyncPager[Any]":
+        """paginate(), for the async client: await it for the first page, or
+        iterate it with async for."""
+        return AsyncPager(_PageWalk(self, method, path, **options))
 
     def _same_origin(self, url: str) -> str:
         """A next-page URL resolved against the base URL, refused when it
@@ -904,7 +1106,9 @@ def _put_header(headers: Dict[str, Any], name: str, value: Any) -> None:
 
 
 _REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
-_MAX_REDIRECTS = 5
+# The ceiling all three generated SDKs share: the tenth redirect in a row
+# raises TooManyRedirectsError.
+_MAX_REDIRECTS = 10
 _IDLE_SECONDS = 60.0
 # A burst of concurrent requests opens one connection per thread. Keeping
 # every one of them afterwards would hold a socket per thread for as long as
@@ -971,6 +1175,39 @@ def _origin(url: str) -> Tuple[str, str, int]:
     return scheme, (parts.hostname or "").lower(), parts.port or (443 if scheme == "https" else 80)
 
 
+# Interim (1xx) responses skipped before the final one; a server that sends
+# more is answering nothing, so the request fails instead of reading on.
+_MAX_INTERIM_RESPONSES = 10
+# http.client's own limits on a response's headers, which the async pool
+# applies as well: lines up to 64 KiB, and 100 lines with the blank one that
+# ends them, so 99 header lines at most.
+_MAX_HEADERS = 100
+_MAX_HEADER_LINE = 65536
+
+
+class _ResponseLimitError(http.client.HTTPException):
+    """A response past one of the limits above. The server would answer the
+    same way again, so the request is not retried."""
+
+
+class _InterimSkippingResponse(http.client.HTTPResponse):
+    """http.client skips only a 100 Continue before the final response, so
+    an interim 103 Early Hints (or 102) would pass for the final one, with no
+    body. Every interim response but 101 is skipped, as the async pool does,
+    each header within http.client's limits and only so many in a row."""
+
+    def _read_status(self) -> Tuple[str, int, str]:
+        skipped = 0
+        while True:
+            version, status, reason = super()._read_status()  # type: ignore[misc]
+            if not 100 <= status < 200 or status == 101:
+                return version, status, reason
+            skipped += 1
+            if skipped > _MAX_INTERIM_RESPONSES:
+                raise _ResponseLimitError("the server sent more than %d interim responses" % _MAX_INTERIM_RESPONSES)
+            http.client.parse_headers(self.fp)  # the interim response's headers
+
+
 class _ConnectionPool:
     """Keep-alive connections on http.client, one pool per client.
 
@@ -1014,7 +1251,8 @@ class _ConnectionPool:
         timeout: float,
     ) -> Tuple[int, Dict[str, str], bytes]:
         status, response_headers, body = self._once(method, url, headers, payload, timeout)
-        for _ in range(_MAX_REDIRECTS):
+        hops = 0
+        while True:
             if status not in _REDIRECT_STATUSES or "location" not in response_headers:
                 break
             # The same policy urllib applies: GET/HEAD follow every redirect,
@@ -1024,6 +1262,9 @@ class _ConnectionPool:
                     return status, response_headers, body
                 method, payload = "GET", None
                 headers = {k: v for k, v in headers.items() if k.lower() not in ("content-type", "content-length")}
+            hops += 1
+            if hops >= _MAX_REDIRECTS:
+                raise TooManyRedirectsError(method, hops, _redact_url(url))
             target = urllib.parse.urljoin(url, response_headers["location"])
             if _origin(target) != _origin(url):
                 headers = {k: v for k, v in headers.items() if k.lower() not in _SENSITIVE_HEADERS}
@@ -1039,6 +1280,27 @@ class _ConnectionPool:
         payload: Optional[bytes],
         timeout: float,
     ) -> Tuple[int, Dict[str, str], bytes]:
+        connection, response, body, key = self._send(method, url, headers, payload, timeout, read=True)
+        response_headers = {k.lower(): v for k, v in response.getheaders()}
+        self._settle(key, connection, response)
+        return response.status, response_headers, body
+
+    def _settle(self, key: Tuple[str, str, int], connection: http.client.HTTPConnection, response: http.client.HTTPResponse) -> None:
+        """Pool a connection whose response has been read, or close it."""
+        if response.will_close:
+            connection.close()
+        else:
+            self._release(key, connection)
+
+    def _send(
+        self,
+        method: str,
+        url: str,
+        headers: Mapping[str, str],
+        payload: Optional[bytes],
+        timeout: float,
+        read: bool,
+    ) -> Tuple[http.client.HTTPConnection, http.client.HTTPResponse, bytes, Tuple[str, str, int]]:
         parts = urllib.parse.urlsplit(url)
         scheme = parts.scheme or "https"
         host = parts.hostname or ""
@@ -1047,6 +1309,7 @@ class _ConnectionPool:
         key = (scheme, host, port)
         _check_request(method, url, headers)
         connection, reused = self._acquire(key, scheme, host, port, timeout)
+        connection.response_class = _InterimSkippingResponse
         request_target = path
         if connection.host != host and scheme == "http":
             request_target = url  # plain-http proxy: absolute-form request line
@@ -1055,7 +1318,7 @@ class _ConnectionPool:
                 connection.sock.settimeout(timeout)
             connection.request(method, request_target, body=payload, headers=dict(headers))
             response = connection.getresponse()
-            body = response.read()
+            body = response.read() if read else b""
         except (http.client.RemoteDisconnected, http.client.BadStatusLine, ConnectionResetError, BrokenPipeError) as exc:
             connection.close()
             if reused and _replayable(method, headers):
@@ -1064,12 +1327,13 @@ class _ConnectionPool:
                 # goes again on a fresh connection; anything else may already
                 # have run, so it fails and the retry policy decides.
                 connection, _ = self._acquire(key, scheme, host, port, timeout, fresh=True)
+                connection.response_class = _InterimSkippingResponse
                 try:
                     if connection.sock is not None:
                         connection.sock.settimeout(timeout)
                     connection.request(method, request_target, body=payload, headers=dict(headers))
                     response = connection.getresponse()
-                    body = response.read()
+                    body = response.read() if read else b""
                 except Exception:
                     connection.close()
                     raise
@@ -1078,12 +1342,7 @@ class _ConnectionPool:
         except Exception:
             connection.close()
             raise
-        response_headers = {k.lower(): v for k, v in response.getheaders()}
-        if response.will_close:
-            connection.close()
-        else:
-            self._release(key, connection)
-        return response.status, response_headers, body
+        return connection, response, body, key
 
     def _acquire(
         self, key: Tuple[str, str, int], scheme: str, host: str, port: int, timeout: float, fresh: bool = False
@@ -1295,6 +1554,54 @@ class _AsyncResponse:
             await chunks.aclose()
 
 
+async def _read_line(reader: asyncio.StreamReader, what: str) -> bytes:
+    """One line of a response head, up to http.client's 64 KiB."""
+    try:
+        line = await reader.readline()
+    except ValueError:
+        # Longer than the stream's own buffer limit.
+        raise http.client.LineTooLong(what) from None
+    if len(line) > _MAX_HEADER_LINE:
+        raise http.client.LineTooLong(what)
+    return line
+
+
+async def _read_head(reader: asyncio.StreamReader) -> Tuple[str, int, str, Dict[str, str]]:
+    """The final response's version, status, status line and headers. Interim
+    responses (1xx but 101) are skipped, only so many, and every line is held
+    to http.client's limits, as the synchronous pool's responses are."""
+    skipped = 0
+    while True:
+        status_line = await _read_line(reader, "status line")
+        if not status_line:
+            raise _NoResponse("the server closed the connection without a response")
+        text = status_line.decode("latin-1").rstrip("\r\n")
+        fields = text.split(" ", 2)
+        try:
+            version, status = fields[0], int(fields[1])
+        except (IndexError, ValueError):
+            raise http.client.BadStatusLine(text) from None
+        headers: Dict[str, str] = {}
+        header_count = 0
+        while True:
+            line = await _read_line(reader, "header line")
+            if line in (b"\r\n", b"\n", b""):
+                break
+            header_count += 1
+            if header_count >= _MAX_HEADERS:
+                raise _ResponseLimitError("got more than %d headers" % _MAX_HEADERS)
+            name, _, value = line.decode("latin-1").partition(":")
+            name, value = name.strip().lower(), value.strip()
+            headers[name] = headers[name] + ", " + value if name in headers else value
+        if 100 <= status < 200 and status != 101:
+            # 100 Continue and other interim responses, only so many.
+            skipped += 1
+            if skipped > _MAX_INTERIM_RESPONSES:
+                raise _ResponseLimitError("the server sent more than %d interim responses" % _MAX_INTERIM_RESPONSES)
+            continue
+        return version, status, text, headers
+
+
 def _authority(host: str, port: int) -> str:
     return ("[" + host + "]" if ":" in host else host) + ":" + str(port)
 
@@ -1340,7 +1647,8 @@ class _AsyncConnectionPool:
     ) -> _AsyncResponse:
         """Send a request and follow redirects; the final body is still unread."""
         response = await self._once(method, url, headers, payload)
-        for _ in range(_MAX_REDIRECTS):
+        hops = 0
+        while True:
             if response.status not in _REDIRECT_STATUSES or "location" not in response.headers:
                 break
             # The same policy as the synchronous pool.
@@ -1349,6 +1657,10 @@ class _AsyncConnectionPool:
                     return response
                 method, payload = "GET", None
                 headers = {k: v for k, v in headers.items() if k.lower() not in ("content-type", "content-length")}
+            hops += 1
+            if hops >= _MAX_REDIRECTS:
+                await response.read()
+                raise TooManyRedirectsError(method, hops, _redact_url(url))
             await response.read()
             target = urllib.parse.urljoin(url, response.headers["location"])
             if _origin(target) != _origin(url):
@@ -1410,27 +1722,7 @@ class _AsyncConnectionPool:
         connection.writer.write(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + (payload or b""))
         await connection.writer.drain()
 
-        reader = connection.reader
-        while True:
-            status_line = await reader.readline()
-            if not status_line:
-                raise _NoResponse("the server closed the connection without a response")
-            fields = status_line.decode("latin-1").rstrip("\r\n").split(" ", 2)
-            try:
-                version, status = fields[0], int(fields[1])
-            except (IndexError, ValueError):
-                raise http.client.BadStatusLine(status_line.decode("latin-1")) from None
-            response_headers: Dict[str, str] = {}
-            while True:
-                line = await reader.readline()
-                if line in (b"\r\n", b"\n", b""):
-                    break
-                name, _, value = line.decode("latin-1").partition(":")
-                name, value = name.strip().lower(), value.strip()
-                response_headers[name] = response_headers[name] + ", " + value if name in response_headers else value
-            if 100 <= status < 200 and status != 101:
-                continue  # 100 Continue and other interim responses
-            break
+        version, status, _, response_headers = await _read_head(connection.reader)
 
         connection_header = response_headers.get("connection", "").lower()
         keep_alive = "close" not in connection_header and (version == "HTTP/1.1" or "keep-alive" in connection_header)
@@ -1495,12 +1787,11 @@ class _AsyncConnectionPool:
         authority = _authority(host, port)
         connection.writer.write(("CONNECT " + authority + " HTTP/1.1\r\nHost: " + authority + "\r\n\r\n").encode("latin-1"))
         await connection.writer.drain()
-        status_line = await connection.reader.readline()
-        while (await connection.reader.readline()) not in (b"\r\n", b"\n", b""):
-            pass
-        fields = status_line.decode("latin-1").split(" ", 2)
-        if len(fields) < 2 or fields[1] != "200":
-            raise OSError("Tunnel connection failed: " + status_line.decode("latin-1").strip())
+        # The proxy's reply, read as any response is: its interim responses
+        # skipped and its headers within the same limits.
+        _, status, status_line, _ = await _read_head(connection.reader)
+        if status != 200:
+            raise OSError("Tunnel connection failed: " + status_line)
 
     def _release(self, key: Tuple[str, str, int], connection: _AsyncConnection) -> None:
         now = time.monotonic()
@@ -1701,12 +1992,83 @@ def _retry_after(headers: Mapping[str, str]) -> Optional[float]:
         return None
 
 
+#: getaddrinfo results for a host name that does not exist (NXDOMAIN, or
+#: no address); EAI_AGAIN, a lookup that may work later, is not one.
+_DNS_NOT_FOUND = {getattr(socket, name) for name in ("EAI_NONAME", "EAI_NODATA") if hasattr(socket, name)}
+
+
+def _fails_again(exc: BaseException) -> bool:
+    """A failure that fails the same way on every attempt, so it is not
+    retried: a host name that does not exist, a TLS certificate that cannot
+    be verified (the same rule as the CLI's NETWORK_ERROR reasons dns and
+    tls, which are not retryable), or a response past the header or
+    interim-response limits."""
+    node: Optional[BaseException] = exc
+    for _ in range(6):
+        if node is None:
+            return False
+        if isinstance(node, socket.gaierror):
+            return node.errno in _DNS_NOT_FOUND
+        if isinstance(node, ssl.SSLCertVerificationError) or (isinstance(node, ssl.SSLError) and getattr(node, "reason", None) == "WRONG_VERSION_NUMBER"):
+            return True
+        # A response past the header or interim-response limits. http.client
+        # raises its base HTTPException only for its own limits (too many
+        # headers, interim responses or trailers); its other errors, such as
+        # BadStatusLine, are subclasses.
+        if isinstance(node, (_ResponseLimitError, http.client.LineTooLong)) or type(node) is http.client.HTTPException:
+            return True
+        # urllib wraps the socket's error in URLError.reason.
+        reason = getattr(node, "reason", None)
+        node = reason if isinstance(reason, BaseException) else (node.__cause__ or node.__context__)
+    return False
+
+
 def _backoff(attempt: int, policy: Mapping[str, Any]) -> float:
     initial = policy.get("initial_delay_ms")
     maximum = policy.get("max_delay_ms")
     base = (initial / 1000.0) if isinstance(initial, (int, float)) else _INITIAL_BACKOFF
     cap = (maximum / 1000.0) if isinstance(maximum, (int, float)) else _MAX_BACKOFF
     return random.random() * min(base * 2.0 ** attempt, cap)
+
+
+def _sent_before_failing(exc: Optional[BaseException]) -> bool:
+    """The request went out before it failed: a timeout, or a connection
+    reset after sending. A refused connection or a failed lookup sent nothing."""
+    node = exc
+    for _ in range(6):
+        if node is None:
+            return False
+        if isinstance(node, (TimeoutError, socket.timeout, ConnectionResetError, BrokenPipeError, http.client.IncompleteRead, _NoResponse)):
+            return True
+        reason = getattr(node, "reason", None)
+        node = reason if isinstance(reason, BaseException) else (node.__cause__ or node.__context__)
+    return False
+
+
+def _annotate(failure: BaseException, attempts: int, idempotent: bool, header: Optional[str],
+              key: Optional[str], exc: Optional[BaseException] = None) -> BaseException:
+    """Records on a failed call how many times it was sent, whether sending it
+    again is safe, and the idempotency key it carried, as the Go SDK does.
+    When a write may have been applied and the API gave no step of its own (a
+    timeout or reset after sending, or a 500, 502 or 504 with nothing to say),
+    the message says so in place of the generic retry step, and names the key
+    that replays the original result."""
+    if not isinstance(failure, (ApiError, TransportError)):
+        return failure
+    failure.attempts = attempts
+    failure.idempotent = idempotent
+    if key:
+        failure.idempotency_key = key
+    if isinstance(failure, TransportError):
+        generic = " Check the connection and retry." if _sent_before_failing(exc) else None
+    else:
+        generic = " " + _next_step(failure.status) if failure.status in (500, 502, 504) else None
+    message = str(failure)
+    if not idempotent and generic and message.endswith(generic):
+        step = ("The request may have been applied; send it again with " + str(header) + " " + key + " to get the original result."
+                if key else "The request may have been applied; check the resource before sending it again.")
+        failure.args = (message[: -len(generic)] + " " + step,)
+    return failure
 
 
 def _transport_message(method: str, url: str, exc: BaseException) -> str:

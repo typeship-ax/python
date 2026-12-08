@@ -43,7 +43,7 @@ Body (required):
 | `config` | `Optional[ProjectConfigParam]` | no | Shared defaults inherited by every Target. GraphQL settings belong in spec.graphql. |
 
 Returns: `ProjectResponse`
-Errors: `BadRequestError` (400), `UnauthorizedError` (401), `PaymentRequiredError` (402), `ForbiddenError` (403), `ConflictError` (409), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `PaymentRequiredError` (402), `ForbiddenError` (403), `ConflictError` (409), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.projects.list(*, limit=None, cursor=None)`
 
@@ -63,7 +63,7 @@ for item in client.projects.list():
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `Iterator[Project]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Project]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.projects.get(project_id)`
@@ -241,7 +241,7 @@ Body (required):
 | `diagnostic_policy` | `DiagnosticPolicyParam` | no | Replace the complete policy and suppression list. Null and an empty object are invalid. |
 
 Returns: `Spec`
-Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `PreconditionFailedError` (412), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `PreconditionFailedError` (412), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
 
 ### `client.specs.refresh(spec_id, *, idempotency_key=None)`
 
@@ -289,7 +289,7 @@ for item in client.spec_revisions.list():
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `spec_id` | query | `SpecId` | no | Only revisions of this Spec. |
 
-Returns: `Iterator[SpecRevision]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[SpecRevision]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.spec_revisions.get(spec_revision_id, *, include=None, filter=None)`
@@ -339,7 +339,7 @@ for item in client.spec_revisions.files.list("srev_6m1q8v4k2p9d7h3c"):
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `Iterator[SpecRevisionFile]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[SpecRevisionFile]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ## targets
@@ -398,7 +398,7 @@ for item in client.targets.list():
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `project_id` | query | `ProjectId` | no | Only Targets in this Project. |
 
-Returns: `Iterator[Target]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Target]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.targets.get(target_id)`
@@ -565,7 +565,7 @@ for item in client.deliveries.list():
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `target_id` | query | `TargetId` | no | Only Deliveries of this Target. |
 
-Returns: `Iterator[Delivery]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Delivery]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.deliveries.get(delivery_id)`
@@ -696,7 +696,7 @@ for item in client.generations.list():
 | `target_id` | query | `TargetId` | no | Only Generations of this Target. |
 | `status` | query | `GenerationStatusParam` | no | Only Generations with this status. |
 
-Returns: `Iterator[Generation]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Generation]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ## generations.files
@@ -722,7 +722,7 @@ for item in client.generations.files.list("gen_7h2p5d9c3m8w1k6q"):
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `Iterator[File]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[File]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ## drafts
@@ -749,7 +749,7 @@ for item in client.drafts.list():
 | `target_id` | query | `TargetId` | no | Only Drafts of this Target. |
 | `status` | query | `DraftStatusParam` | no | Only Drafts with this status. |
 
-Returns: `Iterator[Draft]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Draft]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.drafts.get(draft_id, *, include=None)`
@@ -896,7 +896,7 @@ for item in client.drafts.files.list("drf_3q7m1v8k2p5d9h4c"):
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 
-Returns: `Iterator[DraftFile]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[DraftFile]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `RateLimitError` (429), `ServerError` (500)
 
 ## releases
@@ -920,7 +920,7 @@ for item in client.releases.list():
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `target_id` | query | `TargetId` | no | Only releases of this Target. |
 
-Returns: `Iterator[Release]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[Release]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.releases.get(release_id)`
@@ -1104,7 +1104,7 @@ for item in client.api_keys.list():
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `status` | query | `Literal["active", "revoked"]` | no | Only keys with this status. |
 
-Returns: `Iterator[ApiKey]` — auto-paginating (`for item in ...` walks every page)
+Returns: `SyncPage[ApiKey]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.api_keys.get(api_key_id)`
@@ -1140,7 +1140,7 @@ Revokes a key immediately. The key stays listed with `status: revoked`. Repeatin
 With OAuth, members can revoke their own keys; organization admins can revoke any key. Organization API keys can revoke any key in their organization.
 See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```python
 result = client.api_keys.revoke("apikey_2nY8mR6pQ4vK9cH3")

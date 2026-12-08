@@ -22,8 +22,31 @@ class SdkError(Exception):
 class TransportError(SdkError):
     """No HTTP response at all: network failure, timeout, or DNS."""
 
+    #: How many times the call was sent, retries and a 401 resend included.
+    attempts: Optional[int] = None
+    #: True when sending the call again cannot apply it twice. Without it, a
+    #: timeout or reset after the request went out leaves its outcome unknown.
+    idempotent: Optional[bool] = None
+    #: The idempotency key the call carried, generated or supplied. Sending
+    #: the call again with it returns the original result.
+    idempotency_key: Optional[str] = None
+
     def __init__(self, message: str) -> None:
         super().__init__(message + ". Check the connection and retry.", "transport_error")
+
+
+class TooManyRedirectsError(TransportError):
+    """A redirect chain hit the limit of ten redirects, usually a loop. Never
+    retried: the same request would walk the same chain."""
+
+    def __init__(self, method: str, hops: int, last_url: str) -> None:
+        #: Redirects the API answered before the client stopped.
+        self.hops = hops
+        #: The last URL requested, without userinfo or query values.
+        self.last_url = last_url
+        SdkError.__init__(self, method + " " + last_url + " failed: stopped after " + str(hops)
+                          + " redirects. Check the base URL and any proxy settings; retrying will not help.",
+                          "too_many_redirects")
 
 
 class ResponseParseError(SdkError):
@@ -130,30 +153,115 @@ def _next_step(status: int) -> str:
     return "Inspect the error body and correct the request before retrying."
 
 
+class ApiErrorEntry:
+    """One entry of an error envelope's errors array: what failed, whether
+    another attempt can succeed, and what to do about it."""
+
+    def __init__(self, code: str, message: str, type: Optional[str] = None,
+                 retryable: Optional[bool] = None, suggested_action: Optional[str] = None,
+                 docs_url: Optional[str] = None, field: Optional[str] = None) -> None:
+        #: The API's stable code for this failure, such as "input_missing".
+        self.code = code
+        #: The explanation for a person; its wording may change.
+        self.message = message
+        #: Who can resolve the failure, such as "request" or "auth".
+        self.type = type
+        #: True when another attempt can succeed without changing the request.
+        self.retryable = retryable
+        #: The API's recovery instruction.
+        self.suggested_action = suggested_action
+        #: The page that documents this code.
+        self.docs_url = docs_url
+        #: JSON Pointer to the input that caused the failure.
+        self.field = field
+
+    def __repr__(self) -> str:
+        return "ApiErrorEntry(code=" + repr(self.code) + ", message=" + repr(self.message) + ")"
+
+
+def _envelope_entry(item: Any) -> Optional[ApiErrorEntry]:
+    if not (isinstance(item, dict) and isinstance(item.get("code"), str) and isinstance(item.get("message"), str)):
+        return None
+    def text(key: str) -> Optional[str]:
+        value = item.get(key)
+        return value if isinstance(value, str) else None
+    retryable = item.get("retryable")
+    # Only a JSON Pointer: another API's field name (GitHub's "title") is not one.
+    field = text("field")
+    return ApiErrorEntry(item["code"], item["message"], text("type"),
+                      retryable if isinstance(retryable, bool) else None,
+                      text("suggested_action"), text("docs_url"),
+                      field if field is not None and field.startswith("/") else None)
+
+
+def _error_entries(body: Any) -> List[ApiErrorEntry]:
+    """The entries of an error envelope ({"errors": [{"code", "message",
+    ...}]}), or [] when the body is not one: its first item decides."""
+    errors = body.get("errors") if isinstance(body, dict) else None
+    if not isinstance(errors, list) or not errors or _envelope_entry(errors[0]) is None:
+        return []
+    return [entry for entry in map(_envelope_entry, errors) if entry is not None]
+
+
 class ApiError(SdkError):
     """An error response from the API.
 
     status  the HTTP status code
     body    the parsed response body, typed per operation in the docs
     request_id  the API's request id, when it sent one
+
+    When the body is an error envelope ({"errors": [{"code", "message",
+    ...}]}), errors holds every entry and type, retryable, suggested_action,
+    docs_url and field are the first entry's; otherwise they are None and
+    errors is empty.
     """
 
     status: int = 0
     #: Set when the API said this call was rate limited: when to retry.
     rate_limit: Optional[RateLimitInfo] = None
+    #: How many times the call was sent, retries and a 401 resend included.
+    attempts: Optional[int] = None
+    #: True when sending the call again cannot apply it twice.
+    idempotent: Optional[bool] = None
+    #: The idempotency key the call carried, generated or supplied. Sending
+    #: the call again with it returns the original result.
+    idempotency_key: Optional[str] = None
 
     def __init__(self, status: int, body: Any = None, request_id: Optional[str] = None,
                  headers: Optional[Mapping[str, str]] = None, summary: Optional[str] = None) -> None:
         limit = rate_limit_info(status, headers)
         code = _error_code(body) or ("rate_limited" if limit is not None else "http_" + str(status))
         message = _error_message(body)
+        entries = _error_entries(body)
+        first = entries[0] if entries else None
         # An API message usually ends its own sentence; do not double it.
         detail = ": " + message.rstrip(".!?") if message else ""
         suffix = " (request " + request_id + ")" if request_id else ""
-        step = _rate_limit_step(limit) if limit is not None else _next_step(status)
-        super().__init__((summary or "HTTP " + str(status)) + detail + suffix + ". " + step,
+        # The API's own recovery step first; the status's generic step only
+        # when the API said nothing at all.
+        if first is not None and first.suggested_action:
+            step = first.suggested_action
+        elif limit is not None:
+            step = _rate_limit_step(limit)
+        elif message:
+            step = ""
+        else:
+            step = _next_step(status)
+        super().__init__((summary or "HTTP " + str(status)) + detail + suffix + "." + (" " + step if step else ""),
                          code, status, body, request_id)
         self.rate_limit = limit
+        #: Every entry of the error envelope, in the API's order.
+        self.errors: List[ApiErrorEntry] = entries
+        #: Who can resolve the failure ("request", "auth", ...), from the envelope.
+        self.type: Optional[str] = first.type if first else None
+        #: The API's retryable flag, None when it did not say.
+        self.retryable: Optional[bool] = first.retryable if first else None
+        #: The API's recovery instruction, from the envelope.
+        self.suggested_action: Optional[str] = first.suggested_action if first else None
+        #: The page that documents the code, from the envelope.
+        self.docs_url: Optional[str] = first.docs_url if first else None
+        #: JSON Pointer to the input that caused the failure, from the envelope.
+        self.field: Optional[str] = first.field if first else None
 
 
 def _error_parts(body: Any) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
@@ -316,14 +424,14 @@ class PaymentRequiredError(ApiError):
     status = 402
 
 
-class PreconditionFailedError(ApiError):
-    """Raised for HTTP 412 responses."""
-    status = 412
-
-
 class PayloadTooLargeError(ApiError):
     """Raised for HTTP 413 responses."""
     status = 413
+
+
+class PreconditionFailedError(ApiError):
+    """Raised for HTTP 412 responses."""
+    status = 412
 
 
 class ApiResponseError(ApiError):
@@ -337,8 +445,8 @@ BadGatewayError = ServerError  # Deprecated: catch ServerError.
 
 _BY_NAME: Dict[str, Type[ApiError]] = {
     "PaymentRequiredError": PaymentRequiredError,
-    "PreconditionFailedError": PreconditionFailedError,
     "PayloadTooLargeError": PayloadTooLargeError,
+    "PreconditionFailedError": PreconditionFailedError,
     "ApiResponseError": ApiResponseError,
 }
 

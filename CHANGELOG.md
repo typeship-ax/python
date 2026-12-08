@@ -5,29 +5,69 @@
 
 
 
-
-## 0.27.0 (2026-12-07) (28 breaking)
+## 0.27.0 (2026-12-08) (39 breaking)
 
 ### Changed
 - `projects.create()`
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
   - **breaking** `body-field-type-changed`: request body.targets\[\].type type changed: GeneratorKind -&gt; TargetType
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
   - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 413: PayloadTooLargeError
 - `projects.list()`
   - **breaking** `return-type-changed`: response.data\[\].config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.data\[\].config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - **breaking** `return-type-changed`: response.data\[\].config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - `return-type-changed`: response.data\[\].config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.data\[\].config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
 - `projects.get()`
   - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `projects.update()`
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
   - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `projects.generate()`
   - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
   - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
@@ -35,49 +75,129 @@
   - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+- `specs.get()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+- `specs.update()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 413: PayloadTooLargeError
 - `specs.refresh()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 413: PayloadTooLargeError
 - `specRevisions.list()`
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
   - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
 - `specRevisions.get()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - `return-type-changed`: response.diagnostic\_summary.status enum value removed: "blocked"
   - **breaking** `return-type-changed`: response.diagnostic\_summary.status enum value added: "failed"
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
   - `documentation-changed`: summary or description changed
+- `specRevisions.files.list()`
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
 - `targets.create()`
   - **breaking** `body-field-type-changed`: request body.type type changed: GeneratorKind -&gt; TargetType
+  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
 - `targets.list()`
+  - **breaking** `return-type-changed`: response.data\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.data\[\].config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
 - `targets.get()`
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `targets.update()`
+  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
+  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
 - `targets.adopt()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
   - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `deliveries.create()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 402: PaymentRequiredError
+- `deliveries.list()`
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+- `deliveries.get()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `deliveries.update()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 402: PaymentRequiredError
 - `deliveries.delete()`
   - **breaking** `error-added`: 402: PaymentRequiredError
@@ -89,7 +209,9 @@
   - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
   - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `generations.list()`
   - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
   - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
@@ -97,15 +219,21 @@
   - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+- `generations.files.list()`
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
 - `drafts.list()`
   - **breaking** `param-type-changed`: request parameter.status enum value removed: "working"
   - `param-type-changed`: request parameter.status enum value added: "running"
   - `return-type-changed`: response.data\[\].changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.data\[\].conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].customized\_files removed \(was number \| null\)
   - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: null
@@ -115,6 +243,7 @@
   - **breaking** `return-type-changed`: response.data\[\].history\_recovery is now optional
   - `return-type-changed`: response.data\[\].status enum value removed: "working"
   - **breaking** `return-type-changed`: response.data\[\].status enum value added: "running"
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.data\[\].conflict\_count added: number \(required\)
   - `return-type-changed`: response.data\[\].conflict\_decided\_count added: number \(required\)
@@ -126,9 +255,11 @@
   - `param-added`: request parameter.include added: Array&lt;"changelog" \| "history\_recovery"&gt; \(optional\)
   - `return-type-changed`: response.changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
@@ -138,6 +269,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
@@ -150,9 +282,11 @@
 - `drafts.update()`
   - `return-type-changed`: response.changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
@@ -162,6 +296,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
@@ -181,9 +316,11 @@
   - **breaking** `body-field-type-changed`: request body.resolutions\[\] variant removed: \{ path: string; keep: "content"; /\*\* Final file text, sto...
   - `return-type-changed`: response.changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
@@ -193,6 +330,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
@@ -207,9 +345,11 @@
   - `body-field-type-changed`: request body.expected\_head\_sha variant added: null
   - `return-type-changed`: response.changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
@@ -219,6 +359,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
@@ -236,44 +377,95 @@
   - **breaking** `return-type-changed`: response.data\[\].history.change variant added: null
   - `documentation-changed`: summary or description changed
 - `releases.list()`
+  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.data\[\].approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
   - **breaking** `return-type-changed`: response.data\[\].approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
   - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.data\[\].checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.data\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.data\[\].publications\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.data\[\].publications\[\].started\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.data\[\].publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
 - `releases.get()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
   - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `releases.retry()`
+  - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
   - **breaking** `return-type-changed`: response.approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
   - `return-type-changed`: response.checks\[\].status enum value removed: "pending"
   - **breaking** `return-type-changed`: response.checks\[\].status enum value added: "queued"
   - **breaking** `return-type-changed`: response.commit\_sha type changed: string -&gt; GitSha
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+- `files.get()`
+  - **breaking** `return-type-changed`: response type changed: \{ /\*\* \* At most 24 KiB of the file starting at offset, en... -&gt; \{ /\*\* \* At most 24 KiB of the file starting at offset, en...
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
 - `packages.generate()`
   - **breaking** `body-field-type-changed`: request body.target.type type changed: GeneratorKind -&gt; TargetType
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
+  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `return-type-changed`: response.claim.expires\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
   - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
   - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
   - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
   - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.coverage.total\_count added: number \(required\)
+  - **breaking** `return-type-changed`: response.download.expires\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
 - `packages.download()`
   - `documentation-changed`: summary or description changed
 - `organization.get()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+- `apiKeys.list()`
+  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.data\[\].last\_used\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+- `apiKeys.get()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+- `apiKeys.revoke()`
+  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 
 ### Package contract
 - SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
@@ -345,18 +537,259 @@
 - SDK declaration `typeship.models.Target.type` changed
 - SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
 - SDK declaration `typeship.models.TargetResponse.type` changed
+- SDK declaration `typeship.resources.ApiKeysResource.list` changed
+- SDK declaration `typeship.resources.ApiKeysResource.list_page` removed
+- SDK declaration `typeship.resources.DeliveriesResource.list` changed
+- SDK declaration `typeship.resources.DeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.DraftsFilesResource.list` changed
+- SDK declaration `typeship.resources.DraftsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.DraftsResource.files.list` changed
+- SDK declaration `typeship.resources.DraftsResource.files.list_page` removed
 - SDK declaration `typeship.resources.DraftsResource.get` changed
+- SDK declaration `typeship.resources.DraftsResource.list` changed
+- SDK declaration `typeship.resources.DraftsResource.list_page` removed
 - SDK declaration `typeship.resources.DraftsResource.recover` changed
 - SDK declaration `typeship.resources.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.GenerationsFilesResource.list` changed
+- SDK declaration `typeship.resources.GenerationsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.GenerationsResource.files.list` changed
+- SDK declaration `typeship.resources.GenerationsResource.files.list_page` removed
+- SDK declaration `typeship.resources.GenerationsResource.list` changed
+- SDK declaration `typeship.resources.GenerationsResource.list_page` removed
+- SDK declaration `typeship.resources.ProjectsResource.list` changed
+- SDK declaration `typeship.resources.ProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.ReleasesResource.list` changed
+- SDK declaration `typeship.resources.ReleasesResource.list_page` removed
+- SDK declaration `typeship.resources.SpecRevisionsFilesResource.list` changed
+- SDK declaration `typeship.resources.SpecRevisionsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.SpecRevisionsResource.files.list` changed
+- SDK declaration `typeship.resources.SpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.SpecRevisionsResource.list_page` removed
 - SDK declaration `typeship.resources.TargetsResource.create` changed
+- SDK declaration `typeship.resources.TargetsResource.list` changed
+- SDK declaration `typeship.resources.TargetsResource.list_page` removed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.list` changed
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.list_page` removed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list` changed
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list_page` removed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list` changed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.list` changed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.files.list` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.files.list_page` removed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list_page` removed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.recover` changed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.files.list` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.files.list_page` removed
 - SDK declaration `typeship.resources.drafts.DraftsResource.get` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.list_page` removed
 - SDK declaration `typeship.resources.drafts.DraftsResource.recover` changed
 - SDK declaration `typeship.resources.drafts.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource.list` changed
+- SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.drafts_files.DraftsFilesResource.list` changed
+- SDK declaration `typeship.resources.drafts_files.DraftsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.files.list` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.files.list_page` removed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list` changed
+- SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list_page` removed
+- SDK declaration `typeship.resources.generations.GenerationsResource.files.list` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.files.list_page` removed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list` changed
+- SDK declaration `typeship.resources.generations.GenerationsResource.list_page` removed
+- SDK declaration `typeship.resources.generations_files.AsyncGenerationsFilesResource.list` changed
+- SDK declaration `typeship.resources.generations_files.AsyncGenerationsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list` changed
+- SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.projects.ProjectsResource.list` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.list` changed
+- SDK declaration `typeship.resources.releases.AsyncReleasesResource.list_page` removed
+- SDK declaration `typeship.resources.releases.ReleasesResource.list` changed
+- SDK declaration `typeship.resources.releases.ReleasesResource.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.files.list` changed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.files.list` changed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions_files.AsyncSpecRevisionsFilesResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions_files.AsyncSpecRevisionsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions_files.SpecRevisionsFilesResource.list` changed
+- SDK declaration `typeship.resources.spec_revisions_files.SpecRevisionsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.list` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.list_page` removed
 - SDK declaration `typeship.resources.targets.TargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.list` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.list_page` removed
+- SDK declaration `typeship.*.ApiErrorEntry` added
+- SDK declaration `typeship.*.AsyncPage` added
+- SDK declaration `typeship.*.AsyncPager` added
+- SDK declaration `typeship.*.SyncPage` added
+- SDK declaration `typeship.*.TooManyRedirectsError` added
+- SDK declaration `typeship.ApiError.attempts` added
+- SDK declaration `typeship.ApiError.docs_url` added
+- SDK declaration `typeship.ApiError.errors` added
+- SDK declaration `typeship.ApiError.field` added
+- SDK declaration `typeship.ApiError.idempotency_key` added
+- SDK declaration `typeship.ApiError.idempotent` added
+- SDK declaration `typeship.ApiError.retryable` added
+- SDK declaration `typeship.ApiError.suggested_action` added
+- SDK declaration `typeship.ApiError.type` added
+- SDK declaration `typeship.ApiErrorEntry` added
+- SDK declaration `typeship.ApiResponseError.attempts` added
+- SDK declaration `typeship.ApiResponseError.docs_url` added
+- SDK declaration `typeship.ApiResponseError.errors` added
+- SDK declaration `typeship.ApiResponseError.field` added
+- SDK declaration `typeship.ApiResponseError.idempotency_key` added
+- SDK declaration `typeship.ApiResponseError.idempotent` added
+- SDK declaration `typeship.ApiResponseError.retryable` added
+- SDK declaration `typeship.ApiResponseError.suggested_action` added
+- SDK declaration `typeship.ApiResponseError.type` added
+- SDK declaration `typeship.AsyncPage` added
+- SDK declaration `typeship.AsyncPager` added
+- SDK declaration `typeship.BadRequestError.attempts` added
+- SDK declaration `typeship.BadRequestError.docs_url` added
+- SDK declaration `typeship.BadRequestError.errors` added
+- SDK declaration `typeship.BadRequestError.field` added
+- SDK declaration `typeship.BadRequestError.idempotency_key` added
+- SDK declaration `typeship.BadRequestError.idempotent` added
+- SDK declaration `typeship.BadRequestError.retryable` added
+- SDK declaration `typeship.BadRequestError.suggested_action` added
+- SDK declaration `typeship.BadRequestError.type` added
+- SDK declaration `typeship.ConflictError.attempts` added
+- SDK declaration `typeship.ConflictError.docs_url` added
+- SDK declaration `typeship.ConflictError.errors` added
+- SDK declaration `typeship.ConflictError.field` added
+- SDK declaration `typeship.ConflictError.idempotency_key` added
+- SDK declaration `typeship.ConflictError.idempotent` added
+- SDK declaration `typeship.ConflictError.retryable` added
+- SDK declaration `typeship.ConflictError.suggested_action` added
+- SDK declaration `typeship.ConflictError.type` added
+- SDK declaration `typeship.ForbiddenError.attempts` added
+- SDK declaration `typeship.ForbiddenError.docs_url` added
+- SDK declaration `typeship.ForbiddenError.errors` added
+- SDK declaration `typeship.ForbiddenError.field` added
+- SDK declaration `typeship.ForbiddenError.idempotency_key` added
+- SDK declaration `typeship.ForbiddenError.idempotent` added
+- SDK declaration `typeship.ForbiddenError.retryable` added
+- SDK declaration `typeship.ForbiddenError.suggested_action` added
+- SDK declaration `typeship.ForbiddenError.type` added
+- SDK declaration `typeship.NotFoundError.attempts` added
+- SDK declaration `typeship.NotFoundError.docs_url` added
+- SDK declaration `typeship.NotFoundError.errors` added
+- SDK declaration `typeship.NotFoundError.field` added
+- SDK declaration `typeship.NotFoundError.idempotency_key` added
+- SDK declaration `typeship.NotFoundError.idempotent` added
+- SDK declaration `typeship.NotFoundError.retryable` added
+- SDK declaration `typeship.NotFoundError.suggested_action` added
+- SDK declaration `typeship.NotFoundError.type` added
+- SDK declaration `typeship.NotModifiedError.attempts` added
+- SDK declaration `typeship.NotModifiedError.docs_url` added
+- SDK declaration `typeship.NotModifiedError.errors` added
+- SDK declaration `typeship.NotModifiedError.field` added
+- SDK declaration `typeship.NotModifiedError.idempotency_key` added
+- SDK declaration `typeship.NotModifiedError.idempotent` added
+- SDK declaration `typeship.NotModifiedError.retryable` added
+- SDK declaration `typeship.NotModifiedError.suggested_action` added
+- SDK declaration `typeship.NotModifiedError.type` added
+- SDK declaration `typeship.PayloadError.attempts` added
+- SDK declaration `typeship.PayloadError.docs_url` added
+- SDK declaration `typeship.PayloadError.errors` added
+- SDK declaration `typeship.PayloadError.field` added
+- SDK declaration `typeship.PayloadError.idempotency_key` added
+- SDK declaration `typeship.PayloadError.idempotent` added
+- SDK declaration `typeship.PayloadError.retryable` added
+- SDK declaration `typeship.PayloadError.suggested_action` added
+- SDK declaration `typeship.PayloadError.type` added
+- SDK declaration `typeship.PayloadTooLargeError.attempts` added
+- SDK declaration `typeship.PayloadTooLargeError.docs_url` added
+- SDK declaration `typeship.PayloadTooLargeError.errors` added
+- SDK declaration `typeship.PayloadTooLargeError.field` added
+- SDK declaration `typeship.PayloadTooLargeError.idempotency_key` added
+- SDK declaration `typeship.PayloadTooLargeError.idempotent` added
+- SDK declaration `typeship.PayloadTooLargeError.retryable` added
+- SDK declaration `typeship.PayloadTooLargeError.suggested_action` added
+- SDK declaration `typeship.PayloadTooLargeError.type` added
+- SDK declaration `typeship.PaymentRequiredError.attempts` added
+- SDK declaration `typeship.PaymentRequiredError.docs_url` added
+- SDK declaration `typeship.PaymentRequiredError.errors` added
+- SDK declaration `typeship.PaymentRequiredError.field` added
+- SDK declaration `typeship.PaymentRequiredError.idempotency_key` added
+- SDK declaration `typeship.PaymentRequiredError.idempotent` added
+- SDK declaration `typeship.PaymentRequiredError.retryable` added
+- SDK declaration `typeship.PaymentRequiredError.suggested_action` added
+- SDK declaration `typeship.PaymentRequiredError.type` added
+- SDK declaration `typeship.PreconditionFailedError.attempts` added
+- SDK declaration `typeship.PreconditionFailedError.docs_url` added
+- SDK declaration `typeship.PreconditionFailedError.errors` added
+- SDK declaration `typeship.PreconditionFailedError.field` added
+- SDK declaration `typeship.PreconditionFailedError.idempotency_key` added
+- SDK declaration `typeship.PreconditionFailedError.idempotent` added
+- SDK declaration `typeship.PreconditionFailedError.retryable` added
+- SDK declaration `typeship.PreconditionFailedError.suggested_action` added
+- SDK declaration `typeship.PreconditionFailedError.type` added
+- SDK declaration `typeship.RateLimitError.attempts` added
+- SDK declaration `typeship.RateLimitError.docs_url` added
+- SDK declaration `typeship.RateLimitError.errors` added
+- SDK declaration `typeship.RateLimitError.field` added
+- SDK declaration `typeship.RateLimitError.idempotency_key` added
+- SDK declaration `typeship.RateLimitError.idempotent` added
+- SDK declaration `typeship.RateLimitError.retryable` added
+- SDK declaration `typeship.RateLimitError.suggested_action` added
+- SDK declaration `typeship.RateLimitError.type` added
+- SDK declaration `typeship.ServerError.attempts` added
+- SDK declaration `typeship.ServerError.docs_url` added
+- SDK declaration `typeship.ServerError.errors` added
+- SDK declaration `typeship.ServerError.field` added
+- SDK declaration `typeship.ServerError.idempotency_key` added
+- SDK declaration `typeship.ServerError.idempotent` added
+- SDK declaration `typeship.ServerError.retryable` added
+- SDK declaration `typeship.ServerError.suggested_action` added
+- SDK declaration `typeship.ServerError.type` added
+- SDK declaration `typeship.SyncPage` added
+- SDK declaration `typeship.TooManyRedirectsError` added
+- SDK declaration `typeship.TransportError.attempts` added
+- SDK declaration `typeship.TransportError.idempotency_key` added
+- SDK declaration `typeship.TransportError.idempotent` added
+- SDK declaration `typeship.UnauthorizedError.attempts` added
+- SDK declaration `typeship.UnauthorizedError.docs_url` added
+- SDK declaration `typeship.UnauthorizedError.errors` added
+- SDK declaration `typeship.UnauthorizedError.field` added
+- SDK declaration `typeship.UnauthorizedError.idempotency_key` added
+- SDK declaration `typeship.UnauthorizedError.idempotent` added
+- SDK declaration `typeship.UnauthorizedError.retryable` added
+- SDK declaration `typeship.UnauthorizedError.suggested_action` added
+- SDK declaration `typeship.UnauthorizedError.type` added
+- SDK declaration `typeship.UnexpectedApiError.attempts` added
+- SDK declaration `typeship.UnexpectedApiError.docs_url` added
+- SDK declaration `typeship.UnexpectedApiError.errors` added
+- SDK declaration `typeship.UnexpectedApiError.field` added
+- SDK declaration `typeship.UnexpectedApiError.idempotency_key` added
+- SDK declaration `typeship.UnexpectedApiError.idempotent` added
+- SDK declaration `typeship.UnexpectedApiError.retryable` added
+- SDK declaration `typeship.UnexpectedApiError.suggested_action` added
+- SDK declaration `typeship.UnexpectedApiError.type` added
+- SDK declaration `typeship.UnprocessableEntityError.attempts` added
+- SDK declaration `typeship.UnprocessableEntityError.docs_url` added
+- SDK declaration `typeship.UnprocessableEntityError.errors` added
+- SDK declaration `typeship.UnprocessableEntityError.field` added
+- SDK declaration `typeship.UnprocessableEntityError.idempotency_key` added
+- SDK declaration `typeship.UnprocessableEntityError.idempotent` added
+- SDK declaration `typeship.UnprocessableEntityError.retryable` added
+- SDK declaration `typeship.UnprocessableEntityError.suggested_action` added
+- SDK declaration `typeship.UnprocessableEntityError.type` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesParam` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesResponse` added
 - SDK declaration `typeship.models.*.DraftContentDecisionParam` added
@@ -399,6 +832,7 @@
 - SDK declaration `typeship.models.ReferenceResolverResponse` added
 - SDK declaration `typeship.models.TargetType` added
 - SDK declaration `typeship.models.TargetTypeParam` added
+
 ## 0.26.0 (2026-12-06) (13 breaking)
 
 ### Added
