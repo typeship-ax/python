@@ -113,231 +113,6 @@ class SpecPatchResponse(BaseModel):
     reason: Optional[str]
 
 
-class GraphqlSettingsResponseEnvironmentsItem(BaseModel):
-    name: str
-    url: str
-    """Format: uri."""
-
-
-class GraphqlSettingsResponse(BaseModel):
-    """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
-
-    endpoint: Optional[str]
-    """The URL every request is POSTed to; the generated client's default baseUrl. Defaults
-    to the URL the schema was fetched from. Without either, baseUrl is a required client
-    option. Format: uri.
-    """
-    environments: Optional[List[GraphqlSettingsResponseEnvironmentsItem]]
-    """Named endpoints (sandbox, production). Each becomes a client environment; the first is
-    the default unless endpoint is set.
-    """
-    auth: Optional[
-        Union[
-            Literal[
-                "bearer",
-                "basic",
-                "basic_api_key",
-                "api_key",
-                "api_key_or_bearer",
-                "none",
-            ],
-            str,
-        ]
-    ]
-    """How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair
-    APIs (public key as username, private key as password); basic_api_key sends one API
-    key as the Basic-auth username with an empty password; api_key sends a header named by
-    api_key_header; api_key_or_bearer sends a key in api_key_header (Authorization for a
-    raw key) and also accepts an OAuth access token as Authorization: Bearer; none
-    generates no auth option.
-    """
-    api_key_header: Optional[str]
-    """Header carrying the key when auth is api_key or api_key_or_bearer. Required for those
-    modes; Typeship does not invent a vendor-specific header name.
-    """
-    title: Optional[str]
-    """The API's name; drives the package and client names ("Acme" gives acme and
-    AcmeClient). Defaults to a name derived from the endpoint's host.
-    """
-    scalars: Optional[
-        Dict[str, Union[Literal["string", "integer", "number", "boolean", "json"], str]]
-    ]
-    """JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped
-    scalars generate as the language's untyped JSON value and produce a warning. Unmatched
-    keys warn.
-    """
-    error_types: Optional[List[str]]
-    """Object types that report a failure when an operation's union or interface result
-    resolves to them (errors returned as data). Replaces the default, which is every
-    member whose name ends in Error when the result can also be something else. An empty
-    array treats no result as a failure. Names that are not object types in the schema
-    produce a generation warning.
-    """
-    page_size: Optional[int]
-    """Page size a paginated connection call sends as first when the caller passes neither
-    first nor last. Relay servers such as GitHub reject a connection query without one.
-    Ignored for a connection whose first argument has a schema default.
-    """
-
-
-class Spec(BaseModel):
-    id: SpecId
-    object: Literal["spec"]
-    project_id: ProjectId
-    source: SpecSource
-    format: Optional[Union[Literal["openapi", "graphql"], str]]
-    patches: List[SpecPatchResponse]
-    graphql: Optional[GraphqlSettingsResponse]
-    revision_latest_id: Optional[SpecRevisionId]
-    created_at: _dt.datetime
-    """Format: date-time."""
-    updated_at: _dt.datetime
-    """Format: date-time."""
-    request_id: Optional[RequestId]
-
-
-class NamingConfigResponse(BaseModel):
-    """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
-    MCP server. Applied after every naming rule, so a chosen name stays the same when the
-    Spec's other names or Typeship's naming rules change. Each language writes a name in
-    its own case: `customers.balance_transactions.list` is
-    `client.customers.balanceTransactions.list()` in TypeScript and
-    `client.customers.balance_transactions.list()` in Python. Keys that match nothing, and
-    names that would give two operations the same method, are reported as generation
-    warnings and leave the derived name in place. In a PATCH, a supplied object replaces
-    the stored one whole.
-    """
-
-    operations: Optional[Dict[str, str]]
-    """The resource path and method of each operation, keyed by operationId or "METHOD
-    /path": `{"GET /v1/customers/{customer}/balance_transactions":
-    "customers.balance_transactions.list"}`. Missing resources are created.
-    """
-    resources: Optional[Dict[str, str]]
-    """New paths for generated resources, keyed by the generated path as the API reference
-    shows it: `{"chatCompletions": "chat.completions"}`. A resource moves with its
-    sub-resources and keeps its method names. Applied before operations.
-    """
-    models: Optional[Dict[str, str]]
-    """Model names keyed by the schema's name in components.schemas: `{"customer":
-    "Customer"}`. A chosen name is used exactly as written in every language.
-    """
-    client: Optional[str]
-    """The client class name, such as `ParcelClient`. Used exactly as written in TypeScript
-    and Python; Go clients are always named Client.
-    """
-
-
-class OAuthServerResponse(BaseModel):
-    """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
-    credentials are never accepted here.
-    """
-
-    issuer: Optional[str]
-    """Exact authorization-server issuer, including any tenant path. Format: uri."""
-    discovery_url: Optional[str]
-    """Exact metadata URL when it cannot be derived from the issuer. Format: uri."""
-    authorization_url: Optional[str]
-    """Authorization endpoint override. Format: uri."""
-    token_url: Optional[str]
-    """Token endpoint override. Format: uri."""
-    device_authorization_url: Optional[str]
-    """Device-authorization endpoint override. Format: uri."""
-    scopes: Optional[List[str]]
-    """Default scopes requested during login."""
-    audience: Optional[str]
-    """Default audience included in authorization and token requests."""
-    resource: Optional[str]
-    """Protected API resource included in authorization and token requests. Format: uri."""
-
-
-class OAuthApplicationResponse(BaseModel):
-    """OAuth application available to generated products. Public clients support interactive
-    login; confidential clients support runtime-supplied machine credentials. Client
-    secrets are never stored.
-    """
-
-    client_id: str
-    """OAuth client identifier."""
-    login_method: Optional[Union[Literal["browser", "device"], str]]
-    """Interactive login method. Browser login uses Authorization Code with PKCE."""
-    client_auth_method: Optional[Union[Literal["post", "basic"], str]]
-    """How a runtime-supplied client secret is sent for machine grants."""
-    redirect_uri: Optional[str]
-    """Loopback callback URL for browser login. Format: uri."""
-    organization_parameter: Optional[Union[Literal["organization", "organization_id"], str]]
-    """Provider parameter used to request an organization during browser login."""
-
-
-class IdentityVerificationResponse(BaseModel):
-    """Authenticated identity read used to verify a login before it is saved. Operation is
-    auto-detected when omitted or null. At least one of subject_field, account_field, or
-    organization_field must be a non-null JSON Pointer. Null clears an individual mapping
-    while another remains. Set identity_verification itself to null to remove the whole
-    policy.
-    """
-
-    operation: Optional[str]
-    """resource.method of a safe identity read with no required arguments."""
-    subject_field: Optional[str]
-    """JSON Pointer to the stable caller ID in the identity response."""
-    account_field: Optional[str]
-    """JSON Pointer to the customer account ID."""
-    organization_field: Optional[str]
-    """JSON Pointer to the customer organization ID."""
-
-
-class AuthenticationEnvironmentResponse(BaseModel):
-    """OAuth application and request-value overrides for one named API environment."""
-
-    oauth_application: Optional[str]
-    scopes: Optional[List[str]]
-    audience: Optional[str]
-    resource: Optional[str]
-    """Format: uri."""
-
-
-class BasicCredentialVariablesResponse(BaseModel):
-    """Environment variable names for a Basic security scheme's username and password."""
-
-    username: str
-    password: str
-
-
-class AuthenticationConfigResponse(BaseModel):
-    """Public authentication defaults for generated clients and tools. Stored Projects own
-    the OAuth server, application catalog, and identity policy; one-shot generation
-    accepts the same shape for one run. Runtime credentials and client secrets are never
-    accepted.
-    """
-
-    oauth_server: Optional[OAuthServerResponse]
-    oauth_applications: Optional[Dict[str, OAuthApplicationResponse]]
-    """OAuth applications keyed by a stable name."""
-    oauth_application: Optional[str]
-    """Default OAuth application used by generated products."""
-    identity_verification: Optional[IdentityVerificationResponse]
-    approval_url: Optional[str]
-    """Base URL of a custom browser-approval backend implementing the start, status, and
-    revoke contract. Used only when OAuth is not configured. Format: uri.
-    """
-    environments: Optional[Dict[str, AuthenticationEnvironmentResponse]]
-    """Authentication selections keyed by generated API environment name."""
-    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesResponse]]]
-    """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
-    read, keyed by security scheme name. A string names the token or key variable; a Basic
-    scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
-    Without either, names derive from the package and scheme.
-    """
-    credential_parameters: Optional[Dict[str, Dict[str, bool]]]
-    """Whether a parameter carries the operation's credential, keyed by operationId, "METHOD
-    /path", or "*" for every operation, then by the parameter's wire name. true leaves the
-    parameter out of generated signatures, CLI flags, and MCP tool input, because the
-    configured credential already reaches the API; false keeps it. Wins over the
-    parameter's x-typeship-credential extension and the generator's inference.
-    """
-
-
 TargetId = str
 
 
@@ -1165,6 +940,232 @@ class Project(BaseModel):
     request_id: Optional[RequestId]
 
 
+class GraphqlSettingsResponseEnvironmentsItem(BaseModel):
+    name: str
+    url: str
+    """Format: uri."""
+
+
+class GraphqlSettingsResponse(BaseModel):
+    """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
+
+    endpoint: Optional[str]
+    """The URL every request is POSTed to; the generated client's default baseUrl. Defaults
+    to the URL the schema was fetched from. Without either, baseUrl is a required client
+    option. Format: uri.
+    """
+    environments: Optional[List[GraphqlSettingsResponseEnvironmentsItem]]
+    """Named endpoints (sandbox, production). Each becomes a client environment; the first is
+    the default unless endpoint is set.
+    """
+    auth: Optional[
+        Union[
+            Literal[
+                "bearer",
+                "basic",
+                "basic_api_key",
+                "api_key",
+                "api_key_or_bearer",
+                "none",
+            ],
+            str,
+        ]
+    ]
+    """How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair
+    APIs (public key as username, private key as password); basic_api_key sends one API
+    key as the Basic-auth username with an empty password; api_key sends a header named by
+    api_key_header; api_key_or_bearer sends a key in api_key_header (Authorization for a
+    raw key) and also accepts an OAuth access token as Authorization: Bearer; none
+    generates no auth option.
+    """
+    api_key_header: Optional[str]
+    """Header carrying the key when auth is api_key or api_key_or_bearer. Required for those
+    modes; Typeship does not invent a vendor-specific header name.
+    """
+    title: Optional[str]
+    """The API's name; drives the package and client names ("Acme" gives acme and
+    AcmeClient). Defaults to a name derived from the endpoint's host, else the Project's
+    name.
+    """
+    scalars: Optional[
+        Dict[str, Union[Literal["string", "integer", "number", "boolean", "json"], str]]
+    ]
+    """JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped
+    scalars generate as the language's untyped JSON value and produce a warning. Unmatched
+    keys warn.
+    """
+    error_types: Optional[List[str]]
+    """Object types that report a failure when an operation's union or interface result
+    resolves to them (errors returned as data). Replaces the default, which is every
+    member whose name ends in Error when the result can also be something else. An empty
+    array treats no result as a failure. Names that are not object types in the schema
+    produce a generation warning.
+    """
+    page_size: Optional[int]
+    """Page size a paginated connection call sends as first when the caller passes neither
+    first nor last. Relay servers such as GitHub reject a connection query without one.
+    Ignored for a connection whose first argument has a schema default.
+    """
+
+
+class Spec(BaseModel):
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatchResponse]
+    graphql: Optional[GraphqlSettingsResponse]
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: Optional[RequestId]
+
+
+class NamingConfigResponse(BaseModel):
+    """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
+    MCP server. Applied after every naming rule, so a chosen name stays the same when the
+    Spec's other names or Typeship's naming rules change. Each language writes a name in
+    its own case: `customers.balance_transactions.list` is
+    `client.customers.balanceTransactions.list()` in TypeScript and
+    `client.customers.balance_transactions.list()` in Python. Keys that match nothing, and
+    names that would give two operations the same method, are reported as generation
+    warnings and leave the derived name in place. In a PATCH, a supplied object replaces
+    the stored one whole.
+    """
+
+    operations: Optional[Dict[str, str]]
+    """The resource path and method of each operation, keyed by operationId or "METHOD
+    /path": `{"GET /v1/customers/{customer}/balance_transactions":
+    "customers.balance_transactions.list"}`. Missing resources are created.
+    """
+    resources: Optional[Dict[str, str]]
+    """New paths for generated resources, keyed by the generated path as the API reference
+    shows it: `{"chatCompletions": "chat.completions"}`. A resource moves with its
+    sub-resources and keeps its method names. Applied before operations.
+    """
+    models: Optional[Dict[str, str]]
+    """Model names keyed by the schema's name in components.schemas: `{"customer":
+    "Customer"}`. A chosen name is used exactly as written in every language.
+    """
+    client: Optional[str]
+    """The client class name, such as `ParcelClient`. Used exactly as written in TypeScript
+    and Python; Go clients are always named Client.
+    """
+
+
+class OAuthServerResponse(BaseModel):
+    """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
+    credentials are never accepted here.
+    """
+
+    issuer: Optional[str]
+    """Exact authorization-server issuer, including any tenant path. Format: uri."""
+    discovery_url: Optional[str]
+    """Exact metadata URL when it cannot be derived from the issuer. Format: uri."""
+    authorization_url: Optional[str]
+    """Authorization endpoint override. Format: uri."""
+    token_url: Optional[str]
+    """Token endpoint override. Format: uri."""
+    device_authorization_url: Optional[str]
+    """Device-authorization endpoint override. Format: uri."""
+    scopes: Optional[List[str]]
+    """Default scopes requested during login."""
+    audience: Optional[str]
+    """Default audience included in authorization and token requests."""
+    resource: Optional[str]
+    """Protected API resource included in authorization and token requests. Format: uri."""
+
+
+class OAuthApplicationResponse(BaseModel):
+    """OAuth application available to generated products. Public clients support interactive
+    login; confidential clients support runtime-supplied machine credentials. Client
+    secrets are never stored.
+    """
+
+    client_id: str
+    """OAuth client identifier."""
+    login_method: Optional[Union[Literal["browser", "device"], str]]
+    """Interactive login method. Browser login uses Authorization Code with PKCE."""
+    client_auth_method: Optional[Union[Literal["post", "basic"], str]]
+    """How a runtime-supplied client secret is sent for machine grants."""
+    redirect_uri: Optional[str]
+    """Loopback callback URL for browser login. Format: uri."""
+    organization_parameter: Optional[Union[Literal["organization", "organization_id"], str]]
+    """Provider parameter used to request an organization during browser login."""
+
+
+class IdentityVerificationResponse(BaseModel):
+    """Authenticated identity read used to verify a login before it is saved. Operation is
+    auto-detected when omitted or null. At least one of subject_field, account_field, or
+    organization_field must be a non-null JSON Pointer. Null clears an individual mapping
+    while another remains. Set identity_verification itself to null to remove the whole
+    policy.
+    """
+
+    operation: Optional[str]
+    """resource.method of a safe identity read with no required arguments."""
+    subject_field: Optional[str]
+    """JSON Pointer to the stable caller ID in the identity response."""
+    account_field: Optional[str]
+    """JSON Pointer to the customer account ID."""
+    organization_field: Optional[str]
+    """JSON Pointer to the customer organization ID."""
+
+
+class AuthenticationEnvironmentResponse(BaseModel):
+    """OAuth application and request-value overrides for one named API environment."""
+
+    oauth_application: Optional[str]
+    scopes: Optional[List[str]]
+    audience: Optional[str]
+    resource: Optional[str]
+    """Format: uri."""
+
+
+class BasicCredentialVariablesResponse(BaseModel):
+    """Environment variable names for a Basic security scheme's username and password."""
+
+    username: str
+    password: str
+
+
+class AuthenticationConfigResponse(BaseModel):
+    """Public authentication defaults for generated clients and tools. Stored Projects own
+    the OAuth server, application catalog, and identity policy; one-shot generation
+    accepts the same shape for one run. Runtime credentials and client secrets are never
+    accepted.
+    """
+
+    oauth_server: Optional[OAuthServerResponse]
+    oauth_applications: Optional[Dict[str, OAuthApplicationResponse]]
+    """OAuth applications keyed by a stable name."""
+    oauth_application: Optional[str]
+    """Default OAuth application used by generated products."""
+    identity_verification: Optional[IdentityVerificationResponse]
+    approval_url: Optional[str]
+    """Base URL of a custom browser-approval backend implementing the start, status, and
+    revoke contract. Used only when OAuth is not configured. Format: uri.
+    """
+    environments: Optional[Dict[str, AuthenticationEnvironmentResponse]]
+    """Authentication selections keyed by generated API environment name."""
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesResponse]]]
+    """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
+    read, keyed by security scheme name. A string names the token or key variable; a Basic
+    scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
+    Without either, names derive from the package and scheme.
+    """
+    credential_parameters: Optional[Dict[str, Dict[str, bool]]]
+    """Whether a parameter carries the operation's credential, keyed by operationId, "METHOD
+    /path", or "*" for every operation, then by the parameter's wire name. true leaves the
+    parameter out of generated signatures, CLI flags, and MCP tool input, because the
+    configured credential already reaches the API; false keeps it. Wins over the
+    parameter's x-typeship-credential extension and the generator's inference.
+    """
+
+
 class CliBehaviorResponse(BaseModel):
     """How the generated CLI behaves. Part of Config."""
 
@@ -1344,7 +1345,8 @@ class GraphqlSettingsParam(TypedDict, total=False):
     """
     title: str
     """The API's name; drives the package and client names ("Acme" gives acme and
-    AcmeClient). Defaults to a name derived from the endpoint's host.
+    AcmeClient). Defaults to a name derived from the endpoint's host, else the Project's
+    name.
     """
     scalars: Dict[str, Literal["string", "integer", "number", "boolean", "json"]]
     """JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped
@@ -2739,16 +2741,6 @@ __all__ = [
     "RepositorySpecSource",
     "SpecSource",
     "SpecPatchResponse",
-    "GraphqlSettingsResponseEnvironmentsItem",
-    "GraphqlSettingsResponse",
-    "Spec",
-    "NamingConfigResponse",
-    "OAuthServerResponse",
-    "OAuthApplicationResponse",
-    "IdentityVerificationResponse",
-    "AuthenticationEnvironmentResponse",
-    "BasicCredentialVariablesResponse",
-    "AuthenticationConfigResponse",
     "TargetId",
     "TargetType",
     "DraftId",
@@ -2799,6 +2791,16 @@ __all__ = [
     "TargetConfigResponse",
     "Target",
     "Project",
+    "GraphqlSettingsResponseEnvironmentsItem",
+    "GraphqlSettingsResponse",
+    "Spec",
+    "NamingConfigResponse",
+    "OAuthServerResponse",
+    "OAuthApplicationResponse",
+    "IdentityVerificationResponse",
+    "AuthenticationEnvironmentResponse",
+    "BasicCredentialVariablesResponse",
+    "AuthenticationConfigResponse",
     "CliBehaviorResponse",
     "ProjectConfigResponse",
     "ProjectResponse",
