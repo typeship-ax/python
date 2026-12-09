@@ -435,7 +435,7 @@ class PreconditionFailedError(ApiError):
 
 
 class ApiResponseError(ApiError):
-    """Raised for "default" responses."""
+    """Raised for an error status the API does not document separately."""
 
 
 RateLimitedError = RateLimitError  # Deprecated: catch RateLimitError.

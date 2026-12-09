@@ -2,8 +2,8 @@
 
 Instructions for coding agents that call the Typeship API through this Python SDK (API version 1.0.0, package version 0.27.0).
 
-Resolve an OpenAPI or GraphQL Spec, diagnose it, and keep every
-selected CLI, MCP, and SDK Target current.
+Resolve an OpenAPI or GraphQL Spec and keep every selected CLI, MCP,
+and SDK Target current.
 
 Every operation but one requires a bearer credential: an organization
 API key from the console, or an OAuth access token carrying the operation's
@@ -33,7 +33,7 @@ client = TypeshipClient()  # auth options above
 - Methods raise rather than returning a result object: catch `ApiError` for any documented failure, `ResponseParseError` for malformed successful JSON, or `TransportError` when no response arrived.
 - Responses are typed models read by attribute: `item.id`, not `item["id"]`. Nested objects are models, `date-time` strings are `datetime`, an absent optional field is `None`, and `to_dict()` returns the JSON exactly as received. Inputs are plain dicts (`...Param` TypedDicts). Types live in the `models` module.
 - Paginated methods return a `SyncPage`: `for item in client.x.list():` walks every item on every page, fetching each page as needed; `page.items` is one page, and `page.has_next_page()` / `page.get_next_page()` step manually. On the async client, `await client.x.list()` returns the first `AsyncPage` and `async for` walks every item.
-- Every method takes `request_options={"timeout": ..., "max_retries": ..., "headers": {...}}` for per-call overrides.
+- Every method takes `request_options={"timeout": ..., "max_retries": ..., "headers": {...}}` for per-call overrides, plus `extra_query` and `extra_body` for a parameter or field the SDK does not list. `client.request(method, path, query=..., body=...)` calls an endpoint it has no method for, and `with_response(client.x.get, ...)` adds the response's status, headers, and request ID.
 - The same surface exists awaitable on the `Async...Client` (`await client.x.get()`, `async for` over pages and streams).
 - Uploads take `bytes`, an open binary file, or a `(filename, data, content_type)` tuple.
 

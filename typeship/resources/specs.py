@@ -101,7 +101,6 @@ class SpecsResource:
         source: Optional[SpecSourceInputParam] = None,
         patches: Optional[List[SpecPatchParam]] = None,
         graphql: Union[Optional[GraphqlSettingsParam], UnsetType] = UNSET,
-        diagnostic_policy: Optional[DiagnosticPolicyParam] = None,
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
@@ -136,8 +135,6 @@ class SpecsResource:
             patches: Replace all patches in order. An empty array removes every patch;
                 null is invalid.
             graphql: Replace all GraphQL settings. Null or an empty object clears them.
-            diagnostic_policy: Replace the complete policy and suppression list. Null
-                and an empty object are invalid.
             if_match: ETag from a preceding response. The write applies only if the
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
@@ -160,8 +157,6 @@ class SpecsResource:
             _body["patches"] = patches
         if graphql is not UNSET:
             _body["graphql"] = graphql
-        if diagnostic_policy is not None:
-            _body["diagnostic_policy"] = diagnostic_policy
         _response = self._core.request(
             "PATCH",
             f"/specs/{_quote(str(spec_id), safe='')}",
@@ -186,11 +181,11 @@ class SpecsResource:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
-        changes. Diagnostics then reads that revision. If automatic generation is enabled and
-        the refreshed Spec differs from the one last generated, refresh queues generation for
-        active Targets. An unchanged Spec queues nothing; use `POST
-        /projects/{project_id}/generate` to force generation. A `502 follow_up_failed` means the
-        new Spec Revision was recorded but generation could not be queued.
+        changes. If automatic generation is enabled and the refreshed Spec differs from the one
+        last generated, refresh queues generation for active Targets. An unchanged Spec queues
+        nothing; use `POST /projects/{project_id}/generate` to force generation. A `502
+        follow_up_failed` means the new Spec Revision was recorded but generation could not be
+        queued.
 
         POST /specs/{spec_id}/refresh
 
@@ -301,7 +296,6 @@ class AsyncSpecsResource:
         source: Optional[SpecSourceInputParam] = None,
         patches: Optional[List[SpecPatchParam]] = None,
         graphql: Union[Optional[GraphqlSettingsParam], UnsetType] = UNSET,
-        diagnostic_policy: Optional[DiagnosticPolicyParam] = None,
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
@@ -336,8 +330,6 @@ class AsyncSpecsResource:
             patches: Replace all patches in order. An empty array removes every patch;
                 null is invalid.
             graphql: Replace all GraphQL settings. Null or an empty object clears them.
-            diagnostic_policy: Replace the complete policy and suppression list. Null
-                and an empty object are invalid.
             if_match: ETag from a preceding response. The write applies only if the
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
@@ -360,8 +352,6 @@ class AsyncSpecsResource:
             _body["patches"] = patches
         if graphql is not UNSET:
             _body["graphql"] = graphql
-        if diagnostic_policy is not None:
-            _body["diagnostic_policy"] = diagnostic_policy
         _response = await self._core.arequest(
             "PATCH",
             f"/specs/{_quote(str(spec_id), safe='')}",
@@ -386,11 +376,11 @@ class AsyncSpecsResource:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
-        changes. Diagnostics then reads that revision. If automatic generation is enabled and
-        the refreshed Spec differs from the one last generated, refresh queues generation for
-        active Targets. An unchanged Spec queues nothing; use `POST
-        /projects/{project_id}/generate` to force generation. A `502 follow_up_failed` means the
-        new Spec Revision was recorded but generation could not be queued.
+        changes. If automatic generation is enabled and the refreshed Spec differs from the one
+        last generated, refresh queues generation for active Targets. An unchanged Spec queues
+        nothing; use `POST /projects/{project_id}/generate` to force generation. A `502
+        follow_up_failed` means the new Spec Revision was recorded but generation could not be
+        queued.
 
         POST /specs/{spec_id}/refresh
 

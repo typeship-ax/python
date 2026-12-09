@@ -12,6 +12,7 @@
 
 ### Changed
 - `projects.create()`
+  - **breaking** `body-field-type-changed`: request body.spec.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
@@ -101,6 +102,7 @@
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - **breaking** `error-added`: 400: BadRequestError
 - `specs.update()`
+  - **breaking** `body-field-removed`: request body.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
   - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
   - `return-type-changed`: response intersection added: ResponseMetadata
@@ -140,14 +142,18 @@
 - `specRevisions.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
-  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary removed \(was DiagnosticSummary\)
+  - **breaking** `return-type-changed`: response.data\[\].diagnostics removed \(was Diagnostic\[\]\)
+  - **breaking** `return-type-changed`: response.data\[\].patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
 - `specRevisions.get()`
+  - **breaking** `param-removed`: request parameter.include removed \(was "diagnostics"\)
+  - **breaking** `param-removed`: request parameter.filter removed \(was "blocking" \| "introduced"\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - `return-type-changed`: response.diagnostic\_summary.status enum value removed: "blocked"
-  - **breaking** `return-type-changed`: response.diagnostic\_summary.status enum value added: "failed"
+  - **breaking** `return-type-changed`: response.diagnostic\_summary removed \(was DiagnosticSummary\)
+  - **breaking** `return-type-changed`: response.diagnostics removed \(was Diagnostic\[\]\)
+  - **breaking** `return-type-changed`: response.patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
   - `documentation-changed`: summary or description changed
@@ -534,8 +540,19 @@
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 
 ### Package contract
+- SDK declaration `typeship.AsyncTransport` changed
+- SDK declaration `typeship.Transport` changed
 - SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
 - SDK declaration `typeship.models.*.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.*.Diagnostic` removed
+- SDK declaration `typeship.models.*.DiagnosticFix` removed
+- SDK declaration `typeship.models.*.DiagnosticLocation` removed
+- SDK declaration `typeship.models.*.DiagnosticPolicyParam` removed
+- SDK declaration `typeship.models.*.DiagnosticPolicyResponse` removed
+- SDK declaration `typeship.models.*.DiagnosticSummary` removed
+- SDK declaration `typeship.models.*.DiagnosticSuppressionParam` removed
+- SDK declaration `typeship.models.*.DiagnosticSuppressionResponse` removed
+- SDK declaration `typeship.models.*.DiagnosticWarning` removed
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant1Param` removed
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant2Param` removed
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant3Param` removed
@@ -554,7 +571,15 @@
 - SDK declaration `typeship.models.CompatibilityApproval.source` changed
 - SDK declaration `typeship.models.ConfigParam.auth.credential_variables` changed
 - SDK declaration `typeship.models.ConfigParam.mcp.reference_resolvers` changed
-- SDK declaration `typeship.models.DiagnosticSummary.status` changed
+- SDK declaration `typeship.models.Diagnostic` removed
+- SDK declaration `typeship.models.DiagnosticFix` removed
+- SDK declaration `typeship.models.DiagnosticLocation` removed
+- SDK declaration `typeship.models.DiagnosticPolicyParam` removed
+- SDK declaration `typeship.models.DiagnosticPolicyResponse` removed
+- SDK declaration `typeship.models.DiagnosticSummary` removed
+- SDK declaration `typeship.models.DiagnosticSuppressionParam` removed
+- SDK declaration `typeship.models.DiagnosticSuppressionResponse` removed
+- SDK declaration `typeship.models.DiagnosticWarning` removed
 - SDK declaration `typeship.models.Draft.conflicts` removed
 - SDK declaration `typeship.models.Draft.customized_files` removed
 - SDK declaration `typeship.models.Draft.head_sha` changed
@@ -600,7 +625,15 @@
 - SDK declaration `typeship.models.ReleaseResponse.commit_sha` changed
 - SDK declaration `typeship.models.RepositorySpecRevisionSource.repository.commit_sha` changed
 - SDK declaration `typeship.models.RepositorySpecRevisionSourceRepository.commit_sha` changed
+- SDK declaration `typeship.models.Spec.diagnostic_policy` removed
 - SDK declaration `typeship.models.Spec.request_id` changed
+- SDK declaration `typeship.models.SpecFieldsParam.diagnostic_policy` removed
+- SDK declaration `typeship.models.SpecRevision.diagnostic_summary` removed
+- SDK declaration `typeship.models.SpecRevision.diagnostics` removed
+- SDK declaration `typeship.models.SpecRevision.patch_diagnostics` removed
+- SDK declaration `typeship.models.SpecRevisionResponse.diagnostic_summary` removed
+- SDK declaration `typeship.models.SpecRevisionResponse.diagnostics` removed
+- SDK declaration `typeship.models.SpecRevisionResponse.patch_diagnostics` removed
 - SDK declaration `typeship.models.Target.type` changed
 - SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
 - SDK declaration `typeship.models.TargetResponse.type` changed
@@ -634,6 +667,7 @@
 - SDK declaration `typeship.resources.SpecRevisionsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.SpecRevisionsResource.files.list` changed
 - SDK declaration `typeship.resources.SpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.SpecRevisionsResource.get` changed
 - SDK declaration `typeship.resources.SpecRevisionsResource.list` changed
 - SDK declaration `typeship.resources.SpecRevisionsResource.list_page` removed
 - SDK declaration `typeship.resources.SpecsResource.get` changed
@@ -697,10 +731,12 @@
 - SDK declaration `typeship.resources.releases.ReleasesResource.list_page` removed
 - SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.files.list` changed
 - SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.get` changed
 - SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list` changed
 - SDK declaration `typeship.resources.spec_revisions.AsyncSpecRevisionsResource.list_page` removed
 - SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.files.list` changed
 - SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.files.list_page` removed
+- SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.get` changed
 - SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list` changed
 - SDK declaration `typeship.resources.spec_revisions.SpecRevisionsResource.list_page` removed
 - SDK declaration `typeship.resources.spec_revisions_files.AsyncSpecRevisionsFilesResource.list` changed
@@ -724,8 +760,13 @@
 - SDK declaration `typeship.*.ApiErrorEntry` added
 - SDK declaration `typeship.*.AsyncPage` added
 - SDK declaration `typeship.*.AsyncPager` added
+- SDK declaration `typeship.*.HttpRequest` added
+- SDK declaration `typeship.*.HttpResponse` added
 - SDK declaration `typeship.*.SyncPage` added
 - SDK declaration `typeship.*.TooManyRedirectsError` added
+- SDK declaration `typeship.*.WithResponse` added
+- SDK declaration `typeship.*.awith_response` added
+- SDK declaration `typeship.*.with_response` added
 - SDK declaration `typeship.ApiError.attempts` added
 - SDK declaration `typeship.ApiError.docs_url` added
 - SDK declaration `typeship.ApiError.errors` added
@@ -747,6 +788,8 @@
 - SDK declaration `typeship.ApiResponseError.type` added
 - SDK declaration `typeship.AsyncPage` added
 - SDK declaration `typeship.AsyncPager` added
+- SDK declaration `typeship.AsyncTypeshipClient.request` added
+- SDK declaration `typeship.AsyncTypeshipClient.with_options` added
 - SDK declaration `typeship.BadRequestError.attempts` added
 - SDK declaration `typeship.BadRequestError.docs_url` added
 - SDK declaration `typeship.BadRequestError.errors` added
@@ -774,6 +817,8 @@
 - SDK declaration `typeship.ForbiddenError.retryable` added
 - SDK declaration `typeship.ForbiddenError.suggested_action` added
 - SDK declaration `typeship.ForbiddenError.type` added
+- SDK declaration `typeship.HttpRequest` added
+- SDK declaration `typeship.HttpResponse` added
 - SDK declaration `typeship.NotFoundError.attempts` added
 - SDK declaration `typeship.NotFoundError.docs_url` added
 - SDK declaration `typeship.NotFoundError.errors` added
@@ -837,6 +882,8 @@
 - SDK declaration `typeship.RateLimitError.retryable` added
 - SDK declaration `typeship.RateLimitError.suggested_action` added
 - SDK declaration `typeship.RateLimitError.type` added
+- SDK declaration `typeship.RequestOptions.extra_body` added
+- SDK declaration `typeship.RequestOptions.extra_query` added
 - SDK declaration `typeship.ServerError.attempts` added
 - SDK declaration `typeship.ServerError.docs_url` added
 - SDK declaration `typeship.ServerError.errors` added
@@ -851,6 +898,8 @@
 - SDK declaration `typeship.TransportError.attempts` added
 - SDK declaration `typeship.TransportError.idempotency_key` added
 - SDK declaration `typeship.TransportError.idempotent` added
+- SDK declaration `typeship.TypeshipClient.request` added
+- SDK declaration `typeship.TypeshipClient.with_options` added
 - SDK declaration `typeship.UnauthorizedError.attempts` added
 - SDK declaration `typeship.UnauthorizedError.docs_url` added
 - SDK declaration `typeship.UnauthorizedError.errors` added
@@ -878,6 +927,8 @@
 - SDK declaration `typeship.UnprocessableEntityError.retryable` added
 - SDK declaration `typeship.UnprocessableEntityError.suggested_action` added
 - SDK declaration `typeship.UnprocessableEntityError.type` added
+- SDK declaration `typeship.WithResponse` added
+- SDK declaration `typeship.awith_response` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesParam` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesResponse` added
 - SDK declaration `typeship.models.*.DraftContentDecisionParam` added
@@ -929,6 +980,7 @@
 - SDK declaration `typeship.resources.SpecsResource.list` added
 - SDK declaration `typeship.resources.specs.AsyncSpecsResource.list` added
 - SDK declaration `typeship.resources.specs.SpecsResource.list` added
+- SDK declaration `typeship.with_response` added
 
 ## 0.26.0 (2026-12-06) (13 breaking)
 

@@ -21,14 +21,13 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
-from typing import Any, AsyncGenerator, AsyncIterator, Awaitable, Callable, Dict, Generator, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple, TypedDict, Union
+from dataclasses import dataclass
+from typing import Any, AsyncGenerator, AsyncIterator, Awaitable, Callable, Dict, Generator, Generic, Iterator, List, Literal, Mapping, NamedTuple, Optional, ParamSpec, Sequence, Tuple, TypedDict, TypeVar, Union
 
 from ._models import construct
 
 from ._errors import ApiError, NotModifiedError, PayloadError, RateLimitError, ResponseParseError, TooManyRedirectsError, TransportError
 from ._errors import SdkError, UnexpectedApiError, _next_step, error_for_status, rate_limit_info, status_family
-from typing import Generic, TypeVar
-
 from ._errors import PaginationError
 
 from ._schemas import DEFS, SCHEMAS
@@ -84,22 +83,61 @@ class RequestOptions(TypedDict, total=False):
     #: Receives this call's ResponseMeta once a response arrives, whether the
     #: call succeeded or failed.
     on_response: Callable[[ResponseMeta], None]
+    #: Query parameters the method does not take, such as one the API added
+    #: after this SDK was generated. A key the call already sends is
+    #: replaced; a None value leaves it out.
+    extra_query: Mapping[str, Any]
+    #: Body fields the method does not take, merged into the request body
+    #: (or making one) after request validation; a field the call already
+    #: sends is replaced.
+    extra_body: Mapping[str, Any]
 
 
 
 
-#: (method, url, headers, body, timeout) -> (status, headers, body).
-#: Swap in your own to route through a proxy, add tracing, or test offline.
-#: The async client runs a synchronous transport in a worker thread.
-Transport = Callable[
-    [str, str, Mapping[str, str], Optional[bytes], float],
-    Tuple[int, Mapping[str, str], bytes],
-]
+@dataclass(frozen=True)
+class HttpRequest:
+    """One HTTP attempt, as a custom transport receives it."""
+
+    method: str
+    #: The full URL, query string included.
+    url: str
+    headers: Mapping[str, str]
+    #: The encoded body, or None when the request has none.
+    body: Optional[bytes]
+    #: Seconds this attempt may take.
+    timeout: float
+
+
+@dataclass(frozen=True)
+class HttpResponse:
+    """What a custom transport returns for one attempt."""
+
+    status: int
+    headers: Mapping[str, str]
+    body: bytes = b""
+
+
+#: Sends one HttpRequest and returns its HttpResponse. Swap in your own to
+#: route through a proxy, add tracing, or test offline. The client handles
+#: retries, redirects aside; the async client runs a synchronous transport
+#: in a worker thread.
+Transport = Callable[[HttpRequest], HttpResponse]
 #: The same, defined with async def, for the async client.
-AsyncTransport = Callable[
-    [str, str, Mapping[str, str], Optional[bytes], float],
-    Awaitable[Tuple[int, Mapping[str, str], bytes]],
-]
+AsyncTransport = Callable[[HttpRequest], Awaitable[HttpResponse]]
+
+
+class _TransportResultError(TypeError):
+    """A custom transport returned something other than an HttpResponse:
+    a bug in the transport, which no retry fixes."""
+
+
+def _response_parts(response: Any) -> Tuple[int, Mapping[str, str], bytes]:
+    """A custom transport's HttpResponse as the (status, headers, body) the
+    call flow reads."""
+    if not isinstance(response, HttpResponse):
+        raise _TransportResultError("a transport must return HttpResponse(status, headers, body), not %s" % type(response).__name__)
+    return response.status, response.headers, response.body
 
 #: One step of a call, answered by the sync or the async driver: resolve
 #: credentials, send one attempt, or wait before the next.
@@ -649,6 +687,87 @@ def _select_security(requirements: Sequence[Mapping[str, Sequence[str]]], creden
     return {"headers": {}, "query": {}}
 
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+class WithResponse(NamedTuple, Generic[_R]):
+    """A method's result and the metadata of the response that carried it."""
+
+    data: _R
+    response: ResponseMeta
+
+
+def _capturing(kwargs: Dict[str, Any], seen: List[ResponseMeta]) -> Dict[str, Any]:
+    options: Dict[str, Any] = dict(kwargs.get("request_options") or {})
+    caller_hook = options.get("on_response")
+
+    def capture(meta: ResponseMeta) -> None:
+        seen.append(meta)
+        if caller_hook is not None:
+            caller_hook(meta)
+
+    options["on_response"] = capture
+    return {**kwargs, "request_options": options}
+
+
+def with_response(method: Callable[_P, _R], *args: _P.args, **kwargs: _P.kwargs) -> WithResponse[_R]:
+    """Call a client method and return its result with the response's
+    status, headers and request ID: ``data, response = with_response(
+    client.files.get, "file_123")``. A list call's page carries its own
+    ``response``."""
+    seen: List[ResponseMeta] = []
+    call: Callable[..., _R] = method
+    data = call(*args, **_capturing(kwargs, seen))
+    if not seen:
+        raise TypeError("with_response() needs a method that sends one request; a list call returns a page with its own response")
+    return WithResponse(data, seen[-1])
+
+
+async def awith_response(method: Callable[_P, Awaitable[_R]], *args: _P.args, **kwargs: _P.kwargs) -> WithResponse[_R]:
+    """with_response(), for the async client: ``data, response = await
+    awith_response(client.files.get, "file_123")``."""
+    seen: List[ResponseMeta] = []
+    call: Callable[..., Awaitable[_R]] = method
+    data = await call(*args, **_capturing(kwargs, seen))
+    if not seen:
+        raise TypeError("awith_response() needs a method that sends one request; a list call returns a page with its own response")
+    return WithResponse(data, seen[-1])
+
+
+_RAW_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"})
+_RAW_TRANSPORT_HEADERS = frozenset({"host", "content-length", "transfer-encoding", "connection"})
+
+
+def _has_control_character(text: str) -> bool:
+    return any(ord(char) < 0x20 or ord(char) == 0x7F for char in text)
+
+
+def _raw_path_problem(path: Any) -> Optional[str]:
+    """Why a raw path is refused, or None: the rules of Go's Client.Raw."""
+    if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
+        return "path must be relative and begin with exactly one '/': %r" % (path,)
+    if "?" in path or "#" in path:
+        return "path must not carry a query or fragment; pass query values as query=: %r" % path
+    if "\\" in path:
+        return "path must not contain backslashes: %r" % path
+    lower = path.lower()
+    if "%2f" in lower or "%5c" in lower:
+        return "path must not percent-encode path separators: %r" % path
+    if "%2e" in lower:
+        return "path must not percent-encode path dots: %r" % path
+    if _has_control_character(path):
+        return "path must not contain control characters: %r" % path
+    if re.search(r"%(?![0-9A-Fa-f]{2})", path):
+        return "path has an invalid %%-escape: %r" % path
+    decoded = urllib.parse.unquote(path)
+    if _has_control_character(decoded):
+        return "path must not percent-encode control characters: %r" % path
+    if any(segment in (".", "..") for segment in decoded.split("/")):
+        return "path must not contain '.' or '..' segments: %r" % path
+    return None
+
+
 class HttpCore:
     def __init__(
         self,
@@ -686,7 +805,7 @@ class HttpCore:
         self._apool = _AsyncConnectionPool()
         self._owns_pools = True
         self._custom_transport: Any = transport
-        self._transport: Any = transport if transport is not None else self._pool
+        self._transport: Any = self._pool if transport is None else self._send_custom
         self._on_request = on_request
         self._on_response = on_response
         self._on_error = on_error
@@ -703,6 +822,94 @@ class HttpCore:
         self.close()
         if self._owns_pools:
             await self._apool.aclose()
+
+    def with_options(
+        self,
+        *,
+        base_url: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        max_retry_wait: Optional[float] = None,
+        default_headers: Optional[Mapping[str, Optional[str]]] = None,
+    ) -> "HttpCore":
+        """This core with some settings replaced; default_headers are merged,
+        and a None value removes one. Connections stay shared and owned by
+        this core, as with with_credentials()."""
+        clone = HttpCore.__new__(HttpCore)
+        clone.__dict__.update(self.__dict__)
+        clone._owns_pools = False
+        if base_url is not None:
+            clone.base_url = base_url.rstrip("/")
+        if timeout is not None:
+            clone.timeout = timeout
+        if max_retries is not None:
+            clone.max_retries = max_retries
+        if max_retry_wait is not None:
+            clone.max_retry_wait = max_retry_wait
+        if default_headers is not None:
+            headers = dict(self._headers)
+            for name, value in default_headers.items():
+                for existing in [key for key in headers if key.lower() == name.lower()]:
+                    del headers[existing]
+                if value is not None:
+                    headers[name] = value
+            clone._headers = headers
+        return clone
+
+    def raw_call(
+        self,
+        method: str,
+        path: str,
+        policy: Mapping[str, Any],
+        *,
+        query: Optional[Mapping[str, Any]] = None,
+        body: Any = None,
+        headers: Optional[Mapping[str, Optional[str]]] = None,
+        auth: Optional[Mapping[str, Any]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Dict[str, Any]:
+        """request() arguments for a raw call, after the checks Go's
+        Client.Raw makes: a relative path, an API verb, and no credential the
+        caller did not opt into with auth={"none": True}."""
+        verb = str(method).strip().upper()
+        if verb not in _RAW_METHODS:
+            raise ValueError("request: method %r is not supported (CONNECT and TRACE are never permitted)" % (method,))
+        problem = _raw_path_problem(path)
+        if problem is not None:
+            raise ValueError("request: " + problem)
+        none = auth is not None and auth.get("none") is True
+        security: Sequence[Mapping[str, Sequence[str]]] = policy["security"]
+        if auth is not None and not none:
+            scheme = auth.get("scheme")
+            if scheme not in policy["schemes"]:
+                raise ValueError("request: auth names %r, which is not one of this API's security schemes: %s" % (scheme, ", ".join(policy["schemes"])))
+            if scheme not in self._credentials:
+                raise ValueError("request: auth names %s, but this client has no credential for it" % scheme)
+            security = [{scheme: []}]
+        options = request_options or {}
+        if options.get("extra_body"):
+            raise ValueError("request: extra_body does not apply; put every field in body")
+        for name in [*(headers or {}), *(options.get("headers") or {})]:
+            lower = name.lower()
+            if lower in _RAW_TRANSPORT_HEADERS:
+                raise ValueError("request: headers may not set %s; the transport sets it" % name)
+            if not none and lower in policy["credential_headers"]:
+                raise ValueError("request: headers may not carry %s; credentials come from the client, or pass auth={\"none\": True} to send your own" % name)
+        for name in [*(query or {}), *(options.get("extra_query") or {})]:
+            if not none and name.lower() in policy["credential_query"]:
+                raise ValueError("request: query may not carry %s; credentials come from the client, or pass auth={\"none\": True} to send your own" % name)
+        binary = isinstance(body, (bytes, bytearray, memoryview))
+        return {
+            "method": verb,
+            "path": path,
+            "query": query,
+            "headers": headers,
+            "body": body,
+            "body_kind": "binary" if binary else "text" if isinstance(body, str) else "json",
+            "security": [] if none else security,
+            "idempotent": verb in ("GET", "HEAD"),
+            "request_options": request_options,
+        }
 
     def with_credentials(self, credentials: Mapping[str, Mapping[str, Mapping[str, AuthValue]]]) -> "HttpCore":
         """This core with its credentials replaced. The transport and its
@@ -788,17 +995,22 @@ class HttpCore:
         finally:
             flow.close()
 
+    def _send_custom(
+        self, method: str, url: str, headers: Mapping[str, str], payload: Optional[bytes], timeout: float
+    ) -> Tuple[int, Mapping[str, str], bytes]:
+        return _response_parts(self._custom_transport(HttpRequest(method, url, headers, payload, timeout)))
+
     async def _asend(
         self, method: str, url: str, headers: Mapping[str, str], payload: Optional[bytes], timeout: float
     ) -> Tuple[int, Mapping[str, str], bytes]:
         transport = self._custom_transport
         if transport is None:
             return await self._apool(method, url, headers, payload, timeout)
+        request = HttpRequest(method, url, headers, payload, timeout)
         if inspect.iscoroutinefunction(transport) or inspect.iscoroutinefunction(getattr(transport, "__call__", None)):
-            result: Tuple[int, Mapping[str, str], bytes] = await transport(method, url, headers, payload, timeout)
-            return result
+            return _response_parts(await transport(request))
         # A synchronous transport blocks, so it runs in a worker thread.
-        return await asyncio.to_thread(transport, method, url, headers, payload, timeout)
+        return _response_parts(await asyncio.to_thread(transport, request))
 
     def _auth_values(self, selected: Mapping[str, Mapping[str, AuthValue]]) -> Dict[str, Dict[str, Optional[AuthValue]]]:
         """The default headers and query values plus one security alternative's credentials."""
@@ -873,7 +1085,16 @@ class HttpCore:
             (str(value) for key, value in caller_headers.items() if key.lower() == str(idempotency_key_header).lower()), None)
         original: Optional[BaseException] = None
 
-        payload, content_type = _encode_body(body, body_kind, content_type, body_encoding)
+        extra_query = options.get("extra_query")
+        if extra_query and absolute_url is not None:
+            # The next-page URL's own value for an extra key gives way.
+            parts = urllib.parse.urlsplit(absolute_url)
+            kept = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if k not in extra_query]
+            absolute_url = urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(kept)))
+        # Validation below reads `body`, without the extra fields, so a
+        # closed schema does not reject them.
+        query, sent_body = _with_extras(method, options, query, body)
+        payload, content_type = _encode_body(sent_body, body_kind, content_type, body_encoding)
 
         op_schemas = SCHEMAS.get(schema_key or "") if self._validate else None
         if op_schemas and op_schemas.get("req") and body is not None and body_kind in ("json", "form"):
@@ -883,7 +1104,7 @@ class HttpCore:
         reauthenticated = False
         while True:
             auth = yield ("resolve", self._auth_values(selected))
-            url = self._build_url(path, query, auth["query"], absolute_url, deep_object_query)
+            url = self._build_url(path, query, auth["query"], absolute_url, deep_object_query, options.get("extra_query"))
             request_headers = self._request_headers(headers, content_type, idempotency_key_header, auto_key, auth["headers"])
             for key, value in (options.get("headers") or {}).items():
                 _put_header(request_headers, key, value)
@@ -1058,12 +1279,15 @@ class HttpCore:
 
     def _build_url(
         self, path: str, query: Optional[Mapping[str, Any]], auth_query: Mapping[str, str],
-        absolute_url: Optional[str] = None, deep_object: Sequence[str] = (),
+        absolute_url: Optional[str] = None, deep_object: Sequence[str] = (), overrides: Optional[Mapping[str, Any]] = None,
     ) -> str:
         # A next-page URL (already checked against the base origin) replaces
         # the path and query; credentials in the query still ride along.
         url = absolute_url if absolute_url is not None else self.base_url + path
-        pairs: List[Tuple[str, str]] = list(auth_query.items())
+        # An extra_query key replaces a credential of the same name, as it
+        # replaces any other parameter the call sends.
+        replaced = set(overrides or ())
+        pairs: List[Tuple[str, str]] = [(k, v) for k, v in auth_query.items() if k not in replaced]
         if query:
             pairs.extend(_encode_deep({k: v for k, v in query.items() if v is not None}, deep_object))
         if pairs:
@@ -1849,6 +2073,25 @@ def _encode_form(fields: Mapping[str, Any], encoding: Mapping[str, Mapping[str, 
     return out
 
 
+def _with_extras(
+    method: str, options: Mapping[str, Any], query: Optional[Mapping[str, Any]], body: Any,
+) -> Tuple[Optional[Mapping[str, Any]], Any]:
+    """The call's query and body with request_options' extra_query and
+    extra_body merged in; an extra key replaces the call's own."""
+    extra_query = options.get("extra_query")
+    if extra_query:
+        query = {**(query or {}), **extra_query}
+    # An empty extra_body adds nothing, so it is never refused.
+    extra_body = options.get("extra_body")
+    if extra_body:
+        if method.upper() in ("GET", "HEAD"):
+            raise TypeError("extra_body cannot be sent with a %s request, which has no body" % method.upper())
+        if body is not None and not isinstance(body, Mapping):
+            raise TypeError("extra_body needs a request body that is a mapping; this call sends " + type(body).__name__)
+        body = {**(body or {}), **extra_body}
+    return query, body
+
+
 def _encode_body(
     body: Any, kind: str, content_type: Optional[str] = None, encoding: Optional[Mapping[str, Mapping[str, Any]]] = None
 ) -> Tuple[Optional[bytes], Optional[str]]:
@@ -2001,12 +2244,14 @@ def _fails_again(exc: BaseException) -> bool:
     """A failure that fails the same way on every attempt, so it is not
     retried: a host name that does not exist, a TLS certificate that cannot
     be verified (the same rule as the CLI's NETWORK_ERROR reasons dns and
-    tls, which are not retryable), or a response past the header or
-    interim-response limits."""
+    tls, which are not retryable), a response past the header or
+    interim-response limits, or a custom transport's wrong return type."""
     node: Optional[BaseException] = exc
     for _ in range(6):
         if node is None:
             return False
+        if isinstance(node, _TransportResultError):
+            return True
         if isinstance(node, socket.gaierror):
             return node.errno in _DNS_NOT_FOUND
         if isinstance(node, ssl.SSLCertVerificationError) or (isinstance(node, ssl.SSLError) and getattr(node, "reason", None) == "WRONG_VERSION_NUMBER"):

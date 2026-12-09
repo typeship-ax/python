@@ -180,26 +180,6 @@ class GraphqlSettingsResponse(BaseModel):
     """
 
 
-class DiagnosticSuppressionResponse(BaseModel):
-    rule_id: str
-    path: Optional[str]
-    """Exact schema coordinate. Omit only to suppress every occurrence of the rule."""
-    reason: str
-    """The reviewed product decision behind this exception."""
-
-
-class DiagnosticPolicyResponse(BaseModel):
-    """Source pull-request enforcement threshold, new-versus-complete baseline, and
-    explicitly reviewed rule or location exceptions.
-    """
-
-    fail_on: Union[Literal["never", "error", "warning"], str]
-    """Severity threshold that fails the API change review check."""
-    only_new: bool
-    """Enforce only occurrences introduced by the proposed source change."""
-    suppressions: List[DiagnosticSuppressionResponse]
-
-
 class Spec(BaseModel):
     id: SpecId
     object: Literal["spec"]
@@ -208,7 +188,6 @@ class Spec(BaseModel):
     format: Optional[Union[Literal["openapi", "graphql"], str]]
     patches: List[SpecPatchResponse]
     graphql: Optional[GraphqlSettingsResponse]
-    diagnostic_policy: DiagnosticPolicyResponse
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
@@ -1386,28 +1365,6 @@ class GraphqlSettingsParam(TypedDict, total=False):
     """
 
 
-class _DiagnosticSuppressionParamRequired(TypedDict):
-    rule_id: str
-    reason: str
-    """The reviewed product decision behind this exception."""
-
-
-class DiagnosticSuppressionParam(_DiagnosticSuppressionParamRequired, total=False):
-    path: str
-    """Exact schema coordinate. Omit only to suppress every occurrence of the rule."""
-
-
-class DiagnosticPolicyParam(TypedDict):
-    """Source pull-request enforcement threshold, new-versus-complete baseline, and
-    explicitly reviewed rule or location exceptions.
-    """
-    fail_on: Literal["never", "error", "warning"]
-    """Severity threshold that fails the API change review check."""
-    only_new: bool
-    """Enforce only occurrences introduced by the proposed source change."""
-    suppressions: List[DiagnosticSuppressionParam]
-
-
 class _SpecFieldsParamRequired(TypedDict):
     source: SpecSourceInputParam
 
@@ -1416,7 +1373,6 @@ class SpecFieldsParam(_SpecFieldsParamRequired, total=False):
     patches: List[SpecPatchParam]
     graphql: Optional[GraphqlSettingsParam]
     """GraphQL-only endpoint, auth, environment, title, and scalar settings."""
-    diagnostic_policy: DiagnosticPolicyParam
 
 
 TargetTypeParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
@@ -1973,7 +1929,6 @@ class SpecResponse(BaseModel):
     format: Optional[Union[Literal["openapi", "graphql"], str]]
     patches: List[SpecPatchResponse]
     graphql: Optional[GraphqlSettingsResponse]
-    diagnostic_policy: DiagnosticPolicyResponse
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
@@ -1992,7 +1947,6 @@ class SpecWriteResponse(BaseModel):
     format: Optional[Union[Literal["openapi", "graphql"], str]]
     patches: List[SpecPatchResponse]
     graphql: Optional[GraphqlSettingsResponse]
-    diagnostic_policy: DiagnosticPolicyResponse
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
@@ -2035,137 +1989,6 @@ class RepositorySpecRevisionSource(BaseModel):
 SpecRevisionSource = Union[UrlSpecRevisionSource, RepositorySpecRevisionSource, Dict[str, Any]]
 
 
-FileId = str
-
-
-class DiagnosticLocation(BaseModel):
-    """One exact place where a Diagnostic rule found evidence, with its own state under the
-    Spec's Diagnostic policy.
-    """
-
-    blocking: bool
-    """Whether this location fails the Spec's Diagnostic policy. Fix these locations to pass
-    the policy.
-    """
-    introduced: bool
-    """Whether this location is new since baseline_spec_revision_id in the Diagnostic
-    summary. Always true when there is no baseline.
-    """
-    suppressed: bool
-    """Whether a reviewed exception in the Spec's Diagnostic policy covers this location, by
-    its path or for the whole rule. Suppressed locations never block.
-    """
-    file_path: Optional[str]
-    """Source file path from the Spec Revision when the finding maps to a captured file."""
-    file_id: Optional[FileId]
-    """The captured source file, present with file_path. Read it with getFile."""
-    path: str
-    """JSON Pointer for OpenAPI, or schema coordinate for GraphQL."""
-    operation: Optional[str]
-    """Human-readable operation coordinate when the location belongs to an operation."""
-    evidence: Optional[str]
-    """Occurrence-specific evidence. This is not a remediation instruction."""
-
-
-class DiagnosticFix(BaseModel):
-    """A reviewable remediation that does not invent API behavior."""
-
-    title: str
-    """Concise action for the API author."""
-    type: Union[Literal["spec_patch", "source_edit"], str]
-    """spec_patch is an exact OpenAPI edit Typeship can derive; source_edit requires author
-    intent or a lossless GraphQL source edit.
-    """
-    patches: Optional[List[SpecPatchResponse]]
-    """Exact patches when type is spec_patch."""
-    instructions: Optional[str]
-    """Source-level guidance when an exact patch would invent intent."""
-
-
-class Diagnostic(BaseModel):
-    """Every occurrence of one Diagnostic rule in a Spec Revision, grouped into one decision.
-    Diagnostics are evaluated when read, using the Spec's current patches and Diagnostic
-    policy.
-    """
-
-    id: str
-    """Stable rule identifier, unique within a Spec Revision. Suppressions name it as
-    rule_id.
-    """
-    object: Literal["diagnostic"]
-    blocking: bool
-    """Whether any location fails the Spec's Diagnostic policy. Each location's blocking
-    field names which ones. Suppressed locations and, when only_new is set, locations
-    present in the baseline never block.
-    """
-    introduced: bool
-    """Whether any location is new since baseline_spec_revision_id in the Diagnostic summary.
-    Each location's introduced field names which ones. Always true when there is no
-    baseline.
-    """
-    severity: Union[Literal["error", "warning", "suggestion"], str]
-    """Whether the rule reports invalid behavior, material risk, or an improvement."""
-    category: Union[Literal["correctness", "sdk_ergonomics", "agent_usability", "safety"], str]
-    """Product dimension affected by the diagnostic."""
-    title: str
-    """Concise statement of the root cause."""
-    message: str
-    """One explanation of the finding and why it matters."""
-    surfaces: List[Union[Literal["api", "sdk", "cli", "mcp"], str]]
-    """Public surfaces affected by the root cause."""
-    owner_decision_required: bool
-    """Whether remediation requires intent that the Spec cannot prove."""
-    locations: List[DiagnosticLocation]
-    """The affected coordinates, kept under one grouped Diagnostic. With a filter, only the
-    matching locations.
-    """
-    fix: Optional[DiagnosticFix]
-    authoring_brief: str
-    """Grounded instructions an agent can use to edit the source. The brief preserves
-    existing behavior and requires owner input when the contract cannot prove the missing
-    product decision.
-    """
-
-
-class DiagnosticSummary(BaseModel):
-    """Counts of grouped Diagnostics, one per rule. Retrieve the revision with
-    include=diagnostics for each Diagnostic.
-    """
-
-    status: Union[Literal["passed", "failed"], str]
-    """passed: no Diagnostic fails the Spec's Diagnostic policy. failed: at least one does;
-    retrieve with include=diagnostics and fix those marked blocking.
-    """
-    error_count: int
-    """Diagnostics reporting invalid behavior."""
-    warning_count: int
-    """Diagnostics reporting material risk."""
-    suggestion_count: int
-    """Diagnostics suggesting an improvement."""
-    blocking_count: int
-    """Diagnostics that fail the Spec's Diagnostic policy."""
-    baseline_spec_revision_id: Optional[SpecRevisionId]
-    """The previous revision of this Spec that introduced Diagnostics are compared with, or
-    null for the first revision.
-    """
-
-
-class DiagnosticWarning(BaseModel):
-    code: Union[
-        Literal[
-            "unsupported_format",
-            "invalid_document",
-            "invalid_patch",
-            "no_match",
-            "append_target_type",
-            "rename_target_type",
-            "rename_conflict",
-        ],
-        str,
-    ]
-    message: str
-
-
 class SpecRevision(BaseModel):
     id: SpecRevisionId
     object: Literal["spec_revision"]
@@ -2179,14 +2002,6 @@ class SpecRevision(BaseModel):
     """Total bytes across all source files."""
     source: Optional[SpecRevisionSource]
     """Origin recorded when this immutable revision was created."""
-    diagnostic_summary: Optional[DiagnosticSummary]
-    """Present on retrieve; list responses omit it."""
-    diagnostics: Optional[List[Diagnostic]]
-    """Present only with include=diagnostics. Ordered by severity, then rule identifier."""
-    patch_diagnostics: Optional[List[DiagnosticWarning]]
-    """Present only with include=diagnostics. Coded misses or conflicts from applying the
-    Spec's patches to this revision.
-    """
     created_at: _dt.datetime
     """Format: date-time."""
     request_id: Optional[RequestId]
@@ -2215,17 +2030,12 @@ class SpecRevisionResponse(BaseModel):
     """Total bytes across all source files."""
     source: Optional[SpecRevisionSource]
     """Origin recorded when this immutable revision was created."""
-    diagnostic_summary: Optional[DiagnosticSummary]
-    """Present on retrieve; list responses omit it."""
-    diagnostics: Optional[List[Diagnostic]]
-    """Present only with include=diagnostics. Ordered by severity, then rule identifier."""
-    patch_diagnostics: Optional[List[DiagnosticWarning]]
-    """Present only with include=diagnostics. Coded misses or conflicts from applying the
-    Spec's patches to this revision.
-    """
     created_at: _dt.datetime
     """Format: date-time."""
     request_id: RequestId
+
+
+FileId = str
 
 
 GitFileMode = Union[Literal["100644", "100755", "120000"], str]
@@ -2931,8 +2741,6 @@ __all__ = [
     "SpecPatchResponse",
     "GraphqlSettingsResponseEnvironmentsItem",
     "GraphqlSettingsResponse",
-    "DiagnosticSuppressionResponse",
-    "DiagnosticPolicyResponse",
     "Spec",
     "NamingConfigResponse",
     "OAuthServerResponse",
@@ -3003,8 +2811,6 @@ __all__ = [
     "SpecPatchParam",
     "GraphqlSettingsEnvironmentsItemParam",
     "GraphqlSettingsParam",
-    "DiagnosticSuppressionParam",
-    "DiagnosticPolicyParam",
     "SpecFieldsParam",
     "TargetTypeParam",
     "TargetChecksCustomerItemParam",
@@ -3046,15 +2852,10 @@ __all__ = [
     "RepositorySpecRevisionSourceRepository",
     "RepositorySpecRevisionSource",
     "SpecRevisionSource",
-    "FileId",
-    "DiagnosticLocation",
-    "DiagnosticFix",
-    "Diagnostic",
-    "DiagnosticSummary",
-    "DiagnosticWarning",
     "SpecRevision",
     "SpecRevisionList",
     "SpecRevisionResponse",
+    "FileId",
     "GitFileMode",
     "SpecRevisionFile",
     "SpecRevisionFileList",

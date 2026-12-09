@@ -34,6 +34,14 @@ from .resources.organization import OrganizationResource, AsyncOrganizationResou
 from .resources.api_keys import ApiKeysResource, AsyncApiKeysResource
 
 VERSION = "0.27.0"
+
+# What client.request authenticates with and refuses.
+_RAW_POLICY: Dict[str, Any] = {
+    "security": [{"apiKey": []}],
+    "schemes": ["apiKey"],
+    "credential_headers": ["authorization", "cookie", "cookie2", "proxy-authorization", "www-authenticate"],
+    "credential_query": [],
+}
 USER_AGENT = "typeship/0.27.0"
 
 
@@ -203,6 +211,60 @@ class TypeshipClient:
         clone._attach(self._core.with_credentials(values), self._credentials_for)
         return clone
 
+    def with_options(
+        self,
+        *,
+        base_url: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        max_retry_wait: Optional[float] = None,
+        default_headers: Optional[Mapping[str, Optional[str]]] = None,
+    ) -> "TypeshipClient":
+        """A client with some settings replaced, such as a longer timeout
+        for a batch job: ``client.with_options(timeout=120).files.list()``.
+
+        default_headers are merged into this client's (a None value removes
+        one). Credentials, hooks, and pooled connections are shared; this
+        client owns the connections, so closing the new one leaves them open.
+        """
+        clone = type(self).__new__(type(self))
+        core = self._core.with_options(
+            base_url=base_url,
+            timeout=timeout,
+            max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
+            default_headers=default_headers,
+        )
+        clone._attach(core, self._credentials_for)
+        return clone
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Optional[Mapping[str, Any]] = None,
+        body: Any = None,
+        headers: Optional[Mapping[str, Optional[str]]] = None,
+        auth: Optional[Mapping[str, Any]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Any:
+        """A call this SDK has no method for, such as an endpoint added after
+        it was generated, with the same credentials, retries, hooks, and
+        errors: ``client.request("GET", "/v1/things", query={"limit": 10})``.
+
+        Returns the parsed body and raises the API's error as a method does.
+        The path is relative to the base URL. body is a JSON value, a str
+        (sent as text), or bytes. auth picks the credential: the API's own by
+        default, {"scheme": name}, or {"none": True}, which also allows
+        credential headers.
+        """
+        call = self._core.raw_call(
+            method, path, _RAW_POLICY, query=query, body=body, headers=headers,
+            auth=auth, request_options=request_options,
+        )
+        return self._core.request(**call)
+
     def close(self) -> None:
         """Release pooled connections."""
         self._core.close()
@@ -291,6 +353,60 @@ class AsyncTypeshipClient:
         values = self._credentials_for(credentials=credentials, bearer_token=bearer_token)
         clone._attach(self._core.with_credentials(values), self._credentials_for)
         return clone
+
+    def with_options(
+        self,
+        *,
+        base_url: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        max_retry_wait: Optional[float] = None,
+        default_headers: Optional[Mapping[str, Optional[str]]] = None,
+    ) -> "AsyncTypeshipClient":
+        """A client with some settings replaced, such as a longer timeout
+        for a batch job: ``client.with_options(timeout=120).files.list()``.
+
+        default_headers are merged into this client's (a None value removes
+        one). Credentials, hooks, and pooled connections are shared; this
+        client owns the connections, so closing the new one leaves them open.
+        """
+        clone = type(self).__new__(type(self))
+        core = self._core.with_options(
+            base_url=base_url,
+            timeout=timeout,
+            max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
+            default_headers=default_headers,
+        )
+        clone._attach(core, self._credentials_for)
+        return clone
+
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Optional[Mapping[str, Any]] = None,
+        body: Any = None,
+        headers: Optional[Mapping[str, Optional[str]]] = None,
+        auth: Optional[Mapping[str, Any]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Any:
+        """A call this SDK has no method for, such as an endpoint added after
+        it was generated, with the same credentials, retries, hooks, and
+        errors: ``await client.request("GET", "/v1/things", query={"limit": 10})``.
+
+        Returns the parsed body and raises the API's error as a method does.
+        The path is relative to the base URL. body is a JSON value, a str
+        (sent as text), or bytes. auth picks the credential: the API's own by
+        default, {"scheme": name}, or {"none": True}, which also allows
+        credential headers.
+        """
+        call = self._core.raw_call(
+            method, path, _RAW_POLICY, query=query, body=body, headers=headers,
+            auth=auth, request_options=request_options,
+        )
+        return await self._core.arequest(**call)
 
     async def aclose(self) -> None:
         """Release pooled connections."""
