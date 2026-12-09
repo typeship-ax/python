@@ -169,6 +169,7 @@ class ProjectsResource:
         auto_generate: Optional[bool] = None,
         config: Union[Optional[ProjectConfigParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> ProjectResponse:
         """Update a Project
@@ -197,9 +198,16 @@ class ProjectsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {}
         if name is not None:
@@ -214,6 +222,7 @@ class ProjectsResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="projects.update",
@@ -465,6 +474,7 @@ class AsyncProjectsResource:
         auto_generate: Optional[bool] = None,
         config: Union[Optional[ProjectConfigParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> ProjectResponse:
         """Update a Project
@@ -493,9 +503,16 @@ class AsyncProjectsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {}
         if name is not None:
@@ -510,6 +527,7 @@ class AsyncProjectsResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="projects.update",

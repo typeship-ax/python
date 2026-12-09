@@ -91,6 +91,8 @@ class TargetsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        status: Optional[Literal["active", "disabled"]] = None,
+        type: Optional[TargetTypeParam] = None,
         project_id: Optional[ProjectId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _SyncPage[Target]:
@@ -110,11 +112,15 @@ class TargetsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            status: Only Targets with this status.
+            type: Only Targets of this type.
             project_id: Only Targets in this Project.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "status": status,
+            "type": type,
             "project_id": project_id,
         }
         return self._core.paginate(
@@ -165,6 +171,7 @@ class TargetsResource:
         checks: Optional[TargetChecksParam] = None,
         config: Union[Optional[TargetConfigParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> TargetResponse:
         """Update a Target
@@ -197,9 +204,16 @@ class TargetsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {}
         if name is not None:
@@ -218,6 +232,7 @@ class TargetsResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="targets.update",
@@ -386,6 +401,8 @@ class AsyncTargetsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        status: Optional[Literal["active", "disabled"]] = None,
+        type: Optional[TargetTypeParam] = None,
         project_id: Optional[ProjectId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _AsyncPager[Target]:
@@ -405,11 +422,15 @@ class AsyncTargetsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            status: Only Targets with this status.
+            type: Only Targets of this type.
             project_id: Only Targets in this Project.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "status": status,
+            "type": type,
             "project_id": project_id,
         }
         return self._core.apaginate(
@@ -460,6 +481,7 @@ class AsyncTargetsResource:
         checks: Optional[TargetChecksParam] = None,
         config: Union[Optional[TargetConfigParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> TargetResponse:
         """Update a Target
@@ -492,9 +514,16 @@ class AsyncTargetsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {}
         if name is not None:
@@ -513,6 +542,7 @@ class AsyncTargetsResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="targets.update",

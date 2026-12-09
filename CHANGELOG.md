@@ -5,7 +5,10 @@
 
 
 
-## 0.27.0 (2026-12-08) (39 breaking)
+## 0.27.0 (2026-12-09) (39 breaking)
+
+### Added
+- `specs.list()`: GET `/specs`
 
 ### Changed
 - `projects.create()`
@@ -51,7 +54,9 @@
   - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `projects.update()`
+  - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
   - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
   - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
   - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
@@ -79,18 +84,61 @@
   - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
 - `specs.get()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecResponse
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - `return-type-changed`: response intersection added: Spec
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.diagnostic\_policy removed \(was DiagnosticPolicyResponse\)
+  - **breaking** `return-type-changed`: response.format removed \(was \("openapi" \| "graphql" \| null\) \| \(string &amp; \{\}\) \| null\)
+  - **breaking** `return-type-changed`: response.graphql removed \(was GraphqlSettingsResponse \| null\)
+  - **breaking** `return-type-changed`: response.id removed \(was SpecId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "spec" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.patches removed \(was SpecPatchResponse\[\]\)
+  - **breaking** `return-type-changed`: response.project\_id removed \(was ProjectId\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
+  - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - **breaking** `error-added`: 400: BadRequestError
 - `specs.update()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
+  - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - `return-type-changed`: response intersection added: Spec
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.diagnostic\_policy removed \(was DiagnosticPolicyResponse\)
+  - **breaking** `return-type-changed`: response.format removed \(was \("openapi" \| "graphql" \| null\) \| \(string &amp; \{\}\) \| null\)
+  - **breaking** `return-type-changed`: response.graphql removed \(was GraphqlSettingsResponse \| null\)
+  - **breaking** `return-type-changed`: response.id removed \(was SpecId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "spec" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.patches removed \(was SpecPatchResponse\[\]\)
+  - **breaking** `return-type-changed`: response.project\_id removed \(was ProjectId\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
+  - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - **breaking** `error-added`: 413: PayloadTooLargeError
 - `specs.refresh()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
+  - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - `return-type-changed`: response intersection added: Spec
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.diagnostic\_policy removed \(was DiagnosticPolicyResponse\)
+  - **breaking** `return-type-changed`: response.format removed \(was \("openapi" \| "graphql" \| null\) \| \(string &amp; \{\}\) \| null\)
+  - **breaking** `return-type-changed`: response.graphql removed \(was GraphqlSettingsResponse \| null\)
+  - **breaking** `return-type-changed`: response.id removed \(was SpecId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "spec" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.patches removed \(was SpecPatchResponse\[\]\)
+  - **breaking** `return-type-changed`: response.project\_id removed \(was ProjectId\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
+  - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 413: PayloadTooLargeError
 - `specRevisions.list()`
+  - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value removed: "blocked"
   - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary.status enum value added: "failed"
@@ -123,6 +171,8 @@
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
 - `targets.list()`
+  - `param-added`: request parameter.status added: "active" \| "disabled" \(optional\)
+  - `param-added`: request parameter.type added: TargetType \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
   - **breaking** `return-type-changed`: response.data\[\].config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
@@ -146,7 +196,9 @@
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `targets.update()`
+  - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
   - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
@@ -185,6 +237,9 @@
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 402: PaymentRequiredError
 - `deliveries.list()`
+  - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
+  - `param-added`: request parameter.status added: "active" \| "action\_required" \| "disabled" \(optional\)
+  - `param-added`: request parameter.type added: "repository" \| "hosted\_mcp" \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
@@ -194,7 +249,9 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `deliveries.update()`
+  - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -212,7 +269,9 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `generations.list()`
+  - `param-added`: request parameter.type added: TargetType \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
   - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
   - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
@@ -225,6 +284,7 @@
 - `generations.files.list()`
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
 - `drafts.list()`
+  - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - **breaking** `param-type-changed`: request parameter.status enum value removed: "working"
   - `param-type-changed`: request parameter.status enum value added: "running"
   - `return-type-changed`: response.data\[\].changes.breaking\_count is now required
@@ -280,6 +340,7 @@
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
 - `drafts.update()`
+  - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
   - `return-type-changed`: response.changes.breaking\_count is now required
   - **breaking** `return-type-changed`: response.checks\[\].commit\_sha type changed: string -&gt; GitSha
   - **breaking** `return-type-changed`: response.checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
@@ -377,6 +438,8 @@
   - **breaking** `return-type-changed`: response.data\[\].history.change variant added: null
   - `documentation-changed`: summary or description changed
 - `releases.list()`
+  - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
+  - `param-added`: request parameter.release\_channel added: "stable" \| "prerelease" \(optional\)
   - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_sha type changed: string -&gt; GitSha
   - `return-type-changed`: response.data\[\].approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
@@ -410,6 +473,7 @@
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `releases.retry()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -454,6 +518,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 400: BadRequestError
 - `apiKeys.list()`
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.data\[\].last\_used\_at type changed: string \| null -&gt; Date \| null
@@ -462,6 +527,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `error-added`: 400: BadRequestError
 - `apiKeys.revoke()`
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
@@ -534,6 +600,7 @@
 - SDK declaration `typeship.models.ReleaseResponse.commit_sha` changed
 - SDK declaration `typeship.models.RepositorySpecRevisionSource.repository.commit_sha` changed
 - SDK declaration `typeship.models.RepositorySpecRevisionSourceRepository.commit_sha` changed
+- SDK declaration `typeship.models.Spec.request_id` changed
 - SDK declaration `typeship.models.Target.type` changed
 - SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
 - SDK declaration `typeship.models.TargetResponse.type` changed
@@ -541,6 +608,7 @@
 - SDK declaration `typeship.resources.ApiKeysResource.list_page` removed
 - SDK declaration `typeship.resources.DeliveriesResource.list` changed
 - SDK declaration `typeship.resources.DeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.DeliveriesResource.update` changed
 - SDK declaration `typeship.resources.DraftsFilesResource.list` changed
 - SDK declaration `typeship.resources.DraftsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.DraftsResource.files.list` changed
@@ -550,6 +618,7 @@
 - SDK declaration `typeship.resources.DraftsResource.list_page` removed
 - SDK declaration `typeship.resources.DraftsResource.recover` changed
 - SDK declaration `typeship.resources.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.DraftsResource.update` changed
 - SDK declaration `typeship.resources.GenerationsFilesResource.list` changed
 - SDK declaration `typeship.resources.GenerationsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.GenerationsResource.files.list` changed
@@ -558,6 +627,7 @@
 - SDK declaration `typeship.resources.GenerationsResource.list_page` removed
 - SDK declaration `typeship.resources.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.ProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.ProjectsResource.update` changed
 - SDK declaration `typeship.resources.ReleasesResource.list` changed
 - SDK declaration `typeship.resources.ReleasesResource.list_page` removed
 - SDK declaration `typeship.resources.SpecRevisionsFilesResource.list` changed
@@ -566,17 +636,23 @@
 - SDK declaration `typeship.resources.SpecRevisionsResource.files.list_page` removed
 - SDK declaration `typeship.resources.SpecRevisionsResource.list` changed
 - SDK declaration `typeship.resources.SpecRevisionsResource.list_page` removed
+- SDK declaration `typeship.resources.SpecsResource.get` changed
+- SDK declaration `typeship.resources.SpecsResource.refresh` changed
+- SDK declaration `typeship.resources.SpecsResource.update` changed
 - SDK declaration `typeship.resources.TargetsResource.create` changed
 - SDK declaration `typeship.resources.TargetsResource.list` changed
 - SDK declaration `typeship.resources.TargetsResource.list_page` removed
+- SDK declaration `typeship.resources.TargetsResource.update` changed
 - SDK declaration `typeship.resources.api_keys.ApiKeysResource.list` changed
 - SDK declaration `typeship.resources.api_keys.ApiKeysResource.list_page` removed
 - SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list` changed
 - SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.list_page` removed
 - SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list` changed
 - SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.deliveries.AsyncDeliveriesResource.update` changed
 - SDK declaration `typeship.resources.deliveries.DeliveriesResource.list` changed
 - SDK declaration `typeship.resources.deliveries.DeliveriesResource.list_page` removed
+- SDK declaration `typeship.resources.deliveries.DeliveriesResource.update` changed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.files.list` changed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.files.list_page` removed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.get` changed
@@ -584,6 +660,7 @@
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.list_page` removed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.recover` changed
 - SDK declaration `typeship.resources.drafts.AsyncDraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.AsyncDraftsResource.update` changed
 - SDK declaration `typeship.resources.drafts.DraftsResource.files.list` changed
 - SDK declaration `typeship.resources.drafts.DraftsResource.files.list_page` removed
 - SDK declaration `typeship.resources.drafts.DraftsResource.get` changed
@@ -591,6 +668,7 @@
 - SDK declaration `typeship.resources.drafts.DraftsResource.list_page` removed
 - SDK declaration `typeship.resources.drafts.DraftsResource.recover` changed
 - SDK declaration `typeship.resources.drafts.DraftsResource.resolve` changed
+- SDK declaration `typeship.resources.drafts.DraftsResource.update` changed
 - SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource.list` changed
 - SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.drafts_files.DraftsFilesResource.list` changed
@@ -609,8 +687,10 @@
 - SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.update` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list_page` removed
+- SDK declaration `typeship.resources.projects.ProjectsResource.update` changed
 - SDK declaration `typeship.resources.releases.AsyncReleasesResource.list` changed
 - SDK declaration `typeship.resources.releases.AsyncReleasesResource.list_page` removed
 - SDK declaration `typeship.resources.releases.ReleasesResource.list` changed
@@ -627,12 +707,20 @@
 - SDK declaration `typeship.resources.spec_revisions_files.AsyncSpecRevisionsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.spec_revisions_files.SpecRevisionsFilesResource.list` changed
 - SDK declaration `typeship.resources.spec_revisions_files.SpecRevisionsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.get` changed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.refresh` changed
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.update` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.get` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.refresh` changed
+- SDK declaration `typeship.resources.specs.SpecsResource.update` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.create` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.list` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.list_page` removed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.update` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.create` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.list` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.list_page` removed
+- SDK declaration `typeship.resources.targets.TargetsResource.update` changed
 - SDK declaration `typeship.*.ApiErrorEntry` added
 - SDK declaration `typeship.*.AsyncPage` added
 - SDK declaration `typeship.*.AsyncPager` added
@@ -800,6 +888,9 @@
 - SDK declaration `typeship.models.*.GitShaInput` added
 - SDK declaration `typeship.models.*.ReferenceResolverParam` added
 - SDK declaration `typeship.models.*.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.*.SpecList` added
+- SDK declaration `typeship.models.*.SpecResponse` added
+- SDK declaration `typeship.models.*.SpecWriteResponse` added
 - SDK declaration `typeship.models.*.TargetType` added
 - SDK declaration `typeship.models.*.TargetTypeParam` added
 - SDK declaration `typeship.models.BasicCredentialVariablesParam` added
@@ -830,8 +921,14 @@
 - SDK declaration `typeship.models.GitShaInput` added
 - SDK declaration `typeship.models.ReferenceResolverParam` added
 - SDK declaration `typeship.models.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.SpecList` added
+- SDK declaration `typeship.models.SpecResponse` added
+- SDK declaration `typeship.models.SpecWriteResponse` added
 - SDK declaration `typeship.models.TargetType` added
 - SDK declaration `typeship.models.TargetTypeParam` added
+- SDK declaration `typeship.resources.SpecsResource.list` added
+- SDK declaration `typeship.resources.specs.AsyncSpecsResource.list` added
+- SDK declaration `typeship.resources.specs.SpecsResource.list` added
 
 ## 0.26.0 (2026-12-06) (13 breaking)
 

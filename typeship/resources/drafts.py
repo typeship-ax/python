@@ -29,6 +29,7 @@ class DraftsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
         target_id: Optional[TargetId] = None,
         status: Optional[DraftStatusParam] = None,
         request_options: Optional[RequestOptions] = None,
@@ -52,12 +53,14 @@ class DraftsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Drafts of Targets in this Project.
             target_id: Only Drafts of this Target.
             status: Only Drafts with this status.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
             "target_id": target_id,
             "status": status,
         }
@@ -122,6 +125,7 @@ class DraftsResource:
         *,
         version_next: Optional[str],
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Update a Draft
@@ -154,9 +158,16 @@ class DraftsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {
             "version_next": version_next,
@@ -167,6 +178,7 @@ class DraftsResource:
             headers=_headers,
             body=_body,
             errors={"412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="drafts.update",
@@ -270,6 +282,7 @@ class AsyncDraftsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
         target_id: Optional[TargetId] = None,
         status: Optional[DraftStatusParam] = None,
         request_options: Optional[RequestOptions] = None,
@@ -293,12 +306,14 @@ class AsyncDraftsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Drafts of Targets in this Project.
             target_id: Only Drafts of this Target.
             status: Only Drafts with this status.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
             "target_id": target_id,
             "status": status,
         }
@@ -363,6 +378,7 @@ class AsyncDraftsResource:
         *,
         version_next: Optional[str],
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DraftResponse:
         """Update a Draft
@@ -395,9 +411,16 @@ class AsyncDraftsResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {
             "version_next": version_next,
@@ -408,6 +431,7 @@ class AsyncDraftsResource:
             headers=_headers,
             body=_body,
             errors={"412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="drafts.update",

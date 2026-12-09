@@ -21,6 +21,8 @@ class ReleasesResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        release_channel: Optional[Literal["stable", "prerelease"]] = None,
         target_id: Optional[TargetId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _SyncPage[Release]:
@@ -40,11 +42,15 @@ class ReleasesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Releases of Targets in this Project.
+            release_channel: Only Releases on this channel.
             target_id: Only releases of this Target.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
+            "release_channel": release_channel,
             "target_id": target_id,
         }
         return self._core.paginate(
@@ -140,6 +146,8 @@ class AsyncReleasesResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        release_channel: Optional[Literal["stable", "prerelease"]] = None,
         target_id: Optional[TargetId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _AsyncPager[Release]:
@@ -159,11 +167,15 @@ class AsyncReleasesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Releases of Targets in this Project.
+            release_channel: Only Releases on this channel.
             target_id: Only releases of this Target.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
+            "release_channel": release_channel,
             "target_id": target_id,
         }
         return self._core.apaginate(

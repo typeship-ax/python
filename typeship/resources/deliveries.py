@@ -69,6 +69,9 @@ class DeliveriesResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        status: Optional[Literal["active", "action_required", "disabled"]] = None,
+        type: Optional[Literal["repository", "hosted_mcp"]] = None,
         target_id: Optional[TargetId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _SyncPage[Delivery]:
@@ -88,11 +91,17 @@ class DeliveriesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Deliveries of Targets in this Project.
+            status: Only Deliveries with this status.
+            type: Only Deliveries of this type.
             target_id: Only Deliveries of this Target.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
+            "status": status,
+            "type": type,
             "target_id": target_id,
         }
         return self._core.paginate(
@@ -142,6 +151,7 @@ class DeliveriesResource:
         *,
         repository: RepositoryDeliverySettingsInputParam,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DeliveryResponse:
         """Update a Delivery
@@ -171,9 +181,16 @@ class DeliveriesResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {
             "repository": repository,
@@ -184,6 +201,7 @@ class DeliveriesResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="deliveries.update",
@@ -292,6 +310,9 @@ class AsyncDeliveriesResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        status: Optional[Literal["active", "action_required", "disabled"]] = None,
+        type: Optional[Literal["repository", "hosted_mcp"]] = None,
         target_id: Optional[TargetId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _AsyncPager[Delivery]:
@@ -311,11 +332,17 @@ class AsyncDeliveriesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only Deliveries of Targets in this Project.
+            status: Only Deliveries with this status.
+            type: Only Deliveries of this type.
             target_id: Only Deliveries of this Target.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
+            "status": status,
+            "type": type,
             "target_id": target_id,
         }
         return self._core.apaginate(
@@ -365,6 +392,7 @@ class AsyncDeliveriesResource:
         *,
         repository: RepositoryDeliverySettingsInputParam,
         if_match: Optional[str] = None,
+        idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> DeliveryResponse:
         """Update a Delivery
@@ -394,9 +422,16 @@ class AsyncDeliveriesResource:
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
                 See https://typeship.dev/docs/typeship-api#conditional-writes.
+            idempotency_key: Identifies one logical write for 24 hours. The key is
+                scoped to the authenticated organization and operation; generation
+                without an organization uses a hashed network identity. Retrying the
+                same method, path, query, If-Match header, and JSON body replays the
+                original response. Reusing the key with changed intent returns 409.
+                After expiry the key starts a new write.
         """
         _headers = {
             "If-Match": if_match,
+            "Idempotency-Key": idempotency_key,
         }
         _body: Dict[str, Any] = {
             "repository": repository,
@@ -407,6 +442,7 @@ class AsyncDeliveriesResource:
             headers=_headers,
             body=_body,
             errors={"402": "PaymentRequiredError", "412": "PreconditionFailedError"},
+            idempotency_key_header="Idempotency-Key",
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="deliveries.update",

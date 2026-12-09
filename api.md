@@ -86,9 +86,9 @@ print(result)
 | `project_id` | path | `ProjectId` | yes | Accepts an ID or an exact name (resolved via projects_list). IDs come from projects_list. |
 
 Returns: `ProjectResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
-### `client.projects.update(project_id, *, name=None, auto_generate=None, config=None, if_match=None)`
+### `client.projects.update(project_id, *, name=None, auto_generate=None, config=None, if_match=None, idempotency_key=None)`
 
 Update a Project
 
@@ -102,7 +102,7 @@ A `409 target_busy` means a Target is publishing. Retrieve the Project, wait for
 A `502 follow_up_failed` means the Project was saved, but an obsolete Draft pull request could not be retired. Retrieve the Project and retry the same update to finish retiring reviews if that update is still desired.
 See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```python
 result = client.projects.update("prj_4f8k2m7x9q1v6b3n", auto_generate=False)
@@ -113,6 +113,7 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `project_id` | path | `ProjectId` | yes | Accepts an ID or an exact name (resolved via projects_list). IDs come from projects_list. |
 | `if_match` | header | `str` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `idempotency_key` | header | `str` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body (required):
 
@@ -182,6 +183,30 @@ Errors: `BadRequestError` (400), `UnauthorizedError` (401), `PaymentRequiredErro
 
 ## specs
 
+### `client.specs.list(*, limit=None, cursor=None, project_id=None)`
+
+List Specs
+
+`GET /specs`
+
+Lists the organization's Specs, newest first. Each Project has one Spec.
+
+Safety: **read** · Authentication: **required**
+
+```python
+for item in client.specs.list():
+    print(item)
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
+| `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `project_id` | query | `ProjectId` | no | Only the Spec of this Project. |
+
+Returns: `SyncPage[Spec]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+
 ### `client.specs.get(spec_id)`
 
 Get a Spec
@@ -199,8 +224,8 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `spec_id` | path | `SpecId` | yes | — |
 
-Returns: `Spec`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Returns: `SpecResponse`
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.specs.update(spec_id, *, source=None, patches=None, graphql=None, diagnostic_policy=None, if_match=None, idempotency_key=None)`
 
@@ -240,7 +265,7 @@ Body (required):
 | `graphql` | `Optional[GraphqlSettingsParam]` | no | Replace all GraphQL settings. Null or an empty object clears them. |
 | `diagnostic_policy` | `DiagnosticPolicyParam` | no | Replace the complete policy and suppression list. Null and an empty object are invalid. |
 
-Returns: `Spec`
+Returns: `SpecWriteResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `PreconditionFailedError` (412), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
 
 ### `client.specs.refresh(spec_id, *, idempotency_key=None)`
@@ -263,12 +288,12 @@ print(result)
 | `spec_id` | path | `SpecId` | yes | — |
 | `idempotency_key` | header | `str` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
-Returns: `Spec`
+Returns: `SpecWriteResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
 
 ## specRevisions
 
-### `client.spec_revisions.list(*, limit=None, cursor=None, spec_id=None)`
+### `client.spec_revisions.list(*, limit=None, cursor=None, project_id=None, spec_id=None)`
 
 List Spec Revisions
 
@@ -287,6 +312,7 @@ for item in client.spec_revisions.list():
 | --- | --- | --- | --- | --- |
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `project_id` | query | `ProjectId` | no | Only revisions in this Project. |
 | `spec_id` | query | `SpecId` | no | Only revisions of this Spec. |
 
 Returns: `SyncPage[SpecRevision]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
@@ -379,7 +405,7 @@ Body (required):
 Returns: `TargetResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `PaymentRequiredError` (402), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500)
 
-### `client.targets.list(*, limit=None, cursor=None, project_id=None)`
+### `client.targets.list(*, limit=None, cursor=None, status=None, type=None, project_id=None)`
 
 List Targets
 
@@ -396,6 +422,8 @@ for item in client.targets.list():
 | --- | --- | --- | --- | --- |
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `status` | query | `Literal["active", "disabled"]` | no | Only Targets with this status. |
+| `type` | query | `TargetTypeParam` | no | Only Targets of this type. |
 | `project_id` | query | `ProjectId` | no | Only Targets in this Project. |
 
 Returns: `SyncPage[Target]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
@@ -419,9 +447,9 @@ print(result)
 | `target_id` | path | `TargetId` | yes | Accepts an ID or an exact name (resolved via targets_list). IDs come from targets_list. |
 
 Returns: `TargetResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
-### `client.targets.update(target_id, *, name=None, status=None, release_channel=None, checks=None, config=None, if_match=None)`
+### `client.targets.update(target_id, *, name=None, status=None, release_channel=None, checks=None, config=None, if_match=None, idempotency_key=None)`
 
 Update a Target
 
@@ -447,6 +475,7 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `target_id` | path | `TargetId` | yes | Accepts an ID or an exact name (resolved via targets_list). IDs come from targets_list. |
 | `if_match` | header | `str` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `idempotency_key` | header | `str` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body (required):
 
@@ -546,7 +575,7 @@ Body: `DeliveryCreateRequestParam` (required)
 Returns: `DeliveryResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `PaymentRequiredError` (402), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ServerError` (502)
 
-### `client.deliveries.list(*, limit=None, cursor=None, target_id=None)`
+### `client.deliveries.list(*, limit=None, cursor=None, project_id=None, status=None, type=None, target_id=None)`
 
 List Deliveries
 
@@ -563,6 +592,9 @@ for item in client.deliveries.list():
 | --- | --- | --- | --- | --- |
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `project_id` | query | `ProjectId` | no | Only Deliveries of Targets in this Project. |
+| `status` | query | `Literal["active", "action_required", "disabled"]` | no | Only Deliveries with this status. |
+| `type` | query | `Literal["repository", "hosted_mcp"]` | no | Only Deliveries of this type. |
 | `target_id` | query | `TargetId` | no | Only Deliveries of this Target. |
 
 Returns: `SyncPage[Delivery]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
@@ -588,9 +620,9 @@ print(result)
 | `delivery_id` | path | `DeliveryId` | yes | — |
 
 Returns: `DeliveryResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
-### `client.deliveries.update(delivery_id, *, repository, if_match=None)`
+### `client.deliveries.update(delivery_id, *, repository, if_match=None, idempotency_key=None)`
 
 Update a Delivery
 
@@ -615,6 +647,7 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `delivery_id` | path | `DeliveryId` | yes | — |
 | `if_match` | header | `str` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `idempotency_key` | header | `str` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body (required):
 
@@ -673,9 +706,9 @@ print(result)
 | `generation_id` | path | `GenerationId` | yes | Accepts an ID or an exact name (resolved via generations_list). IDs come from generations_list. |
 
 Returns: `GenerationResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
-### `client.generations.list(*, limit=None, cursor=None, project_id=None, target_id=None, status=None)`
+### `client.generations.list(*, limit=None, cursor=None, project_id=None, target_id=None, status=None, type=None)`
 
 List Generations
 
@@ -695,6 +728,7 @@ for item in client.generations.list():
 | `project_id` | query | `ProjectId` | no | Only Generations in this Project. |
 | `target_id` | query | `TargetId` | no | Only Generations of this Target. |
 | `status` | query | `GenerationStatusParam` | no | Only Generations with this status. |
+| `type` | query | `TargetTypeParam` | no | Only Generations of this Target type. |
 
 Returns: `SyncPage[Generation]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
@@ -727,7 +761,7 @@ Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (40
 
 ## drafts
 
-### `client.drafts.list(*, limit=None, cursor=None, target_id=None, status=None)`
+### `client.drafts.list(*, limit=None, cursor=None, project_id=None, target_id=None, status=None)`
 
 List Drafts
 
@@ -746,6 +780,7 @@ for item in client.drafts.list():
 | --- | --- | --- | --- | --- |
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `project_id` | query | `ProjectId` | no | Only Drafts of Targets in this Project. |
 | `target_id` | query | `TargetId` | no | Only Drafts of this Target. |
 | `status` | query | `DraftStatusParam` | no | Only Drafts with this status. |
 
@@ -775,7 +810,7 @@ print(result)
 Returns: `DraftResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
-### `client.drafts.update(draft_id, *, version_next, if_match=None)`
+### `client.drafts.update(draft_id, *, version_next, if_match=None, idempotency_key=None)`
 
 Update a Draft
 
@@ -800,6 +835,7 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `draft_id` | path | `DraftId` | yes | — |
 | `if_match` | header | `str` | no | ETag from a preceding response. The write applies only if the resource still has that version; otherwise it returns 412 precondition_failed without changes. Omit to write the current version. See https://typeship.dev/docs/typeship-api#conditional-writes. |
+| `idempotency_key` | header | `str` | no | Identifies one logical write for 24 hours. The key is scoped to the authenticated organization and operation; generation without an organization uses a hashed network identity. Retrying the same method, path, query, If-Match header, and JSON body replays the original response. Reusing the key with changed intent returns 409. After expiry the key starts a new write. |
 
 Body (required):
 
@@ -820,7 +856,7 @@ Resolves conflicts on the Draft's head_sha: keep yours or generated, or supply f
 
 Conflict decisions are saved together and can be replaced until applied. Choosing generated for customized paths commits those changes together on the Draft branch. Returns the Draft. When every conflict has a decision, `conflict_decided_count` equals `conflict_count` and Typeship continues the Draft and runs checks. Paths that already match the Draft change nothing.
 
-Safety: **write** · Authentication: **required**
+Safety: **destructive** · Authentication: **required**
 
 ```python
 result = client.drafts.resolve("drf_3q7m1v8k2p5d9h4c", expected_head_sha="0123456789abcdef0123456789abcdef01234567", resolutions=[{"path": "src/index.ts", "keep": "content", "mode": "100644", "content": "export { ParcelClient } from \"./client.js\";\nexport type { Shipment, Label } from \"./types.js\";\nexport { createParcelClient } from \"./helper.js\";\n"}])
@@ -901,7 +937,7 @@ Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (40
 
 ## releases
 
-### `client.releases.list(*, limit=None, cursor=None, target_id=None)`
+### `client.releases.list(*, limit=None, cursor=None, project_id=None, release_channel=None, target_id=None)`
 
 List Releases
 
@@ -918,6 +954,8 @@ for item in client.releases.list():
 | --- | --- | --- | --- | --- |
 | `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
 | `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `project_id` | query | `ProjectId` | no | Only Releases of Targets in this Project. |
+| `release_channel` | query | `Literal["stable", "prerelease"]` | no | Only Releases on this channel. |
 | `target_id` | query | `TargetId` | no | Only releases of this Target. |
 
 Returns: `SyncPage[Release]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
@@ -941,7 +979,7 @@ print(result)
 | `release_id` | path | `ReleaseId` | yes | — |
 
 Returns: `ReleaseResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.releases.retry(release_id, *, idempotency_key=None)`
 
@@ -1079,7 +1117,7 @@ print(result)
 ```
 
 Returns: `Organization`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `RateLimitError` (429), `ServerError` (500)
 
 ## apiKeys
 
@@ -1127,7 +1165,7 @@ print(result)
 | `api_key_id` | path | `str` | yes | Accepts an ID or an exact name (resolved via api_keys_list). IDs come from api_keys_list. |
 
 Returns: `ApiKeyResponse`
-Errors: `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ### `client.api_keys.revoke(api_key_id, *, if_match=None)`
 

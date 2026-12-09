@@ -14,7 +14,7 @@ import json
 import unittest
 from typing import Any, Dict
 
-from typeship import BaseModel, TypeshipClient, UnauthorizedError, ValidationError
+from typeship import BadRequestError, BaseModel, TypeshipClient, ValidationError
 
 from ._stub import Reply, Stub
 
@@ -175,12 +175,12 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(plain(result), json.loads(body))
 
     def test_error_status_raises_its_class(self) -> None:
-        """HTTP 401 raises UnauthorizedError with the API's code and request id."""
+        """HTTP 400 raises BadRequestError with the API's code and request id."""
         body = json.dumps({"code": "test_error", "message": "expected failure", "request_id": "req_error_body_test"})
-        with Stub([Reply(401, body, {"Request-Id": "req_error_stale"})]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
-            with self.assertRaises(UnauthorizedError) as raised:
+        with Stub([Reply(400, body, {"Request-Id": "req_error_stale"})]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
+            with self.assertRaises(BadRequestError) as raised:
                 client.organization.get()
-        self.assertEqual(raised.exception.status, 401)
+        self.assertEqual(raised.exception.status, 400)
         self.assertEqual(raised.exception.code, "test_error")
         self.assertEqual(raised.exception.request_id, "req_error_body_test")
         self.assertIn("expected failure", str(raised.exception))

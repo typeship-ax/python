@@ -214,7 +214,7 @@ class Spec(BaseModel):
     """Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
-    request_id: RequestId
+    request_id: Optional[RequestId]
 
 
 class NamingConfigResponse(BaseModel):
@@ -1957,6 +1957,55 @@ class GenerationBatch(BaseModel):
     request_id: RequestId
 
 
+class SpecList(BaseModel):
+    object: ListObject
+    data: List[Spec]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class SpecResponse(BaseModel):
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatchResponse]
+    graphql: Optional[GraphqlSettingsResponse]
+    diagnostic_policy: DiagnosticPolicyResponse
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+class SpecWriteResponse(BaseModel):
+    """The saved Spec and the Generations this write queued."""
+
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatchResponse]
+    graphql: Optional[GraphqlSettingsResponse]
+    diagnostic_policy: DiagnosticPolicyResponse
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+    generation_ids: List[GenerationId]
+    """The Generations that will apply this write, one per affected active Target. A Target
+    with a queued or running Generation reuses it. Empty when the write queued nothing.
+    Get each with getGeneration.
+    """
+
+
 class UrlSpecRevisionSourceUrl(BaseModel):
     url: str
     """Format: uri."""
@@ -2989,6 +3038,9 @@ __all__ = [
     "ProjectList",
     "DeletedProject",
     "GenerationBatch",
+    "SpecList",
+    "SpecResponse",
+    "SpecWriteResponse",
     "UrlSpecRevisionSourceUrl",
     "UrlSpecRevisionSource",
     "RepositorySpecRevisionSourceRepository",

@@ -8,7 +8,14 @@ from __future__ import annotations
 from typing import Any, Dict, List, Literal, Optional, Union, cast
 from urllib.parse import quote as _quote
 
-from .._core import UNSET, HttpCore, RequestOptions, UnsetType
+from .._core import (
+    UNSET,
+    AsyncPager as _AsyncPager,
+    HttpCore,
+    RequestOptions,
+    SyncPage as _SyncPage,
+    UnsetType,
+)
 from ..models import *  # noqa: F401,F403 — generated payload types
 
 
@@ -16,7 +23,62 @@ class SpecsResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
-    def get(self, spec_id: SpecId, *, request_options: Optional[RequestOptions] = None) -> Spec:
+    def list(
+        self,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> _SyncPage[Spec]:
+        """List Specs
+
+        Lists the organization's Specs, newest first. Each Project has one Spec.
+
+        GET /specs
+
+        Args:
+            limit: Maximum number of resources to return. Omit for 20; otherwise supply
+                base-10 digits representing an integer from 1 to 100. Empty, malformed,
+                or out-of-range values return 400 input_invalid. List query parameters
+                must appear only once; repeated or unrecognized parameters return 400
+                query_param_invalid.
+            cursor: Opaque cursor from the preceding page's next_cursor. Valid only for
+                the same organization, operation, filters, and ordering that issued it.
+                Omit to start at the first page. Empty or malformed cursors, and
+                cursors issued for different filters, return 400 cursor_invalid; start
+                again from the first page. Repeated cursors return 400
+                query_param_invalid. The page limit may change between requests.
+            project_id: Only the Spec of this Project.
+        """
+        _query = {
+            "limit": limit,
+            "cursor": cursor,
+            "project_id": project_id,
+        }
+        return self._core.paginate(
+            "GET",
+            "/specs",
+            query=_query,
+            idempotent=True,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="specs.list",
+            style="cursor",
+            items_field="data",
+            cursor_param="cursor",
+            next_cursor_field="next_cursor",
+            has_more_field="has_more",
+            limit_param="limit",
+            cast_to=Spec,
+        )
+
+    def get(
+        self,
+        spec_id: SpecId,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SpecResponse:
         """Get a Spec
 
         GET /specs/{spec_id}
@@ -28,9 +90,9 @@ class SpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.get",
-            cast_to=Spec,
+            cast_to=SpecResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecResponse, _response)
 
     def update(
         self,
@@ -43,7 +105,7 @@ class SpecsResource:
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Update a Spec
 
         Resolves the source files before saving the update and records a new Spec Revision when
@@ -110,9 +172,9 @@ class SpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.update",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
     def refresh(
         self,
@@ -120,7 +182,7 @@ class SpecsResource:
         *,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
@@ -152,21 +214,71 @@ class SpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.refresh",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
 
 class AsyncSpecsResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
+    def list(
+        self,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> _AsyncPager[Spec]:
+        """List Specs
+
+        Lists the organization's Specs, newest first. Each Project has one Spec.
+
+        GET /specs
+
+        Args:
+            limit: Maximum number of resources to return. Omit for 20; otherwise supply
+                base-10 digits representing an integer from 1 to 100. Empty, malformed,
+                or out-of-range values return 400 input_invalid. List query parameters
+                must appear only once; repeated or unrecognized parameters return 400
+                query_param_invalid.
+            cursor: Opaque cursor from the preceding page's next_cursor. Valid only for
+                the same organization, operation, filters, and ordering that issued it.
+                Omit to start at the first page. Empty or malformed cursors, and
+                cursors issued for different filters, return 400 cursor_invalid; start
+                again from the first page. Repeated cursors return 400
+                query_param_invalid. The page limit may change between requests.
+            project_id: Only the Spec of this Project.
+        """
+        _query = {
+            "limit": limit,
+            "cursor": cursor,
+            "project_id": project_id,
+        }
+        return self._core.apaginate(
+            "GET",
+            "/specs",
+            query=_query,
+            idempotent=True,
+            security=[{"apiKey":[]}],
+            request_options=request_options,
+            schema_key="specs.list",
+            style="cursor",
+            items_field="data",
+            cursor_param="cursor",
+            next_cursor_field="next_cursor",
+            has_more_field="has_more",
+            limit_param="limit",
+            cast_to=Spec,
+        )
+
     async def get(
         self,
         spec_id: SpecId,
         *,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecResponse:
         """Get a Spec
 
         GET /specs/{spec_id}
@@ -178,9 +290,9 @@ class AsyncSpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.get",
-            cast_to=Spec,
+            cast_to=SpecResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecResponse, _response)
 
     async def update(
         self,
@@ -193,7 +305,7 @@ class AsyncSpecsResource:
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Update a Spec
 
         Resolves the source files before saving the update and records a new Spec Revision when
@@ -260,9 +372,9 @@ class AsyncSpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.update",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
     async def refresh(
         self,
@@ -270,7 +382,7 @@ class AsyncSpecsResource:
         *,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
@@ -302,6 +414,6 @@ class AsyncSpecsResource:
             security=[{"apiKey":[]}],
             request_options=request_options,
             schema_key="specs.refresh",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)

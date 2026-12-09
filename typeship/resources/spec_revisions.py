@@ -23,6 +23,7 @@ class SpecRevisionsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
         spec_id: Optional[SpecId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _SyncPage[SpecRevision]:
@@ -45,11 +46,13 @@ class SpecRevisionsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only revisions in this Project.
             spec_id: Only revisions of this Spec.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
             "spec_id": spec_id,
         }
         return self._core.paginate(
@@ -123,6 +126,7 @@ class AsyncSpecRevisionsResource:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
         spec_id: Optional[SpecId] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _AsyncPager[SpecRevision]:
@@ -145,11 +149,13 @@ class AsyncSpecRevisionsResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
+            project_id: Only revisions in this Project.
             spec_id: Only revisions of this Spec.
         """
         _query = {
             "limit": limit,
             "cursor": cursor,
+            "project_id": project_id,
             "spec_id": spec_id,
         }
         return self._core.apaginate(
