@@ -17,33 +17,35 @@ ProjectId = str
 SpecId = str
 
 
-class RetryTuningResponse(BaseModel):
+class RetryTuning(BaseModel):
     """Retry behavior. Top-level fields adjust every operation; operations maps operationId
     or "METHOD /path" keys to per-operation overrides.
     """
 
     max_retries: Optional[int]
-    # Replaces the default retryable set (408, 429, 500, 502, 503, 504).
     statuses: Optional[List[int]]
+    """Replaces the default retryable set (408, 429, 500, 502, 503, 504)."""
     initial_delay_ms: Optional[int]
     max_delay_ms: Optional[int]
-    # Also retry non-idempotent methods (POST/PATCH).
     retry_non_idempotent: Optional[bool]
-    # Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
-    # operations that do not declare an idempotency key parameter send a new UUID in this header on
-    # each call, reuse it on every retry, and are retried like idempotent operations. Set it only
-    # when the API deduplicates requests on this header; otherwise a retried write can run twice. An
-    # empty string under operations turns it off for that operation.
+    """Also retry non-idempotent methods (POST/PATCH)."""
     idempotency_header: Optional[str]
-    # Shorthand for max_retries 0.
+    """Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
+    operations that do not declare an idempotency key parameter send a new UUID in this
+    header on each call, reuse it on every retry, and are retried like idempotent
+    operations. Set it only when the API deduplicates requests on this header; otherwise a
+    retried write can run twice. An empty string under operations turns it off for that
+    operation.
+    """
     disabled: Optional[bool]
-    operations: Optional[Dict[str, RetryTuningResponse]]
+    """Shorthand for max_retries 0."""
+    operations: Optional[Dict[str, RetryTuning]]
 
 
-class PaginationRuleResponse(BaseModel):
+class PaginationRule(BaseModel):
     style: Optional[Union[Literal["cursor", "cursor_from_last_id", "page", "offset"], str]]
-    # Response field holding the item array.
     items_field: str
+    """Response field holding the item array."""
     cursor_param: Optional[str]
     next_cursor_field: Optional[str]
     has_more_field: Optional[str]
@@ -53,17 +55,14 @@ class PaginationRuleResponse(BaseModel):
     limit_param: Optional[str]
 
 
-RequestId = str
-
-
 SpecRevisionId = str
 
 
 class UrlSpecSourceSettings(BaseModel):
-    # URL fetched for every generation. Format: uri.
-    url: str
-    # Whether Typeship has stored write-only request headers for this URL.
+    href: str
+    """URL fetched for every generation. Format: uri."""
     headers_configured: bool
+    """Whether Typeship has stored write-only request headers for this URL."""
 
 
 class UrlSpecSource(BaseModel):
@@ -77,11 +76,69 @@ RepositoryIdentifier = str
 RepositoryProvider = Union[Literal["github"], str]
 
 
-class RepositorySpecSourceSettings(BaseModel):
+class RepositorySpecSourceIssue(BaseModel):
+    code: Union[
+        Literal[
+            "app_not_installed",
+            "repository_unreachable",
+            "spec_unreadable",
+            "approval_label_missing",
+            "event_failed",
+        ],
+        str,
+    ]
+    """app_not_installed: install or grant the Typeship GitHub App access to the repository.
+    repository_unreachable: Typeship could not reach the repository; retry.
+    spec_unreadable: no readable Spec at path on the default branch.
+    approval_label_missing: create the typeship:breaking-approved label to approve API
+    breaks. event_failed: the last repository event failed.
+    """
+    message: str
+    """Specific customer action or repository setting to inspect."""
+
+
+class Repository(BaseModel):
+    """A repository the GitHub App can reach. Repositories are GitHub's, so they have no
+    Typeship ID; provider and identifier name one.
+    """
+
+    object: Literal["repository"]
     provider: Union[RepositoryProvider, str]
     identifier: RepositoryIdentifier
-    # Repository-relative Spec entrypoint.
+    default_branch: str
+    """The branch GitHub treats as the repository's default."""
+    private: bool
+
+
+class RepositoryDeliveryEvent(BaseModel):
+    event: str
+    """Repository event type."""
+    status: Union[Literal["queued", "running", "completed", "failed", "superseded"], str]
+    """superseded: a newer event for the same repository replaced this one before it
+    finished.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+
+
+class RepositorySpecSourceSettings(BaseModel):
+    """getSpec adds status, issues, and last_event, which it checks with the repository
+    provider on each request. listSpecs omits them.
+    """
+
+    provider: Union[RepositoryProvider, str]
+    identifier: RepositoryIdentifier
     path: str
+    """Repository-relative Spec entrypoint."""
+    status: Optional[Union[Literal["active", "action_required"], str]]
+    """active: Typeship can read the Spec and receive the repository's events.
+    action_required: inspect issues for the correction.
+    """
+    issues: Optional[List[RepositorySpecSourceIssue]]
+    last_event: Optional[RepositoryDeliveryEvent]
+    """Last repository event Typeship received for this repository, if any. A failed event
+    adds an issue.
+    """
 
 
 class RepositorySpecSource(BaseModel):
@@ -92,262 +149,35 @@ class RepositorySpecSource(BaseModel):
 SpecSource = Union[UrlSpecSource, RepositorySpecSource, Dict[str, Any]]
 
 
-class SpecPatchResponse(BaseModel):
+class SpecPatch(BaseModel):
     """A fix applied to the resolved Spec before generation. Paths are JSON Pointers into the
     document. A patch whose target no longer exists is skipped and reported as a warning
     on the generation, never silently.
     """
 
     op: Union[Literal["set", "append", "remove", "rename"], str]
-    # JSON-Pointer-style path. Pattern segments enable bulk fixes: * (any child), ** (any depth),
-    # [key=value] (filter), e.g. /paths/**/parameters/[name=account_id]/schema/type. Renaming a
-    # schema under /components/schemas also rewrites its $refs.
     path: str
-    # set only; the replacement value.
+    """JSON-Pointer-style path. Pattern segments enable bulk fixes: * (any child), ** (any
+    depth), [key=value] (filter), e.g. /paths/**/parameters/[name=account_id]/schema/type.
+    Renaming a schema under /components/schemas also rewrites its $refs.
+    """
     value: Any
-    # rename only; the new key name.
+    """set only; the replacement value."""
     to: Optional[str]
+    """rename only; the new key name."""
     reason: Optional[str]
-
-
-class GraphqlSettingsResponseEnvironmentsItem(BaseModel):
-    name: str
-    # Format: uri.
-    url: str
-
-
-class GraphqlSettingsResponse(BaseModel):
-    """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
-
-    # The URL every request is POSTed to; the generated client's default baseUrl. Defaults to the
-    # URL the schema was fetched from. Without either, baseUrl is a required client option. Format:
-    # uri.
-    endpoint: Optional[str]
-    # Named endpoints (sandbox, production). Each becomes a client environment; the first is the
-    # default unless endpoint is set.
-    environments: Optional[List[GraphqlSettingsResponseEnvironmentsItem]]
-    # How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair APIs
-    # (public key as username, private key as password); basic_api_key sends one API key as the
-    # Basic-auth username with an empty password; api_key sends a header named by api_key_header;
-    # api_key_or_bearer sends a key in api_key_header (Authorization for a raw key) and also accepts
-    # an OAuth access token as Authorization: Bearer; none generates no auth option.
-    auth: Optional[
-        Union[
-            Literal[
-                "bearer",
-                "basic",
-                "basic_api_key",
-                "api_key",
-                "api_key_or_bearer",
-                "none",
-            ],
-            str,
-        ]
-    ]
-    # Header carrying the key when auth is api_key or api_key_or_bearer. Required for those modes;
-    # Typeship does not invent a vendor-specific header name.
-    api_key_header: Optional[str]
-    # The API's name; drives the package and client names ("Acme" gives acme and AcmeClient).
-    # Defaults to a name derived from the endpoint's host.
-    title: Optional[str]
-    # JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped scalars
-    # generate as the language's untyped JSON value and produce a warning. Unmatched keys warn.
-    scalars: Optional[
-        Dict[str, Union[Literal["string", "integer", "number", "boolean", "json"], str]]
-    ]
-    # Object types that report a failure when an operation's union or interface result resolves to
-    # them (errors returned as data). Replaces the default, which is every member whose name ends in
-    # Error when the result can also be something else. An empty array treats no result as a
-    # failure. Names that are not object types in the schema produce a generation warning.
-    error_types: Optional[List[str]]
-    # Page size a paginated connection call sends as first when the caller passes neither first nor
-    # last. Relay servers such as GitHub reject a connection query without one. Ignored for a
-    # connection whose first argument has a schema default.
-    page_size: Optional[int]
-
-
-class DiagnosticSuppressionResponse(BaseModel):
-    rule_id: str
-    # Exact schema coordinate. Omit only to suppress every occurrence of the rule.
-    path: Optional[str]
-    # The reviewed product decision behind this exception.
-    reason: str
-
-
-class DiagnosticPolicyResponse(BaseModel):
-    """Source pull-request enforcement threshold, new-versus-complete baseline, and
-    explicitly reviewed rule or location exceptions.
-    """
-
-    # Severity threshold that fails the API change review check.
-    fail_on: Union[Literal["never", "error", "warning"], str]
-    # Enforce only occurrences introduced by the proposed source change.
-    only_new: bool
-    suppressions: List[DiagnosticSuppressionResponse]
-
-
-class Spec(BaseModel):
-    id: SpecId
-    object: Literal["spec"]
-    project_id: ProjectId
-    source: SpecSource
-    format: Optional[Union[Literal["openapi", "graphql"], str]]
-    patches: List[SpecPatchResponse]
-    graphql: Optional[GraphqlSettingsResponse]
-    diagnostic_policy: DiagnosticPolicyResponse
-    revision_latest_id: Optional[SpecRevisionId]
-    # Format: date-time.
-    created_at: _dt.datetime
-    # Format: date-time.
-    updated_at: _dt.datetime
-    request_id: RequestId
-
-
-class NamingConfigResponse(BaseModel):
-    """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
-    MCP server. Applied after every naming rule, so a chosen name stays the same when the
-    Spec's other names or Typeship's naming rules change. Each language writes a name in
-    its own case: `customers.balance_transactions.list` is
-    `client.customers.balanceTransactions.list()` in TypeScript and
-    `client.customers.balance_transactions.list()` in Python. Keys that match nothing, and
-    names that would give two operations the same method, are reported as generation
-    warnings and leave the derived name in place. In a PATCH, a supplied object replaces
-    the stored one whole.
-    """
-
-    # The resource path and method of each operation, keyed by operationId or "METHOD /path": `{"GET
-    # /v1/customers/{customer}/balance_transactions": "customers.balance_transactions.list"}`.
-    # Missing resources are created.
-    operations: Optional[Dict[str, str]]
-    # New paths for generated resources, keyed by the generated path as the API reference shows it:
-    # `{"chatCompletions": "chat.completions"}`. A resource moves with its sub-resources and keeps
-    # its method names. Applied before operations.
-    resources: Optional[Dict[str, str]]
-    # Model names keyed by the schema's name in components.schemas: `{"customer": "Customer"}`. A
-    # chosen name is used exactly as written in every language.
-    models: Optional[Dict[str, str]]
-    # The client class name, such as `ParcelClient`. Used exactly as written in TypeScript and
-    # Python; Go clients are always named Client.
-    client: Optional[str]
-
-
-class OAuthServerResponse(BaseModel):
-    """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
-    credentials are never accepted here.
-    """
-
-    # Exact authorization-server issuer, including any tenant path. Format: uri.
-    issuer: Optional[str]
-    # Exact metadata URL when it cannot be derived from the issuer. Format: uri.
-    discovery_url: Optional[str]
-    # Authorization endpoint override. Format: uri.
-    authorization_url: Optional[str]
-    # Token endpoint override. Format: uri.
-    token_url: Optional[str]
-    # Device-authorization endpoint override. Format: uri.
-    device_authorization_url: Optional[str]
-    # Default scopes requested during login.
-    scopes: Optional[List[str]]
-    # Default audience included in authorization and token requests.
-    audience: Optional[str]
-    # Protected API resource included in authorization and token requests. Format: uri.
-    resource: Optional[str]
-
-
-class OAuthApplicationResponse(BaseModel):
-    """OAuth application available to generated products. Public clients support interactive
-    login; confidential clients support runtime-supplied machine credentials. Client
-    secrets are never stored.
-    """
-
-    # OAuth client identifier.
-    client_id: str
-    # Interactive login method. Browser login uses Authorization Code with PKCE.
-    login_method: Optional[Union[Literal["browser", "device"], str]]
-    # How a runtime-supplied client secret is sent for machine grants.
-    client_auth_method: Optional[Union[Literal["post", "basic"], str]]
-    # Loopback callback URL for browser login. Format: uri.
-    redirect_uri: Optional[str]
-    # Provider parameter used to request an organization during browser login.
-    organization_parameter: Optional[Union[Literal["organization", "organization_id"], str]]
-
-
-class IdentityVerificationResponse(BaseModel):
-    """Authenticated identity read used to verify a login before it is saved. Operation is
-    auto-detected when omitted or null. At least one of subject_field, account_field, or
-    organization_field must be a non-null JSON Pointer. Null clears an individual mapping
-    while another remains. Set identity_verification itself to null to remove the whole
-    policy.
-    """
-
-    # resource.method of a safe identity read with no required arguments.
-    operation: Optional[str]
-    # JSON Pointer to the stable caller ID in the identity response.
-    subject_field: Optional[str]
-    # JSON Pointer to the customer account ID.
-    account_field: Optional[str]
-    # JSON Pointer to the customer organization ID.
-    organization_field: Optional[str]
-
-
-class AuthenticationEnvironmentResponse(BaseModel):
-    """OAuth application and request-value overrides for one named API environment."""
-
-    oauth_application: Optional[str]
-    scopes: Optional[List[str]]
-    audience: Optional[str]
-    # Format: uri.
-    resource: Optional[str]
-
-
-class AuthenticationConfigResponseCredentialVariablesValueVariant2(BaseModel):
-    username: str
-    password: str
-
-
-class AuthenticationConfigResponse(BaseModel):
-    """Public authentication defaults for generated clients and tools. Stored Projects own
-    the OAuth server, application catalog, and identity policy; one-shot generation
-    accepts the same shape for one run. Runtime credentials and client secrets are never
-    accepted.
-    """
-
-    oauth_server: Optional[OAuthServerResponse]
-    # OAuth applications keyed by a stable name.
-    oauth_applications: Optional[Dict[str, OAuthApplicationResponse]]
-    # Default OAuth application used by generated products.
-    oauth_application: Optional[str]
-    identity_verification: Optional[IdentityVerificationResponse]
-    # Base URL of a custom browser-approval backend implementing the start, status, and revoke
-    # contract. Used only when OAuth is not configured. Format: uri.
-    approval_url: Optional[str]
-    # Authentication selections keyed by generated API environment name.
-    environments: Optional[Dict[str, AuthenticationEnvironmentResponse]]
-    # Environment variables the generated CLI, MCP server, and SDK environment fallbacks read, keyed
-    # by security scheme name. A string names the token or key variable; a Basic scheme takes {
-    # username, password }. Wins over the scheme's x-typeship-env extension. Without either, names
-    # derive from the package and scheme.
-    credential_variables: Optional[
-        Dict[str, Union[str, AuthenticationConfigResponseCredentialVariablesValueVariant2]]
-    ]
-    # Whether a parameter carries the operation's credential, keyed by operationId, "METHOD /path",
-    # or "*" for every operation, then by the parameter's wire name. true leaves the parameter out
-    # of generated signatures, CLI flags, and MCP tool input, because the configured credential
-    # already reaches the API; false keeps it. Wins over the parameter's x-typeship-credential
-    # extension and the generator's inference.
-    credential_parameters: Optional[Dict[str, Dict[str, bool]]]
 
 
 TargetId = str
 
 
-GeneratorKind = Union[Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"], str]
+TargetType = Union[Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"], str]
 
 
 DraftId = str
 
 
-class TargetChecksResponseCustomerItem(BaseModel):
+class TargetChecksCustomerItem(BaseModel):
     name: str
     command: str
 
@@ -361,27 +191,47 @@ GenerationStatus = Union[Literal["queued", "running", "completed", "failed"], st
 GenerationTrigger = Union[Literal["manual", "spec_changed", "config_changed", "preview"], str]
 
 
+class SpecSummary(BaseModel):
+    """What Typeship read from the Spec a Package or Generation was generated from."""
+
+    title: str
+    """The Spec's title, or the configured GraphQL title."""
+    format: Union[Literal["openapi", "graphql"], str]
+    """The Spec's format."""
+    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
+    """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
+    reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
+    """
+    resource_count: int
+    """Resources in the generated package."""
+    schema_count: int
+    """Named schemas in the Spec."""
+
+
 class GenerationWarning(BaseModel):
-    # Stable machine-readable warning code.
     code: str
-    # Human-readable explanation.
+    """Stable machine-readable warning code."""
     message: str
-    # METHOD/path of the affected operation, when applicable.
+    """Human-readable explanation."""
     operation: Optional[str]
+    """METHOD/path of the affected operation, when applicable."""
 
 
 class GenerationCoverage(BaseModel):
-    generated: int
-    omitted: int
-    total: int
-    # METHOD/path identities of operations omitted from the package.
+    generated_count: int
+    """Operations in the package."""
+    omitted_count: int
+    """Operations left out of the package."""
+    total_count: int
+    """Operations in the Spec."""
     omitted_operations: List[str]
-    # Present when a plan or anonymous limit omitted operations.
+    """METHOD/path identities of operations omitted from the package."""
     reason: Optional[Union[Literal["anonymous", "free_plan"], str]]
-    # Sign-up link for anonymous capped runs. Format: uri.
+    """Present when a plan or anonymous limit omitted operations."""
     signup_url: Optional[str]
-    # Upgrade link for capped signed-in runs. Format: uri.
+    """Sign-up link for anonymous capped runs. Format: uri."""
     upgrade_url: Optional[str]
+    """Upgrade link for capped signed-in runs. Format: uri."""
 
 
 ErrorType = Union[
@@ -421,6 +271,7 @@ ErrorCode = Union[
         "organization_required",
         "insufficient_scope",
         "role_insufficient",
+        "credential_unsupported",
         "rate_limit_exceeded",
         "feature_not_available",
         "quota_exceeded",
@@ -430,6 +281,7 @@ ErrorCode = Union[
         "repository_provider_unsupported",
         "repository_disconnected",
         "repository_unavailable",
+        "origin_unreachable",
         "target_busy",
         "targets_inactive",
         "no_draft",
@@ -447,7 +299,7 @@ ErrorCode = Union[
         "publication_failed",
         "delivery_conflict",
         "delivery_exists",
-        "resource_has_dependencies",
+        "relay_session_full",
         "customization_conflict",
         "checks_failed",
         "draft_title_invalid",
@@ -472,25 +324,28 @@ class DomainError(BaseModel):
     type: Union[ErrorType, str]
     code: Union[ErrorCode, str]
     phase: Union[FailurePhase, str]
-    # The affected Target when an operation reports failures for multiple Targets.
     target_id: Optional[TargetId]
-    # JSON Pointer to the invalid field within the request part named by in. When in is omitted, the
-    # pointer refers to the request body. Header pointers use lowercase header names, such as
-    # /idempotency-key.
+    """The affected Target when an operation reports failures for multiple Targets."""
     field: Optional[str]
-    # Request part containing field. Query-parameter errors use query; header errors use header.
-    # Body errors use body or omit in.
+    """JSON Pointer to the invalid field within the request part named by in. When in is
+    omitted, the pointer refers to the request body. Header pointers use lowercase header
+    names, such as /idempotency-key.
+    """
     in_: Optional[Union[Literal["body", "query", "header"], str]]
-    # Human-readable explanation. Its wording may change.
+    """Request part containing field. Query-parameter errors use query; header errors use
+    header. Body errors use body or omit in.
+    """
     message: str
-    # Whether another attempt can succeed without correcting the inputs. For a recorded failure,
-    # start generation or publishing again; retrieving the resource or replaying an idempotency key
-    # does not start another attempt.
+    """Human-readable explanation. Its wording may change."""
     retryable: bool
-    # Stable, concise recovery instruction suitable for a person or agent.
+    """Whether another attempt can succeed without correcting the inputs. For a recorded
+    failure, start generation or publishing again; retrieving the resource or replaying an
+    idempotency key does not start another attempt.
+    """
     suggested_action: str
-    # Documentation for this class of error. Format: uri.
+    """Stable, concise recovery instruction suitable for a person or agent."""
     docs_url: str
+    """Documentation for this class of error. Format: uri."""
 
 
 class Generation(BaseModel):
@@ -501,24 +356,34 @@ class Generation(BaseModel):
     status: Union[GenerationStatus, str]
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
-    type: Union[GeneratorKind, str]
-    # Package name; null until known.
+    type: Union[TargetType, str]
     name: Optional[str]
-    # Package version; null until known.
+    """Package name; null until known."""
+    client_name: Optional[str]
+    """The class or constructor a customer imports from the generated package; null until
+    generation has finished.
+    """
     version: Optional[str]
+    """Package version; null until known."""
+    spec: Optional[SpecSummary]
+    """What Typeship read from the Spec Revision; null until generation has finished."""
     warnings: List[GenerationWarning]
-    # Operation coverage; null until generation has finished.
     coverage: Optional[GenerationCoverage]
-    # Generated package files. List them with listGenerationFiles.
+    """Operation coverage; null until generation has finished."""
     file_count: int
+    """Generated package files. List them with listGenerationFiles."""
     errors: List[DomainError]
-    # Milliseconds from the start of the run until it completed or failed; null while queued or
-    # running.
     runtime_ms: Optional[int]
-    # Format: date-time.
+    """Milliseconds from the start of the run until it completed or failed; null while queued
+    or running.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
+
+
+GitSha = str
 
 
 ReleaseId = str
@@ -528,16 +393,19 @@ class PackageCheck(BaseModel):
     name: str
     source: Union[Literal["typeship", "customer", "repository", "compatibility"], str]
     required: bool
-    status: Union[Literal["pending", "passed", "failed", "not_assessed"], str]
+    status: Union[Literal["queued", "passed", "failed", "not_assessed"], str]
+    """queued: the check has not reported for commit_sha yet. passed and failed: its result.
+    not_assessed: it cannot run until the Draft is generated.
+    """
     reason: str
-    commit_sha: str
-    # Format: uri.
+    commit_sha: GitSha
     url: Optional[str]
-    # Format: date-time.
+    """Format: uri."""
     observed_at: Optional[_dt.datetime]
+    """Format: date-time."""
 
 
-DraftStatus = Union[Literal["idle", "working", "action_required", "ready", "merged"], str]
+DraftStatus = Union[Literal["idle", "running", "action_required", "ready", "merged"], str]
 
 
 DraftActionReason = Union[
@@ -555,23 +423,12 @@ DraftActionReason = Union[
 class DraftCompatibility(BaseModel):
     """Comparison of the Draft's head_sha with the latest release."""
 
-    # API surface comparison. unknown means analysis is unavailable.
     api: Union[Literal["compatible", "breaking", "unknown"], str]
-    # Package and supported SDK source comparison. unknown means analysis is incomplete or
-    # unavailable.
+    """API surface comparison. unknown means analysis is unavailable."""
     package: Union[Literal["compatible", "breaking", "unknown"], str]
-
-
-class DraftVersion(BaseModel):
-    """How version_next relates to the assessed change."""
-
-    # Minimum assessed version bump. Approval never waives an insufficient bump. Null when no bump
-    # has been determined.
-    bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
-    # Whether version_next satisfies the assessed change. Null when no verdict is available.
-    correct: Optional[bool]
-    # Latest release version used for the comparison. Null before the first release.
-    previous: Optional[str]
+    """Package and supported SDK source comparison. unknown means analysis is incomplete or
+    unavailable.
+    """
 
 
 class ErrorDetail(BaseModel):
@@ -582,55 +439,82 @@ class ErrorDetail(BaseModel):
     type: Union[ErrorType, str]
     code: Union[ErrorCode, str]
     phase: Optional[Union[FailurePhase, str]]
-    # The affected Target when an operation reports failures for multiple Targets.
     target_id: Optional[TargetId]
-    # JSON Pointer to the invalid field within the request part named by in. When in is omitted, the
-    # pointer refers to the request body. Header pointers use lowercase header names, such as
-    # /idempotency-key.
+    """The affected Target when an operation reports failures for multiple Targets."""
     field: Optional[str]
-    # Request part containing field. Query-parameter errors use query; header errors use header.
-    # Body errors use body or omit in.
+    """JSON Pointer to the invalid field within the request part named by in. When in is
+    omitted, the pointer refers to the request body. Header pointers use lowercase header
+    names, such as /idempotency-key.
+    """
     in_: Optional[Union[Literal["body", "query", "header"], str]]
-    # Human-readable explanation. Its wording may change.
+    """Request part containing field. Query-parameter errors use query; header errors use
+    header. Body errors use body or omit in.
+    """
     message: str
-    # Whether another attempt can succeed without correcting the inputs. For a recorded failure,
-    # start generation or publishing again; retrieving the resource or replaying an idempotency key
-    # does not start another attempt.
+    """Human-readable explanation. Its wording may change."""
     retryable: bool
-    # Stable, concise recovery instruction suitable for a person or agent.
+    """Whether another attempt can succeed without correcting the inputs. For a recorded
+    failure, start generation or publishing again; retrieving the resource or replaying an
+    idempotency key does not start another attempt.
+    """
     suggested_action: str
-    # Documentation for this class of error. Format: uri.
+    """Stable, concise recovery instruction suitable for a person or agent."""
     docs_url: str
+    """Documentation for this class of error. Format: uri."""
 
 
 class DraftChanges(BaseModel):
-    # Cumulative changelog against the latest release.
     changelog: Optional[str]
+    """Cumulative changelog against the latest release. Present only with include=changelog
+    on getDraft.
+    """
     breaking_count: Optional[int]
 
 
 class DraftPullRequestVariant1(BaseModel):
-    # Format: uri.
     url: str
+    """Format: uri."""
     number: int
 
 
-class DraftConflicts(BaseModel):
-    # Conflicts in the current merge stage.
-    total: int
-    # Conflicts with a saved decision for head_sha.
-    decided: int
+class DraftCustomization(BaseModel):
+    status: Union[
+        Literal["running", "action_required", "failed", "ready", "superseded", "merged"],
+        str,
+    ]
+    """running: Typeship is checking the combined code. action_required: files need a
+    decision; list them with listDraftFiles filter=conflicted. failed: a required check
+    failed on the combined code. ready: the combined code passed its checks. superseded:
+    newer code replaced this combination. merged: the combined code merged.
+    """
+    conflict_stage: Optional[Union[Literal["draft_recovery", "default_sync", "generation"], str]]
+    """Where the conflicts come from. draft_recovery: edits from a Draft whose branch was
+    rebased, reset, or deleted. default_sync: commits on the default branch. generation:
+    newly generated files. Null when there is no conflict.
+    """
+    resolution_reused_count: int
+    """Conflicts settled by reusing an earlier decision for the same change."""
+    package_hash: Optional[str]
+    """SHA-256 of the combined package contents; null until the combination finishes."""
+    commit_default: GitSha
+    """Default-branch commit the combination started from."""
+    commit_draft: Optional[GitSha]
+    """Earlier Draft commit whose edits were carried forward; null when there was none."""
+    commit_checked: Optional[GitSha]
+    """Commit holding the combined code that checks ran on; null until it is written."""
+    baseline_available: bool
+    """False on a first Draft that has no earlier merged code to compare with."""
 
 
 class DraftHistoryRecovery(BaseModel):
     """The approval inputs for a default-branch history rewrite."""
 
-    # Rewritten default-branch commit. Send it as expected_default_sha.
-    default_sha: str
-    # Draft commit Typeship last observed. Send it as expected_head_sha.
-    head_sha: Optional[str]
-    # Existing Draft branch that stays available after recovery opens a new Draft.
+    default_sha: GitSha
+    """Rewritten default-branch commit. Send it as expected_default_sha."""
+    head_sha: Optional[GitSha]
+    """Draft commit Typeship last observed. Send it as expected_head_sha."""
     preserved_branch: Optional[str]
+    """Existing Draft branch that stays available after recovery opens a new Draft."""
 
 
 DeliveryId = str
@@ -658,17 +542,8 @@ class RepositoryDeliveryIssue(BaseModel):
         ],
         str,
     ]
-    # Specific customer action or repository setting to inspect.
     message: str
-
-
-class RepositoryDeliveryEvent(BaseModel):
-    # Repository event type.
-    event: str
-    # superseded: a newer event for the same repository replaced this one before it finished.
-    status: Union[Literal["queued", "running", "completed", "failed", "superseded"], str]
-    # Format: date-time.
-    created_at: _dt.datetime
+    """Specific customer action or repository setting to inspect."""
 
 
 class RepositoryDelivery(BaseModel):
@@ -676,25 +551,29 @@ class RepositoryDelivery(BaseModel):
     object: Literal["delivery"]
     target_id: TargetId
     type: Literal["repository"]
-    # active: the repository accepts generated changes. action_required: inspect issues for the
-    # correction. disabled: the Target is disabled and receives no changes.
     status: Union[Literal["active", "action_required", "disabled"], str]
+    """active: the repository accepts generated changes. action_required: inspect issues for
+    the correction. disabled: the Target is disabled and receives no changes.
+    """
     repository: RepositoryDeliverySettings
     issues: List[RepositoryDeliveryIssue]
-    # Repository check names Typeship expects before accepting a Draft.
     required_checks: List[str]
-    # Last observed repository event relevant to this Delivery, if available. A failed event adds an
-    # actionable issue.
+    """Repository check names Typeship expects before accepting a Draft."""
     last_event: Optional[RepositoryDeliveryEvent]
-    # Format: date-time.
+    """Last observed repository event relevant to this Delivery, if available. A failed event
+    adds an actionable issue.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
 
 
 class HostedMcpDeliverySettings(BaseModel):
-    # Hosted MCP endpoint for this Target, or null while it is being provisioned. Format: uri.
     url: Optional[str]
+    """Hosted MCP endpoint for this Target, or null while it is being provisioned. Format:
+    uri.
+    """
 
 
 class HostedMcpDelivery(BaseModel):
@@ -702,31 +581,35 @@ class HostedMcpDelivery(BaseModel):
     object: Literal["delivery"]
     target_id: TargetId
     type: Literal["hosted_mcp"]
-    # active: the endpoint serves the Target's latest accepted package. disabled: the Target is
-    # disabled and the endpoint is paused.
     status: Union[Literal["active", "disabled"], str]
+    """active: the endpoint serves the Target's latest accepted package. disabled: the Target
+    is disabled and the endpoint is paused.
+    """
     hosted_mcp: HostedMcpDeliverySettings
-    # Format: date-time.
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
 
 
 Delivery = Union[RepositoryDelivery, HostedMcpDelivery, Dict[str, Any]]
 
 
-class RepositoryReferenceResponse(BaseModel):
+class RepositoryReference(BaseModel):
     provider: Union[RepositoryProvider, str]
     identifier: RepositoryIdentifier
 
 
 class CompatibilityApproval(BaseModel):
-    source: Union[Literal["source_pr", "draft_pr"], str]
+    source: Union[Literal["source_pull_request", "draft_pull_request"], str]
+    """Where the approval was given: the pull request that changed the Spec source, or the
+    Draft pull request.
+    """
     reason: str
     approved_by: str
-    approved_sha: str
-    # Format: date-time.
+    approved_sha: GitSha
     approved_at: _dt.datetime
+    """Format: date-time."""
 
 
 class Publication(BaseModel):
@@ -734,32 +617,35 @@ class Publication(BaseModel):
     Release.
     """
 
-    # Where the release is published. github is the repository's GitHub Release; the others are
-    # package registries.
     type: Union[Literal["github", "npm", "pypi", "go", "mcp"], str]
-    # queued: the repository workflow has not started this destination; get the Publication or its
-    # Release again. running: the workflow is publishing; get it again. completed: the package is
-    # published at registry_url. failed: read errors, correct the cause, then retry the Release.
-    # Lifecycle events are publication.running, publication.completed, and publication.failed.
+    """Where the release is published. github is the repository's GitHub Release; the others
+    are package registries.
+    """
     status: Union[Literal["queued", "running", "completed", "failed"], str]
+    """queued: the repository workflow has not started this destination; get the Publication
+    or its Release again. running: the workflow is publishing; get it again. completed:
+    the package is published at registry_url. failed: read errors, correct the cause, then
+    retry the Release. Lifecycle events are publication.running, publication.completed,
+    and publication.failed.
+    """
     attempt: int
-    # Format: uri.
     run_url: Optional[str]
-    # Format: uri.
+    """Format: uri."""
     registry_url: Optional[str]
+    """Format: uri."""
     artifact_digest: Optional[str]
-    # Recorded failures. Empty when this resource has no recorded failure.
     errors: List[DomainError]
-    # Format: date-time.
+    """Recorded failures. Empty when this resource has no recorded failure."""
     started_at: Optional[_dt.datetime]
-    # Format: date-time.
+    """Format: date-time."""
     finished_at: Optional[_dt.datetime]
-    # Milliseconds from started_at to finished_at; null until the attempt finishes.
+    """Format: date-time."""
     runtime_ms: Optional[int]
-    # Format: date-time.
+    """Milliseconds from started_at to finished_at; null until the attempt finishes."""
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
 
 
 class ReleaseImportProvenance(BaseModel):
@@ -767,46 +653,49 @@ class ReleaseImportProvenance(BaseModel):
     and its artifact digest. Null for a Release created by Typeship.
     """
 
-    # Git tag to compare with the repository release, if available.
     tag: Optional[str]
-    # Published package page to inspect, if available. Format: uri.
+    """Git tag to compare with the repository release, if available."""
     registry_url: Optional[str]
-    # Published artifact digest to compare with registry metadata, if available.
+    """Published package page to inspect, if available. Format: uri."""
     artifact_digest: Optional[str]
-    # When Typeship recorded the adopted package. Format: date-time.
+    """Published artifact digest to compare with registry metadata, if available."""
     imported_at: Optional[_dt.datetime]
+    """When Typeship recorded the adopted package. Format: date-time."""
 
 
 class Release(BaseModel):
     id: ReleaseId
     object: Literal["release"]
     target_id: TargetId
-    # Null only for a verified release imported during package adoption.
     generation_id: Optional[GenerationId]
+    """Null only for a verified release imported during package adoption."""
     origin: Union[Literal["typeship", "imported"], str]
-    # Immutable package version released from this Target.
     version: str
-    # The Target's release_channel when this version was released.
+    """Immutable package version released from this Target."""
     release_channel: Union[Literal["stable", "prerelease"], str]
-    repository: Optional[RepositoryReferenceResponse]
+    """The Target's release_channel when this version was released."""
+    repository: Optional[RepositoryReference]
     spec_revision_id: Optional[SpecRevisionId]
-    # Git commit containing the accepted package. Compare it with the Delivery repository history or
-    # checked-out commit.
-    commit_sha: str
+    commit_sha: GitSha
+    """Git commit containing the accepted package. Compare it with the Delivery repository
+    history or checked-out commit.
+    """
     checks: List[PackageCheck]
     approvals: List[CompatibilityApproval]
-    # For an adopted Release, compare the tag and registry URL with the published package and its
-    # artifact digest. Null for a Release created by Typeship.
     import_provenance: Optional[ReleaseImportProvenance]
-    # One entry per destination Typeship has attempted to publish. Empty when publishing is off for
-    # the Target's repository Delivery.
+    """For an adopted Release, compare the tag and registry URL with the published package
+    and its artifact digest. Null for a Release created by Typeship.
+    """
     publications: List[Publication]
-    # Format: date-time.
+    """One entry per destination Typeship has attempted to publish. Empty when publishing is
+    off for the Target's repository Delivery.
+    """
     created_at: _dt.datetime
-    # When a Publication of this release last changed. The version, commit, and checks never change
-    # after the release is created. Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
-    request_id: Optional[RequestId]
+    """When a Publication of this release last changed. The version, commit, and checks never
+    change after the release is created. Format: date-time.
+    """
 
 
 class Draft(BaseModel):
@@ -820,46 +709,77 @@ class Draft(BaseModel):
     target_id: TargetId
     project_id: ProjectId
     status: Union[DraftStatus, str]
-    # Present and required when status is action_required; absent otherwise.
     reason: Optional[Union[DraftActionReason, str]]
-    # Next version for this Draft, or null before a version is selected.
+    """Present and required when status is action_required; absent otherwise."""
     version_next: Optional[str]
-    # Where version_next was selected; null once the Draft merged.
+    """Next version for this Draft, or null before a version is selected."""
     version_source: Optional[Union[Literal["automatic", "console", "api", "github"], str]]
-    # Null until the Draft has a generated change, and on a merged Draft.
+    """Where version_next was selected; null once the Draft merged."""
     compatibility: Optional[DraftCompatibility]
-    # Null until the Draft has a generated change, and on a merged Draft.
-    version: Optional[DraftVersion]
-    # What blocks the Draft, one entry per finding, each with a code and suggested_action. Empty
-    # unless status is action_required.
+    """Null until the Draft has a generated change, and on a merged Draft."""
+    version_previous: Optional[str]
+    """Latest release version that version_next is compared with. Null before the first
+    release, until the Draft has a generated change, and on a merged Draft.
+    """
+    version_bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
+    """Minimum assessed version bump. Approval never waives an insufficient bump. Null when
+    no bump has been determined, and on a merged Draft.
+    """
+    version_correct: Optional[bool]
+    """Whether version_next satisfies the assessed change. Null when no verdict is available,
+    and on a merged Draft.
+    """
     errors: List[ErrorDetail]
+    """What blocks the Draft, one entry per finding, each with a code and suggested_action.
+    Empty unless status is action_required.
+    """
     changes: Optional[DraftChanges]
-    # Draft commit that compatibility, version, checks, and conflicts describe. Send it as
-    # expected_head_sha when resolving or discarding.
-    head_sha: Optional[str]
-    # The Draft pull request in the destination repository, or null before one is opened.
+    head_sha: Optional[GitSha]
+    """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
+    expected_head_sha when resolving or discarding.
+    """
     pull_request: Optional[DraftPullRequestVariant1]
-    # Generation whose package this Draft contains.
+    """The Draft pull request in the destination repository, or null before one is opened."""
     generation_id: Optional[GenerationId]
-    # Release this Draft created when it merged; null while open, or when a merge changed only tests
-    # or checks.
+    """Generation whose package this Draft contains."""
     release_id: Optional[ReleaseId]
-    # When the Draft opened. Format: date-time.
+    """Release this Draft created when it merged; null while open, or when a merge changed
+    only tests or checks.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """When the Draft opened. Format: date-time."""
     updated_at: _dt.datetime
-    # Conflict counts for the current merge stage; null when the Draft has no conflicts.
-    conflicts: Optional[DraftConflicts]
-    # Files where the Draft differs from the last accepted package; null until the Draft is
-    # integrated.
-    customized_files: Optional[int]
-    # Present only while status is action_required and reason is history_rewritten.
+    """Format: date-time."""
+    conflict_count: int
+    """Conflicts in the current merge stage; 0 when the Draft has none."""
+    conflict_decided_count: int
+    """Conflicts with a saved decision for head_sha. Typeship continues once it equals
+    conflict_count.
+    """
+    customized_file_count: Optional[int]
+    """Files where the Draft differs from the last accepted package; null until the Draft is
+    integrated.
+    """
+    summary: Optional[str]
+    """One sentence on where the Draft stands, the same text as the pull request's release
+    readiness check. Null while status is running, before the Draft has a generated
+    change, and on a merged Draft.
+    """
+    release_required: bool
+    """Whether merging creates a Release. False when the Draft changes only tests or checks."""
+    customization: Optional[DraftCustomization]
+    """How Typeship combined repository edits with the latest generated code for this Target.
+    Null before the Target's first combination, for a Target without a repository, and on
+    a merged Draft.
+    """
     history_recovery: Optional[DraftHistoryRecovery]
-    request_id: Optional[RequestId]
+    """Present only with include=history_recovery on getDraft. Null unless status is
+    action_required and reason is history_rewritten.
+    """
     checks: List[PackageCheck]
 
 
-class TargetChecksResponse(BaseModel):
+class TargetChecks(BaseModel):
     """Required checks run against the code in the Draft. Generated checks and customer
     commands share one reproducible workflow; repository_required names existing
     repository checks. Supplying checks replaces all settings. Omitted generated restores
@@ -870,185 +790,205 @@ class TargetChecksResponse(BaseModel):
 
     generated: Optional[List[Union[Literal["build", "package", "public_entrypoint"], str]]]
     repository_required: Optional[List[str]]
-    customer: Optional[List[TargetChecksResponseCustomerItem]]
+    customer: Optional[List[TargetChecksCustomerItem]]
 
 
-class McpBehaviorResponseAccess(BaseModel):
+class McpBehaviorAccess(BaseModel):
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
     """
 
-    # Exact issuer allowed to sign MCP connection tokens. Format: uri.
     issuer: str
-    # Canonical public URL of the self-hosted MCP endpoint that connection tokens must target.
-    # Format: uri.
+    """Exact issuer allowed to sign MCP connection tokens. Format: uri."""
     resource: str
-    # Public signing-key endpoint. Omit to discover it from the issuer. Format: uri.
+    """Canonical public URL of the self-hosted MCP endpoint that connection tokens must
+    target. Format: uri.
+    """
     jwks_url: Optional[str]
-    # Minimum scopes required to connect to the self-hosted MCP server.
+    """Public signing-key endpoint. Omit to discover it from the issuer. Format: uri."""
     scopes: Optional[List[str]]
+    """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class McpBehaviorResponseReferenceResolversValueValueVariant2(BaseModel):
-    # OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list operation.
+class ReferenceResolver(BaseModel):
+    """Resolves a name to an ID by matching item fields from one read collection operation."""
+
     via: str
-    # Item fields compared exactly and case-insensitively, such as name, slug, key, or email.
+    """OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list
+    operation.
+    """
     match: List[str]
-    # Item field substituted into the requested argument. Defaults to id.
+    """Item fields compared exactly and case-insensitively, such as name, slug, key, or
+    email.
+    """
     id: Optional[str]
+    """Item field substituted into the requested argument. Defaults to id."""
 
 
-class McpBehaviorResponse(BaseModel):
+class McpBehavior(BaseModel):
     """How generated MCP servers and the Typeship-hosted endpoint behave. Part of Config."""
 
-    # Stable official MCP registry name, independent of the server runtime.
     registry_name: Optional[str]
-    # Authorization for callers connecting to a generated MCP server deployed over HTTP. The hosting
-    # application resolves upstream API credentials separately at runtime. This setting does not
-    # apply to the Typeship-hosted endpoint.
-    access: Optional[McpBehaviorResponseAccess]
-    # MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so
-    # large APIs don't flood an agent's context window. Auto considers the serialized tool schemas,
-    # switching near 10k tokens or above 100 operations.
+    """Stable official MCP registry name, independent of the server runtime."""
+    access: Optional[McpBehaviorAccess]
+    """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
+    hosting application resolves upstream API credentials separately at runtime. This
+    setting does not apply to the Typeship-hosted endpoint.
+    """
     tool_mode: Optional[Union[Literal["auto", "operations", "meta"], str]]
-    # Guidance appended to the MCP server's instructions, which agents read once when they connect
-    # (server/discover): what to call first, conventions the spec does not state, what not to do.
-    # Carried by the package's server and the hosted endpoint alike.
+    """MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and
+    execute so large APIs don't flood an agent's context window. Auto considers the
+    serialized tool schemas, switching near 10k tokens or above 100 operations.
+    """
     instructions: Optional[str]
-    # Hand-written MCP tool descriptions keyed by operationId or "METHOD /path". Each replaces the
-    # text typeship derives for that operation (summary, first sentence, method and path,
-    # deprecation and auth notes). For flows the spec cannot describe, such as a multi-step upload.
-    # Keys that match no operation are reported as generation warnings.
+    """Guidance appended to the MCP server's instructions, which agents read once when they
+    connect (server/discover): what to call first, conventions the spec does not state,
+    what not to do. Carried by the package's server and the hosted endpoint alike.
+    """
     tool_descriptions: Optional[Dict[str, str]]
-    # Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD /path",
-    # then by its wire argument name. A resolver names one read collection operation plus 1-4 item
-    # fields to match case-insensitively; false opts that argument out of strict inference.
+    """Hand-written MCP tool descriptions keyed by operationId or "METHOD /path". Each
+    replaces the text typeship derives for that operation (summary, first sentence, method
+    and path, deprecation and auth notes). For flows the spec cannot describe, such as a
+    multi-step upload. Keys that match no operation are reported as generation warnings.
+    """
     reference_resolvers: Optional[
-        Dict[
-            str,
-            Dict[
-                str,
-                Union[
-                    Union[Literal[False], str],
-                    McpBehaviorResponseReferenceResolversValueValueVariant2,
-                ],
-            ],
-        ]
+        Dict[str, Dict[str, Union[Union[Literal[False], str], ReferenceResolver]]]
     ]
+    """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
+    /path", then by its wire argument name. A resolver names one read collection operation
+    plus 1-4 item fields to match case-insensitively; false opts that argument out of
+    strict inference.
+    """
 
 
-class ReadmeBehaviorResponse(BaseModel):
+class ReadmeBehavior(BaseModel):
     """Generated README behavior. Part of Config."""
 
-    # operationId or "METHOD /path" to feature as the README's first API call. It must be present in
-    # the generated package and callable with no required input beyond path placeholders. Missing or
-    # unsuitable choices produce a warning and use the automatic example.
     quickstart_operation: Optional[str]
+    """operationId or "METHOD /path" to feature as the README's first API call. It must be
+    present in the generated package and callable with no required input beyond path
+    placeholders. Missing or unsuitable choices produce a warning and use the automatic
+    example.
+    """
 
 
-class PackageBehaviorResponse(BaseModel):
+class PackageBehavior(BaseModel):
     """Published-package metadata the API spec does not own. Repository is derived from each
     destination.
     """
 
-    # The API's name as generated READMEs, AGENTS.md, package descriptions, and help text show it,
-    # such as "Parcel" for a Spec titled "Parcel - Public API". Display only: package, client, and
-    # command names still come from the Spec. Defaults to the Spec title with common noise removed
-    # ("Parcel - API" shows as Parcel).
     title: Optional[str]
-    # Homepage written into registry metadata.
+    """The API's name as generated READMEs, AGENTS.md, package descriptions, and help text
+    show it, such as "Parcel" for a Spec titled "Parcel - Public API". Display only:
+    package, client, and command names still come from the Spec. Defaults to the Spec
+    title with common noise removed ("Parcel - API" shows as Parcel).
+    """
     homepage: Optional[str]
-    # SPDX identifier written into registry metadata. Defaults to info.license.
+    """Homepage written into registry metadata."""
     license: Optional[str]
-    # Exact LICENSE file contents. Supply this for licences the engine does not build in; MIT is
-    # built in when copyright is also set.
+    """SPDX identifier written into registry metadata. Defaults to info.license."""
     license_text: Optional[str]
-    # Copyright line used in generated license files.
+    """Exact LICENSE file contents. Supply this for licences the engine does not build in;
+    MIT is built in when copyright is also set.
+    """
     copyright: Optional[str]
-    # Go identifier when the destination repository name is unsuitable.
+    """Copyright line used in generated license files."""
     go_package_name: Optional[str]
+    """Go identifier when the destination repository name is unsuitable."""
 
 
-class TargetAuthenticationEnvironmentResponse(BaseModel):
+class TargetAuthenticationEnvironment(BaseModel):
     oauth_application: Optional[str]
 
 
-class TargetAuthenticationConfigResponse(BaseModel):
+class TargetAuthenticationConfig(BaseModel):
     """Selects a Project OAuth application for one Target. OAuth server metadata,
     applications, and identity policy remain Project-owned.
     """
 
-    # Project OAuth application to use. Omit to inherit the Project default.
     oauth_application: Optional[str]
-    # Project OAuth application selections keyed by API environment.
-    environments: Optional[Dict[str, TargetAuthenticationEnvironmentResponse]]
+    """Project OAuth application to use. Omit to inherit the Project default."""
+    environments: Optional[Dict[str, TargetAuthenticationEnvironment]]
+    """Project OAuth application selections keyed by API environment."""
 
 
-class TargetCliBehaviorResponse(BaseModel):
+class TargetCliBehavior(BaseModel):
     """How the generated CLI behaves. Part of Config."""
 
-    # Command users run, independent of how the CLI is distributed.
     command_name: Optional[str]
-    # Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports UTF-8
-    # Markdown, plain text, and static HTML; embedded credentials are not allowed. Omit or clear to
-    # disable, then regenerate.
+    """Command users run, independent of how the CLI is distributed."""
     changelog_url: Optional[str]
-    # Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a prefilled
-    # title and environment details.
+    """Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports
+    UTF-8 Markdown, plain text, and static HTML; embedded credentials are not allowed.
+    Omit or clear to disable, then regenerate.
+    """
     support_url: Optional[str]
-    # Fallback MCP endpoint used by the generated CLI when the Project has no Typeship-hosted MCP
-    # endpoint. A hosted endpoint takes precedence over this URL.
+    """Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a
+    prefilled title and environment details.
+    """
     mcp_url: Optional[str]
-    # Repository in owner/name format that the generated CLI's init command offers for skill
-    # installation.
+    """Fallback MCP endpoint used by the generated CLI when the Project has no
+    Typeship-hosted MCP endpoint. A hosted endpoint takes precedence over this URL.
+    """
     skills_repo: Optional[str]
-    # Enable webhook relay sessions for this CLI Target. Requires Pro. Turning it off prevents new
-    # sessions.
+    """Repository in owner/name format that the generated CLI's init command offers for skill
+    installation.
+    """
     relay: Optional[bool]
-    # Also generate unit tests for the helper code a CLI shares, such as raw API path checks, saved
-    # credentials, and MCP client configuration. Applies to cli Targets. Off by default; tests for
-    # the generated commands are always included.
+    """Enable webhook relay sessions for this CLI Target. Requires Pro. Turning it off
+    prevents new sessions.
+    """
     unit_tests: Optional[bool]
+    """Also generate unit tests for the helper code a CLI shares, such as raw API path
+    checks, saved credentials, and MCP client configuration. Applies to cli Targets. Off
+    by default; tests for the generated commands are always included.
+    """
 
 
-class TargetConfigResponse(BaseModel):
+class TargetConfig(BaseModel):
     """Target-specific generation and delivery overrides. Authentication may only select a
     Project-owned OAuth application. OAuth server metadata, applications, and identity
     policy remain Project-owned. Self-hosted MCP access may be overridden for a
     Target-specific deployment.
     """
 
-    # Wire names of query/header parameters that become settable once on the generated client and
-    # auto-apply to every operation that accepts them; per-call values win. Names that match nothing
-    # are reported as generation warnings.
     globals: Optional[List[str]]
-    # Generate only matching operations: tag names, or path globs such as `/zones/**` (`*` is one
-    # path segment, `**` any number), optionally after an HTTP method (`DELETE /zones/*`). Applied
-    # before the Spec size limit, with components nothing references any more removed, so a one-shot
-    # run can generate part of a Spec up to 64 MB. Selectors that match nothing are reported as
-    # generation warnings.
+    """Wire names of query/header parameters that become settable once on the generated
+    client and auto-apply to every operation that accepts them; per-call values win. Names
+    that match nothing are reported as generation warnings.
+    """
     include: Optional[List[str]]
-    # Leave out matching operations (tag names or path globs, as for `include`). Wins over
-    # `include`.
+    """Generate only matching operations: tag names, or path globs such as `/zones/**` (`*`
+    is one path segment, `**` any number), optionally after an HTTP method (`DELETE
+    /zones/*`). Applied before the Spec size limit, with components nothing references any
+    more removed, so a one-shot run can generate part of a Spec up to 64 MB. Selectors
+    that match nothing are reported as generation warnings.
+    """
     exclude: Optional[List[str]]
-    retries: Optional[RetryTuningResponse]
-    # Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched keys are
-    # reported as generation warnings.
-    pagination: Optional[Dict[str, Union[PaginationRuleResponse, bool]]]
-    naming: Optional[NamingConfigResponse]
-    auth: Optional[TargetAuthenticationConfigResponse]
-    cli: Optional[TargetCliBehaviorResponse]
-    mcp: Optional[McpBehaviorResponse]
-    readme: Optional[ReadmeBehaviorResponse]
-    package: Optional[PackageBehaviorResponse]
-    # The API's documentation site. Read through its llms.txt by the generated CLI's docs command,
-    # the MCP server's docs tools, and the package's AGENTS.md. Defaults to the Spec's externalDocs
-    # URL. Format: uri.
+    """Leave out matching operations (tag names or path globs, as for `include`). Wins over
+    `include`.
+    """
+    retries: Optional[RetryTuning]
+    pagination: Optional[Dict[str, Union[PaginationRule, bool]]]
+    """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
+    keys are reported as generation warnings.
+    """
+    naming: Optional[NamingConfig]
+    auth: Optional[TargetAuthenticationConfig]
+    cli: Optional[TargetCliBehavior]
+    mcp: Optional[McpBehavior]
+    readme: Optional[ReadmeBehavior]
+    package: Optional[PackageBehavior]
     docs_url: Optional[str]
-    # Exact llms.txt URL when the documentation site does not publish it at docs_url + /llms.txt.
-    # Format: uri.
+    """The API's documentation site. Read through its llms.txt by the generated CLI's docs
+    command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
+    Spec's externalDocs URL. Format: uri.
+    """
     docs_index_url: Optional[str]
+    """Exact llms.txt URL when the documentation site does not publish it at docs_url +
+    /llms.txt. Format: uri.
+    """
 
 
 class Target(BaseModel):
@@ -1061,25 +1001,26 @@ class Target(BaseModel):
     project_id: ProjectId
     spec_id: SpecId
     name: str
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     status: Union[Literal["active", "disabled"], str]
     release_channel: Union[Literal["stable", "prerelease"], str]
-    # Read-only version of the Target's latest release, or null before its first release. Publishing
-    # status is separate; inspect the release for its results.
     version_current: Optional[str]
-    # The Target's open Draft. After a merge it names the next Draft.
+    """Read-only version of the Target's latest release, or null before its first release.
+    Publishing status is separate; inspect the release for its results.
+    """
     draft_id: DraftId
-    checks: TargetChecksResponse
-    # Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned and
-    # never appear here.
-    config: Optional[TargetConfigResponse]
-    # At most one repository and one hosted MCP Delivery.
+    """The Target's open Draft. After a merge it names the next Draft."""
+    checks: TargetChecks
+    config: Optional[TargetConfig]
+    """Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned
+    and never appear here.
+    """
     deliveries: List[Delivery]
-    # Format: date-time.
+    """At most one repository and one hosted MCP Delivery."""
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
-    request_id: Optional[RequestId]
+    """Format: date-time."""
 
 
 class Project(BaseModel):
@@ -1091,287 +1032,109 @@ class Project(BaseModel):
     object: Literal["project"]
     name: str
     spec_id: SpecId
-    # Regenerate when the Spec or saved configuration changes. Enabled by default for new Projects.
-    # Set false to generate only when requested.
-    auto_generate: bool
-    # Shared defaults inherited by every Target. A Target's config overrides these defaults; GraphQL
-    # settings remain Spec-owned.
-    config: Optional[ProjectConfigResponse]
-    # Format: date-time.
-    created_at: _dt.datetime
-    # When the project configuration last changed. Format: date-time.
-    updated_at: _dt.datetime
-    request_id: Optional[RequestId]
-
-
-class CliBehaviorResponse(BaseModel):
-    """How the generated CLI behaves. Part of Config."""
-
-    # Command users run, independent of how the CLI is distributed.
-    command_name: Optional[str]
-    # Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports UTF-8
-    # Markdown, plain text, and static HTML; embedded credentials are not allowed. Omit or clear to
-    # disable, then regenerate.
-    changelog_url: Optional[str]
-    # Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a prefilled
-    # title and environment details.
-    support_url: Optional[str]
-    # Fallback MCP endpoint used by the generated CLI when the Project has no Typeship-hosted MCP
-    # endpoint. A hosted endpoint takes precedence over this URL.
-    mcp_url: Optional[str]
-    # Repository in owner/name format that the generated CLI's init command offers for skill
-    # installation.
-    skills_repo: Optional[str]
-
-
-class ProjectConfigResponse(BaseModel):
-    """Shared generated-client and tooling behavior for a stored Project. Every Target
-    inherits these defaults. Target.config is merged over them for one Target; top-level
-    values replace defaults while cli, mcp, auth, readme, and package merge by field.
-    GraphQL-only source settings live on the Project's Spec and are rejected in both
-    stored config scopes.
+    icon_url: Optional[str]
+    """An image that identifies the Project, taken from its Spec source: the GitHub owner's
+    avatar or the Spec site's favicon. Typeship does not host the image. Null when the
+    source has none. Format: uri.
     """
-
-    # Wire names of query/header parameters that become settable once on the generated client and
-    # auto-apply to every operation that accepts them; per-call values win. Names that match nothing
-    # are reported as generation warnings.
-    globals: Optional[List[str]]
-    # Generate only matching operations: tag names, or path globs such as `/zones/**` (`*` is one
-    # path segment, `**` any number), optionally after an HTTP method (`DELETE /zones/*`). Applied
-    # before the Spec size limit, with components nothing references any more removed, so a one-shot
-    # run can generate part of a Spec up to 64 MB. Selectors that match nothing are reported as
-    # generation warnings.
-    include: Optional[List[str]]
-    # Leave out matching operations (tag names or path globs, as for `include`). Wins over
-    # `include`.
-    exclude: Optional[List[str]]
-    retries: Optional[RetryTuningResponse]
-    # Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched keys are
-    # reported as generation warnings.
-    pagination: Optional[Dict[str, Union[PaginationRuleResponse, bool]]]
-    naming: Optional[NamingConfigResponse]
-    auth: Optional[AuthenticationConfigResponse]
-    cli: Optional[CliBehaviorResponse]
-    mcp: Optional[McpBehaviorResponse]
-    readme: Optional[ReadmeBehaviorResponse]
-    package: Optional[PackageBehaviorResponse]
-    # The API's documentation site. Read through its llms.txt by the generated CLI's docs command,
-    # the MCP server's docs tools, and the package's AGENTS.md. Defaults to the Spec's externalDocs
-    # URL. Format: uri.
-    docs_url: Optional[str]
-    # Exact llms.txt URL when the documentation site does not publish it at docs_url + /llms.txt.
-    # Format: uri.
-    docs_index_url: Optional[str]
-
-
-class ProjectResponse(BaseModel):
-    id: ProjectId
-    object: Literal["project"]
-    name: str
-    spec_id: SpecId
-    # Regenerate when the Spec or saved configuration changes. Enabled by default for new Projects.
-    # Set false to generate only when requested.
     auto_generate: bool
-    # Shared defaults inherited by every Target. A Target's config overrides these defaults; GraphQL
-    # settings remain Spec-owned.
-    config: Optional[ProjectConfigResponse]
-    # Format: date-time.
-    created_at: _dt.datetime
-    # When the project configuration last changed. Format: date-time.
-    updated_at: _dt.datetime
-    request_id: RequestId
-
-
-class _UrlSpecSourceSettingsInputParamRequired(TypedDict):
-    # URL of an OpenAPI document, GraphQL SDL file, or GraphQL endpoint. Format: uri.
-    url: str
-
-
-class UrlSpecSourceSettingsInputParam(_UrlSpecSourceSettingsInputParamRequired, total=False):
-    # Request headers for a protected URL. Values are never returned or recorded in revision
-    # history. When updating the same URL, omit headers to preserve the stored values or pass null
-    # to remove them. Changing the URL without headers clears the old values so a credential is
-    # never forwarded to a different source.
-    headers: Optional[Dict[str, str]]
-
-
-class UrlSpecSourceInputParam(TypedDict):
-    type: Literal["url"]
-    url: UrlSpecSourceSettingsInputParam
-
-
-RepositoryProviderParam = Literal["github"]
-
-
-class RepositorySpecSourceSettingsInputParam(TypedDict):
-    provider: RepositoryProviderParam
-    identifier: RepositoryIdentifier
-    # Repository-relative Spec entrypoint.
-    path: str
-
-
-class RepositorySpecSourceInputParam(TypedDict):
-    type: Literal["repository"]
-    repository: RepositorySpecSourceSettingsInputParam
-
-
-SpecSourceInputParam = Union[UrlSpecSourceInputParam, RepositorySpecSourceInputParam]
-
-
-class _SpecPatchParamRequired(TypedDict):
-    op: Literal["set", "append", "remove", "rename"]
-    # JSON-Pointer-style path. Pattern segments enable bulk fixes: * (any child), ** (any depth),
-    # [key=value] (filter), e.g. /paths/**/parameters/[name=account_id]/schema/type. Renaming a
-    # schema under /components/schemas also rewrites its $refs.
-    path: str
-
-
-class SpecPatchParam(_SpecPatchParamRequired, total=False):
-    """A fix applied to the resolved Spec before generation. Paths are JSON Pointers into the
-    document. A patch whose target no longer exists is skipped and reported as a warning
-    on the generation, never silently.
+    """Regenerate when the Spec or saved configuration changes. Enabled by default for new
+    Projects. Set false to generate only when requested.
     """
-    # set only; the replacement value.
-    value: Any
-    # rename only; the new key name.
-    to: Optional[str]
-    reason: Optional[str]
+    config: Optional[ProjectConfig]
+    """Shared defaults inherited by every Target. A Target's config overrides these defaults;
+    GraphQL settings remain Spec-owned.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """When the project configuration last changed. Format: date-time."""
 
 
-class GraphqlSettingsEnvironmentsItemParam(TypedDict):
+class GraphqlSettingsEnvironmentsItem(BaseModel):
     name: str
-    # Format: uri.
     url: str
+    """Format: uri."""
 
 
-class GraphqlSettingsParam(TypedDict, total=False):
+class GraphqlSettings(BaseModel):
     """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
-    # The URL every request is POSTed to; the generated client's default baseUrl. Defaults to the
-    # URL the schema was fetched from. Without either, baseUrl is a required client option. Format:
-    # uri.
-    endpoint: str
-    # Named endpoints (sandbox, production). Each becomes a client environment; the first is the
-    # default unless endpoint is set.
-    environments: List[GraphqlSettingsEnvironmentsItemParam]
-    # How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair APIs
-    # (public key as username, private key as password); basic_api_key sends one API key as the
-    # Basic-auth username with an empty password; api_key sends a header named by api_key_header;
-    # api_key_or_bearer sends a key in api_key_header (Authorization for a raw key) and also accepts
-    # an OAuth access token as Authorization: Bearer; none generates no auth option.
-    auth: Literal["bearer", "basic", "basic_api_key", "api_key", "api_key_or_bearer", "none"]
-    # Header carrying the key when auth is api_key or api_key_or_bearer. Required for those modes;
-    # Typeship does not invent a vendor-specific header name.
-    api_key_header: str
-    # The API's name; drives the package and client names ("Acme" gives acme and AcmeClient).
-    # Defaults to a name derived from the endpoint's host.
-    title: str
-    # JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped scalars
-    # generate as the language's untyped JSON value and produce a warning. Unmatched keys warn.
-    scalars: Dict[str, Literal["string", "integer", "number", "boolean", "json"]]
-    # Object types that report a failure when an operation's union or interface result resolves to
-    # them (errors returned as data). Replaces the default, which is every member whose name ends in
-    # Error when the result can also be something else. An empty array treats no result as a
-    # failure. Names that are not object types in the schema produce a generation warning.
-    error_types: List[str]
-    # Page size a paginated connection call sends as first when the caller passes neither first nor
-    # last. Relay servers such as GitHub reject a connection query without one. Ignored for a
-    # connection whose first argument has a schema default.
-    page_size: int
 
-
-class _DiagnosticSuppressionParamRequired(TypedDict):
-    rule_id: str
-    # The reviewed product decision behind this exception.
-    reason: str
-
-
-class DiagnosticSuppressionParam(_DiagnosticSuppressionParamRequired, total=False):
-    # Exact schema coordinate. Omit only to suppress every occurrence of the rule.
-    path: str
-
-
-class DiagnosticPolicyParam(TypedDict):
-    """Source pull-request enforcement threshold, new-versus-complete baseline, and
-    explicitly reviewed rule or location exceptions.
+    endpoint: Optional[str]
+    """The URL every request is POSTed to; the generated client's default baseUrl. Defaults
+    to the URL the schema was fetched from. Without either, baseUrl is a required client
+    option. Format: uri.
     """
-    # Severity threshold that fails the API change review check.
-    fail_on: Literal["never", "error", "warning"]
-    # Enforce only occurrences introduced by the proposed source change.
-    only_new: bool
-    suppressions: List[DiagnosticSuppressionParam]
-
-
-class _SpecFieldsParamRequired(TypedDict):
-    source: SpecSourceInputParam
-
-
-class SpecFieldsParam(_SpecFieldsParamRequired, total=False):
-    patches: List[SpecPatchParam]
-    # GraphQL-only endpoint, auth, environment, title, and scalar settings.
-    graphql: Optional[GraphqlSettingsParam]
-    diagnostic_policy: DiagnosticPolicyParam
-
-
-GeneratorKindParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
-
-
-class TargetChecksCustomerItemParam(TypedDict):
-    name: str
-    command: str
-
-
-class TargetChecksParam(TypedDict, total=False):
-    """Required checks run against the code in the Draft. Generated checks and customer
-    commands share one reproducible workflow; repository_required names existing
-    repository checks. Supplying checks replaces all settings. Omitted generated restores
-    build, package, and public_entrypoint; omitted repository_required and customer
-    restore empty lists. An empty object restores these defaults. An empty array clears
-    the corresponding list.
+    environments: Optional[List[GraphqlSettingsEnvironmentsItem]]
+    """Named endpoints (sandbox, production). Each becomes a client environment; the first is
+    the default unless endpoint is set.
     """
-    generated: List[Literal["build", "package", "public_entrypoint"]]
-    repository_required: List[str]
-    customer: List[TargetChecksCustomerItemParam]
-
-
-class RetryTuningParam(TypedDict, total=False):
-    """Retry behavior. Top-level fields adjust every operation; operations maps operationId
-    or "METHOD /path" keys to per-operation overrides.
+    auth: Optional[
+        Union[
+            Literal[
+                "bearer",
+                "basic",
+                "basic_api_key",
+                "api_key",
+                "api_key_or_bearer",
+                "none",
+            ],
+            str,
+        ]
+    ]
+    """How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair
+    APIs (public key as username, private key as password); basic_api_key sends one API
+    key as the Basic-auth username with an empty password; api_key sends a header named by
+    api_key_header; api_key_or_bearer sends a key in api_key_header (Authorization for a
+    raw key) and also accepts an OAuth access token as Authorization: Bearer; none
+    generates no auth option.
     """
-    max_retries: int
-    # Replaces the default retryable set (408, 429, 500, 502, 503, 504).
-    statuses: List[int]
-    initial_delay_ms: int
-    max_delay_ms: int
-    # Also retry non-idempotent methods (POST/PATCH).
-    retry_non_idempotent: bool
-    # Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
-    # operations that do not declare an idempotency key parameter send a new UUID in this header on
-    # each call, reuse it on every retry, and are retried like idempotent operations. Set it only
-    # when the API deduplicates requests on this header; otherwise a retried write can run twice. An
-    # empty string under operations turns it off for that operation.
-    idempotency_header: str
-    # Shorthand for max_retries 0.
-    disabled: bool
-    operations: Dict[str, RetryTuningParam]
+    api_key_header: Optional[str]
+    """Header carrying the key when auth is api_key or api_key_or_bearer. Required for those
+    modes; Typeship does not invent a vendor-specific header name.
+    """
+    title: Optional[str]
+    """The API's name; drives the package and client names ("Acme" gives acme and
+    AcmeClient). Defaults to a name derived from the endpoint's host, else the Project's
+    name.
+    """
+    scalars: Optional[
+        Dict[str, Union[Literal["string", "integer", "number", "boolean", "json"], str]]
+    ]
+    """JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped
+    scalars generate as the language's untyped JSON value and produce a warning. Unmatched
+    keys warn.
+    """
+    error_types: Optional[List[str]]
+    """Object types that report a failure when an operation's union or interface result
+    resolves to them (errors returned as data). Replaces the default, which is every
+    member whose name ends in Error when the result can also be something else. An empty
+    array treats no result as a failure. Names that are not object types in the schema
+    produce a generation warning.
+    """
+    page_size: Optional[int]
+    """Page size a paginated connection call sends as first when the caller passes neither
+    first nor last. Relay servers such as GitHub reject a connection query without one.
+    Ignored for a connection whose first argument has a schema default.
+    """
 
 
-class _PaginationRuleParamRequired(TypedDict):
-    # Response field holding the item array.
-    items_field: str
+class Spec(BaseModel):
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
 
 
-class PaginationRuleParam(_PaginationRuleParamRequired, total=False):
-    style: Literal["cursor", "cursor_from_last_id", "page", "offset"]
-    cursor_param: str
-    next_cursor_field: str
-    has_more_field: str
-    id_field: str
-    page_param: str
-    offset_param: str
-    limit_param: str
-
-
-class NamingConfigParam(TypedDict, total=False):
+class NamingConfig(BaseModel):
     """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
     MCP server. Applied after every naming rule, so a chosen name stays the same when the
     Spec's other names or Typeship's naming rules change. Each language writes a name in
@@ -1382,195 +1145,653 @@ class NamingConfigParam(TypedDict, total=False):
     warnings and leave the derived name in place. In a PATCH, a supplied object replaces
     the stored one whole.
     """
-    # The resource path and method of each operation, keyed by operationId or "METHOD /path": `{"GET
-    # /v1/customers/{customer}/balance_transactions": "customers.balance_transactions.list"}`.
-    # Missing resources are created.
-    operations: Dict[str, str]
-    # New paths for generated resources, keyed by the generated path as the API reference shows it:
-    # `{"chatCompletions": "chat.completions"}`. A resource moves with its sub-resources and keeps
-    # its method names. Applied before operations.
-    resources: Dict[str, str]
-    # Model names keyed by the schema's name in components.schemas: `{"customer": "Customer"}`. A
-    # chosen name is used exactly as written in every language.
-    models: Dict[str, str]
-    # The client class name, such as `ParcelClient`. Used exactly as written in TypeScript and
-    # Python; Go clients are always named Client.
+
+    operations: Optional[Dict[str, str]]
+    """The resource path and method of each operation, keyed by operationId or "METHOD
+    /path": `{"GET /v1/customers/{customer}/balance_transactions":
+    "customers.balance_transactions.list"}`. Missing resources are created.
+    """
+    resources: Optional[Dict[str, str]]
+    """New paths for generated resources, keyed by the generated path as the API reference
+    shows it: `{"chatCompletions": "chat.completions"}`. A resource moves with its
+    sub-resources and keeps its method names. Applied before operations.
+    """
+    models: Optional[Dict[str, str]]
+    """Model names keyed by the schema's name in components.schemas: `{"customer":
+    "Customer"}`. A chosen name is used exactly as written in every language.
+    """
     client: Optional[str]
+    """The client class name, such as `ParcelClient`. Used exactly as written in TypeScript
+    and Python; Go clients are always named Client.
+    """
 
 
-class TargetAuthenticationEnvironmentParam(TypedDict, total=False):
+class OAuthServer(BaseModel):
+    """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
+    credentials are never accepted here.
+    """
+
+    issuer: Optional[str]
+    """Exact authorization-server issuer, including any tenant path. Format: uri."""
+    discovery_url: Optional[str]
+    """Exact metadata URL when it cannot be derived from the issuer. Format: uri."""
+    authorization_url: Optional[str]
+    """Authorization endpoint override. Format: uri."""
+    token_url: Optional[str]
+    """Token endpoint override. Format: uri."""
+    device_authorization_url: Optional[str]
+    """Device-authorization endpoint override. Format: uri."""
+    scopes: Optional[List[str]]
+    """Default scopes requested during login."""
+    audience: Optional[str]
+    """Default audience included in authorization and token requests."""
+    resource: Optional[str]
+    """Protected API resource included in authorization and token requests. Format: uri."""
+
+
+class OAuthApplication(BaseModel):
+    """OAuth application available to generated products. Public clients support interactive
+    login; confidential clients support runtime-supplied machine credentials. Client
+    secrets are never stored.
+    """
+
+    client_id: str
+    """OAuth client identifier."""
+    login_method: Optional[Union[Literal["browser", "device"], str]]
+    """Interactive login method. Browser login uses Authorization Code with PKCE."""
+    client_auth_method: Optional[Union[Literal["post", "basic"], str]]
+    """How a runtime-supplied client secret is sent for machine grants."""
+    redirect_uri: Optional[str]
+    """Loopback callback URL for browser login. Format: uri."""
+    organization_parameter: Optional[Union[Literal["organization", "organization_id"], str]]
+    """Provider parameter used to request an organization during browser login."""
+
+
+class IdentityVerification(BaseModel):
+    """Authenticated identity read used to verify a login before it is saved. Operation is
+    auto-detected when omitted or null. At least one of subject_field, account_field, or
+    organization_field must be a non-null JSON Pointer. Null clears an individual mapping
+    while another remains. Set identity_verification itself to null to remove the whole
+    policy.
+    """
+
+    operation: Optional[str]
+    """resource.method of a safe identity read with no required arguments."""
+    subject_field: Optional[str]
+    """JSON Pointer to the stable caller ID in the identity response."""
+    account_field: Optional[str]
+    """JSON Pointer to the customer account ID."""
+    organization_field: Optional[str]
+    """JSON Pointer to the customer organization ID."""
+
+
+class AuthenticationEnvironment(BaseModel):
+    """OAuth application and request-value overrides for one named API environment."""
+
+    oauth_application: Optional[str]
+    scopes: Optional[List[str]]
+    audience: Optional[str]
+    resource: Optional[str]
+    """Format: uri."""
+
+
+class BasicCredentialVariables(BaseModel):
+    """Environment variable names for a Basic security scheme's username and password."""
+
+    username: str
+    password: str
+
+
+class AuthenticationConfig(BaseModel):
+    """Public authentication defaults for generated clients and tools. Stored Projects own
+    the OAuth server, application catalog, and identity policy; one-shot generation
+    accepts the same shape for one run. Runtime credentials and client secrets are never
+    accepted.
+    """
+
+    oauth_server: Optional[OAuthServer]
+    oauth_applications: Optional[Dict[str, OAuthApplication]]
+    """OAuth applications keyed by a stable name."""
+    oauth_application: Optional[str]
+    """Default OAuth application used by generated products."""
+    identity_verification: Optional[IdentityVerification]
+    approval_url: Optional[str]
+    """Base URL of a custom browser-approval backend implementing the start, status, and
+    revoke contract. Used only when OAuth is not configured. Format: uri.
+    """
+    environments: Optional[Dict[str, AuthenticationEnvironment]]
+    """Authentication selections keyed by generated API environment name."""
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariables]]]
+    """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
+    read, keyed by security scheme name. A string names the token or key variable; a Basic
+    scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
+    Without either, names derive from the package and scheme.
+    """
+    credential_parameters: Optional[Dict[str, Dict[str, bool]]]
+    """Whether a parameter carries the operation's credential, keyed by operationId, "METHOD
+    /path", or "*" for every operation, then by the parameter's wire name. true leaves the
+    parameter out of generated signatures, CLI flags, and MCP tool input, because the
+    configured credential already reaches the API; false keeps it. Wins over the
+    parameter's x-typeship-credential extension and the generator's inference.
+    """
+
+
+class CliBehavior(BaseModel):
+    """How the generated CLI behaves. Part of Config."""
+
+    command_name: Optional[str]
+    """Command users run, independent of how the CLI is distributed."""
+    changelog_url: Optional[str]
+    """Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports
+    UTF-8 Markdown, plain text, and static HTML; embedded credentials are not allowed.
+    Omit or clear to disable, then regenerate.
+    """
+    support_url: Optional[str]
+    """Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a
+    prefilled title and environment details.
+    """
+    mcp_url: Optional[str]
+    """Fallback MCP endpoint used by the generated CLI when the Project has no
+    Typeship-hosted MCP endpoint. A hosted endpoint takes precedence over this URL.
+    """
+    skills_repo: Optional[str]
+    """Repository in owner/name format that the generated CLI's init command offers for skill
+    installation.
+    """
+
+
+class ProjectConfig(BaseModel):
+    """Shared generated-client and tooling behavior for a stored Project. Every Target
+    inherits these defaults. Target.config is merged over them for one Target; top-level
+    values replace defaults while cli, mcp, auth, readme, and package merge by field.
+    GraphQL-only source settings live on the Project's Spec and are rejected in both
+    stored config scopes.
+    """
+
+    globals: Optional[List[str]]
+    """Wire names of query/header parameters that become settable once on the generated
+    client and auto-apply to every operation that accepts them; per-call values win. Names
+    that match nothing are reported as generation warnings.
+    """
+    include: Optional[List[str]]
+    """Generate only matching operations: tag names, or path globs such as `/zones/**` (`*`
+    is one path segment, `**` any number), optionally after an HTTP method (`DELETE
+    /zones/*`). Applied before the Spec size limit, with components nothing references any
+    more removed, so a one-shot run can generate part of a Spec up to 64 MB. Selectors
+    that match nothing are reported as generation warnings.
+    """
+    exclude: Optional[List[str]]
+    """Leave out matching operations (tag names or path globs, as for `include`). Wins over
+    `include`.
+    """
+    retries: Optional[RetryTuning]
+    pagination: Optional[Dict[str, Union[PaginationRule, bool]]]
+    """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
+    keys are reported as generation warnings.
+    """
+    naming: Optional[NamingConfig]
+    auth: Optional[AuthenticationConfig]
+    cli: Optional[CliBehavior]
+    mcp: Optional[McpBehavior]
+    readme: Optional[ReadmeBehavior]
+    package: Optional[PackageBehavior]
+    docs_url: Optional[str]
+    """The API's documentation site. Read through its llms.txt by the generated CLI's docs
+    command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
+    Spec's externalDocs URL. Format: uri.
+    """
+    docs_index_url: Optional[str]
+    """Exact llms.txt URL when the documentation site does not publish it at docs_url +
+    /llms.txt. Format: uri.
+    """
+
+
+RequestId = str
+
+
+class ProjectResponse(BaseModel):
+    id: ProjectId
+    object: Literal["project"]
+    name: str
+    spec_id: SpecId
+    icon_url: Optional[str]
+    """An image that identifies the Project, taken from its Spec source: the GitHub owner's
+    avatar or the Spec site's favicon. Typeship does not host the image. Null when the
+    source has none. Format: uri.
+    """
+    auto_generate: bool
+    """Regenerate when the Spec or saved configuration changes. Enabled by default for new
+    Projects. Set false to generate only when requested.
+    """
+    config: Optional[ProjectConfig]
+    """Shared defaults inherited by every Target. A Target's config overrides these defaults;
+    GraphQL settings remain Spec-owned.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """When the project configuration last changed. Format: date-time."""
+    request_id: RequestId
+
+
+class _UrlSpecSourceSettingsInputParamRequired(TypedDict):
+    href: str
+    """URL of an OpenAPI document, GraphQL SDL file, or GraphQL endpoint. Format: uri."""
+
+
+class UrlSpecSourceSettingsInputParam(_UrlSpecSourceSettingsInputParamRequired, total=False):
+    headers: Optional[Dict[str, str]]
+    """Request headers for a protected URL. Values are never returned or recorded in revision
+    history. When updating the same URL, omit headers to preserve the stored values or
+    pass null to remove them. Changing the URL without headers clears the old values so a
+    credential is never forwarded to a different source.
+    """
+
+
+class UrlSpecSourceInputParam(TypedDict):
+    type: Literal["url"]
+    url: UrlSpecSourceSettingsInputParam
+
+
+class InlineSpecSourceInputParam(TypedDict):
+    type: Literal["inline"]
+    inline: str
+    """Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request
+    body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other
+    documents.
+    """
+
+
+RepositoryProviderParam = Literal["github"]
+
+
+class RepositorySpecSourceSettingsInputParam(TypedDict):
+    provider: RepositoryProviderParam
+    identifier: RepositoryIdentifier
+    path: str
+    """Repository-relative Spec entrypoint."""
+
+
+class RepositorySpecSourceInputParam(TypedDict):
+    type: Literal["repository"]
+    repository: RepositorySpecSourceSettingsInputParam
+
+
+SpecSourceInputParam = Union[
+    UrlSpecSourceInputParam,
+    InlineSpecSourceInputParam,
+    RepositorySpecSourceInputParam,
+]
+
+
+class _SpecPatchInputParamRequired(TypedDict):
+    op: Literal["set", "append", "remove", "rename"]
+    path: str
+    """JSON-Pointer-style path. Pattern segments enable bulk fixes: * (any child), ** (any
+    depth), [key=value] (filter), e.g. /paths/**/parameters/[name=account_id]/schema/type.
+    Renaming a schema under /components/schemas also rewrites its $refs.
+    """
+
+
+class SpecPatchInputParam(_SpecPatchInputParamRequired, total=False):
+    """A fix applied to the resolved Spec before generation. Paths are JSON Pointers into the
+    document. A patch whose target no longer exists is skipped and reported as a warning
+    on the generation, never silently.
+    """
+    value: Any
+    """set only; the replacement value."""
+    to: Optional[str]
+    """rename only; the new key name."""
+    reason: Optional[str]
+
+
+class GraphqlSettingsInputEnvironmentsItemParam(TypedDict):
+    name: str
+    url: str
+    """Format: uri."""
+
+
+class GraphqlSettingsInputParam(TypedDict, total=False):
+    """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
+    endpoint: str
+    """The URL every request is POSTed to; the generated client's default baseUrl. Defaults
+    to the URL the schema was fetched from. Without either, baseUrl is a required client
+    option. Format: uri.
+    """
+    environments: List[GraphqlSettingsInputEnvironmentsItemParam]
+    """Named endpoints (sandbox, production). Each becomes a client environment; the first is
+    the default unless endpoint is set.
+    """
+    auth: Literal["bearer", "basic", "basic_api_key", "api_key", "api_key_or_bearer", "none"]
+    """How requests authenticate. bearer sends Authorization: Bearer; basic is for key-pair
+    APIs (public key as username, private key as password); basic_api_key sends one API
+    key as the Basic-auth username with an empty password; api_key sends a header named by
+    api_key_header; api_key_or_bearer sends a key in api_key_header (Authorization for a
+    raw key) and also accepts an OAuth access token as Authorization: Bearer; none
+    generates no auth option.
+    """
+    api_key_header: str
+    """Header carrying the key when auth is api_key or api_key_or_bearer. Required for those
+    modes; Typeship does not invent a vendor-specific header name.
+    """
+    title: str
+    """The API's name; drives the package and client names ("Acme" gives acme and
+    AcmeClient). Defaults to a name derived from the endpoint's host, else the Project's
+    name.
+    """
+    scalars: Dict[str, Literal["string", "integer", "number", "boolean", "json"]]
+    """JSON representation of each custom scalar, keyed by GraphQL scalar name. Unmapped
+    scalars generate as the language's untyped JSON value and produce a warning. Unmatched
+    keys warn.
+    """
+    error_types: List[str]
+    """Object types that report a failure when an operation's union or interface result
+    resolves to them (errors returned as data). Replaces the default, which is every
+    member whose name ends in Error when the result can also be something else. An empty
+    array treats no result as a failure. Names that are not object types in the schema
+    produce a generation warning.
+    """
+    page_size: int
+    """Page size a paginated connection call sends as first when the caller passes neither
+    first nor last. Relay servers such as GitHub reject a connection query without one.
+    Ignored for a connection whose first argument has a schema default.
+    """
+
+
+class _SpecFieldsParamRequired(TypedDict):
+    source: SpecSourceInputParam
+
+
+class SpecFieldsParam(_SpecFieldsParamRequired, total=False):
+    patches: List[SpecPatchInputParam]
+    graphql: Optional[GraphqlSettingsInputParam]
+    """GraphQL-only endpoint, auth, environment, title, and scalar settings."""
+
+
+TargetTypeParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
+
+
+class TargetChecksInputCustomerItemParam(TypedDict):
+    name: str
+    command: str
+
+
+class TargetChecksInputParam(TypedDict, total=False):
+    """Required checks run against the code in the Draft. Generated checks and customer
+    commands share one reproducible workflow; repository_required names existing
+    repository checks. Supplying checks replaces all settings. Omitted generated restores
+    build, package, and public_entrypoint; omitted repository_required and customer
+    restore empty lists. An empty object restores these defaults. An empty array clears
+    the corresponding list.
+    """
+    generated: List[Literal["build", "package", "public_entrypoint"]]
+    repository_required: List[str]
+    customer: List[TargetChecksInputCustomerItemParam]
+
+
+class RetryTuningInputParam(TypedDict, total=False):
+    """Retry behavior. Top-level fields adjust every operation; operations maps operationId
+    or "METHOD /path" keys to per-operation overrides.
+    """
+    max_retries: int
+    statuses: List[int]
+    """Replaces the default retryable set (408, 429, 500, 502, 503, 504)."""
+    initial_delay_ms: int
+    max_delay_ms: int
+    retry_non_idempotent: bool
+    """Also retry non-idempotent methods (POST/PATCH)."""
+    idempotency_header: str
+    """Header the API reads an idempotency key from, such as Idempotency-Key. POST and PATCH
+    operations that do not declare an idempotency key parameter send a new UUID in this
+    header on each call, reuse it on every retry, and are retried like idempotent
+    operations. Set it only when the API deduplicates requests on this header; otherwise a
+    retried write can run twice. An empty string under operations turns it off for that
+    operation.
+    """
+    disabled: bool
+    """Shorthand for max_retries 0."""
+    operations: Dict[str, RetryTuningInputParam]
+
+
+class _PaginationRuleInputParamRequired(TypedDict):
+    items_field: str
+    """Response field holding the item array."""
+
+
+class PaginationRuleInputParam(_PaginationRuleInputParamRequired, total=False):
+    style: Literal["cursor", "cursor_from_last_id", "page", "offset"]
+    cursor_param: str
+    next_cursor_field: str
+    has_more_field: str
+    id_field: str
+    page_param: str
+    offset_param: str
+    limit_param: str
+
+
+class NamingConfigInputParam(TypedDict, total=False):
+    """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
+    MCP server. Applied after every naming rule, so a chosen name stays the same when the
+    Spec's other names or Typeship's naming rules change. Each language writes a name in
+    its own case: `customers.balance_transactions.list` is
+    `client.customers.balanceTransactions.list()` in TypeScript and
+    `client.customers.balance_transactions.list()` in Python. Keys that match nothing, and
+    names that would give two operations the same method, are reported as generation
+    warnings and leave the derived name in place. In a PATCH, a supplied object replaces
+    the stored one whole.
+    """
+    operations: Dict[str, str]
+    """The resource path and method of each operation, keyed by operationId or "METHOD
+    /path": `{"GET /v1/customers/{customer}/balance_transactions":
+    "customers.balance_transactions.list"}`. Missing resources are created.
+    """
+    resources: Dict[str, str]
+    """New paths for generated resources, keyed by the generated path as the API reference
+    shows it: `{"chatCompletions": "chat.completions"}`. A resource moves with its
+    sub-resources and keeps its method names. Applied before operations.
+    """
+    models: Dict[str, str]
+    """Model names keyed by the schema's name in components.schemas: `{"customer":
+    "Customer"}`. A chosen name is used exactly as written in every language.
+    """
+    client: Optional[str]
+    """The client class name, such as `ParcelClient`. Used exactly as written in TypeScript
+    and Python; Go clients are always named Client.
+    """
+
+
+class TargetAuthenticationEnvironmentInputParam(TypedDict, total=False):
     oauth_application: Optional[str]
 
 
-class TargetAuthenticationConfigParam(TypedDict, total=False):
+class TargetAuthenticationConfigInputParam(TypedDict, total=False):
     """Selects a Project OAuth application for one Target. OAuth server metadata,
     applications, and identity policy remain Project-owned.
     """
-    # Project OAuth application to use. Omit to inherit the Project default.
     oauth_application: Optional[str]
-    # Project OAuth application selections keyed by API environment.
-    environments: Optional[Dict[str, TargetAuthenticationEnvironmentParam]]
+    """Project OAuth application to use. Omit to inherit the Project default."""
+    environments: Optional[Dict[str, TargetAuthenticationEnvironmentInputParam]]
+    """Project OAuth application selections keyed by API environment."""
 
 
-class TargetCliBehaviorParam(TypedDict, total=False):
+class TargetCliBehaviorInputParam(TypedDict, total=False):
     """How the generated CLI behaves. Part of Config."""
-    # Command users run, independent of how the CLI is distributed.
     command_name: Optional[str]
-    # Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports UTF-8
-    # Markdown, plain text, and static HTML; embedded credentials are not allowed. Omit or clear to
-    # disable, then regenerate.
+    """Command users run, independent of how the CLI is distributed."""
     changelog_url: Optional[str]
-    # Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a prefilled
-    # title and environment details.
+    """Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports
+    UTF-8 Markdown, plain text, and static HTML; embedded credentials are not allowed.
+    Omit or clear to disable, then regenerate.
+    """
     support_url: Optional[str]
-    # Fallback MCP endpoint used by the generated CLI when the Project has no Typeship-hosted MCP
-    # endpoint. A hosted endpoint takes precedence over this URL.
+    """Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a
+    prefilled title and environment details.
+    """
     mcp_url: Optional[str]
-    # Repository in owner/name format that the generated CLI's init command offers for skill
-    # installation.
+    """Fallback MCP endpoint used by the generated CLI when the Project has no
+    Typeship-hosted MCP endpoint. A hosted endpoint takes precedence over this URL.
+    """
     skills_repo: Optional[str]
-    # Enable webhook relay sessions for this CLI Target. Requires Pro. Turning it off prevents new
-    # sessions.
+    """Repository in owner/name format that the generated CLI's init command offers for skill
+    installation.
+    """
     relay: bool
-    # Also generate unit tests for the helper code a CLI shares, such as raw API path checks, saved
-    # credentials, and MCP client configuration. Applies to cli Targets. Off by default; tests for
-    # the generated commands are always included.
+    """Enable webhook relay sessions for this CLI Target. Requires Pro. Turning it off
+    prevents new sessions.
+    """
     unit_tests: bool
+    """Also generate unit tests for the helper code a CLI shares, such as raw API path
+    checks, saved credentials, and MCP client configuration. Applies to cli Targets. Off
+    by default; tests for the generated commands are always included.
+    """
 
 
-class _McpBehaviorAccessParamRequired(TypedDict):
-    # Exact issuer allowed to sign MCP connection tokens. Format: uri.
+class _McpBehaviorInputAccessParamRequired(TypedDict):
     issuer: str
-    # Canonical public URL of the self-hosted MCP endpoint that connection tokens must target.
-    # Format: uri.
+    """Exact issuer allowed to sign MCP connection tokens. Format: uri."""
     resource: str
+    """Canonical public URL of the self-hosted MCP endpoint that connection tokens must
+    target. Format: uri.
+    """
 
 
-class McpBehaviorAccessParam(_McpBehaviorAccessParamRequired, total=False):
+class McpBehaviorInputAccessParam(_McpBehaviorInputAccessParamRequired, total=False):
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
     """
-    # Public signing-key endpoint. Omit to discover it from the issuer. Format: uri.
     jwks_url: str
-    # Minimum scopes required to connect to the self-hosted MCP server.
+    """Public signing-key endpoint. Omit to discover it from the issuer. Format: uri."""
     scopes: List[str]
+    """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class _McpBehaviorReferenceResolversValueValueVariant2ParamRequired(TypedDict):
-    # OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list operation.
+class _ReferenceResolverInputParamRequired(TypedDict):
     via: str
-    # Item fields compared exactly and case-insensitively, such as name, slug, key, or email.
+    """OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list
+    operation.
+    """
     match: List[str]
+    """Item fields compared exactly and case-insensitively, such as name, slug, key, or
+    email.
+    """
 
 
-class McpBehaviorReferenceResolversValueValueVariant2Param(
-    _McpBehaviorReferenceResolversValueValueVariant2ParamRequired,
-    total=False,
-):
-    # Item field substituted into the requested argument. Defaults to id.
+class ReferenceResolverInputParam(_ReferenceResolverInputParamRequired, total=False):
+    """Resolves a name to an ID by matching item fields from one read collection operation."""
     id: str
+    """Item field substituted into the requested argument. Defaults to id."""
 
 
-class McpBehaviorParam(TypedDict, total=False):
+class McpBehaviorInputParam(TypedDict, total=False):
     """How generated MCP servers and the Typeship-hosted endpoint behave. Part of Config."""
-    # Stable official MCP registry name, independent of the server runtime.
     registry_name: Optional[str]
-    # Authorization for callers connecting to a generated MCP server deployed over HTTP. The hosting
-    # application resolves upstream API credentials separately at runtime. This setting does not
-    # apply to the Typeship-hosted endpoint.
-    access: McpBehaviorAccessParam
-    # MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so
-    # large APIs don't flood an agent's context window. Auto considers the serialized tool schemas,
-    # switching near 10k tokens or above 100 operations.
+    """Stable official MCP registry name, independent of the server runtime."""
+    access: McpBehaviorInputAccessParam
+    """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
+    hosting application resolves upstream API credentials separately at runtime. This
+    setting does not apply to the Typeship-hosted endpoint.
+    """
     tool_mode: Literal["auto", "operations", "meta"]
-    # Guidance appended to the MCP server's instructions, which agents read once when they connect
-    # (server/discover): what to call first, conventions the spec does not state, what not to do.
-    # Carried by the package's server and the hosted endpoint alike.
+    """MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and
+    execute so large APIs don't flood an agent's context window. Auto considers the
+    serialized tool schemas, switching near 10k tokens or above 100 operations.
+    """
     instructions: Optional[str]
-    # Hand-written MCP tool descriptions keyed by operationId or "METHOD /path". Each replaces the
-    # text typeship derives for that operation (summary, first sentence, method and path,
-    # deprecation and auth notes). For flows the spec cannot describe, such as a multi-step upload.
-    # Keys that match no operation are reported as generation warnings.
+    """Guidance appended to the MCP server's instructions, which agents read once when they
+    connect (server/discover): what to call first, conventions the spec does not state,
+    what not to do. Carried by the package's server and the hosted endpoint alike.
+    """
     tool_descriptions: Dict[str, str]
-    # Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD /path",
-    # then by its wire argument name. A resolver names one read collection operation plus 1-4 item
-    # fields to match case-insensitively; false opts that argument out of strict inference.
-    reference_resolvers: Dict[
-        str,
-        Dict[
-            str,
-            Union[Literal[False], McpBehaviorReferenceResolversValueValueVariant2Param],
-        ],
-    ]
+    """Hand-written MCP tool descriptions keyed by operationId or "METHOD /path". Each
+    replaces the text typeship derives for that operation (summary, first sentence, method
+    and path, deprecation and auth notes). For flows the spec cannot describe, such as a
+    multi-step upload. Keys that match no operation are reported as generation warnings.
+    """
+    reference_resolvers: Dict[str, Dict[str, Union[Literal[False], ReferenceResolverInputParam]]]
+    """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
+    /path", then by its wire argument name. A resolver names one read collection operation
+    plus 1-4 item fields to match case-insensitively; false opts that argument out of
+    strict inference.
+    """
 
 
-class ReadmeBehaviorParam(TypedDict, total=False):
+class ReadmeBehaviorInputParam(TypedDict, total=False):
     """Generated README behavior. Part of Config."""
-    # operationId or "METHOD /path" to feature as the README's first API call. It must be present in
-    # the generated package and callable with no required input beyond path placeholders. Missing or
-    # unsuitable choices produce a warning and use the automatic example.
     quickstart_operation: Optional[str]
+    """operationId or "METHOD /path" to feature as the README's first API call. It must be
+    present in the generated package and callable with no required input beyond path
+    placeholders. Missing or unsuitable choices produce a warning and use the automatic
+    example.
+    """
 
 
-class PackageBehaviorParam(TypedDict, total=False):
+class PackageBehaviorInputParam(TypedDict, total=False):
     """Published-package metadata the API spec does not own. Repository is derived from each
     destination.
     """
-    # The API's name as generated READMEs, AGENTS.md, package descriptions, and help text show it,
-    # such as "Parcel" for a Spec titled "Parcel - Public API". Display only: package, client, and
-    # command names still come from the Spec. Defaults to the Spec title with common noise removed
-    # ("Parcel - API" shows as Parcel).
     title: Optional[str]
-    # Homepage written into registry metadata.
+    """The API's name as generated READMEs, AGENTS.md, package descriptions, and help text
+    show it, such as "Parcel" for a Spec titled "Parcel - Public API". Display only:
+    package, client, and command names still come from the Spec. Defaults to the Spec
+    title with common noise removed ("Parcel - API" shows as Parcel).
+    """
     homepage: Optional[str]
-    # SPDX identifier written into registry metadata. Defaults to info.license.
+    """Homepage written into registry metadata."""
     license: Optional[str]
-    # Exact LICENSE file contents. Supply this for licences the engine does not build in; MIT is
-    # built in when copyright is also set.
+    """SPDX identifier written into registry metadata. Defaults to info.license."""
     license_text: Optional[str]
-    # Copyright line used in generated license files.
+    """Exact LICENSE file contents. Supply this for licences the engine does not build in;
+    MIT is built in when copyright is also set.
+    """
     copyright: Optional[str]
-    # Go identifier when the destination repository name is unsuitable.
+    """Copyright line used in generated license files."""
     go_package_name: Optional[str]
+    """Go identifier when the destination repository name is unsuitable."""
 
 
-class TargetConfigParam(TypedDict, total=False):
+class TargetConfigInputParam(TypedDict, total=False):
     """Target-specific generation and delivery overrides. Authentication may only select a
     Project-owned OAuth application. OAuth server metadata, applications, and identity
     policy remain Project-owned. Self-hosted MCP access may be overridden for a
     Target-specific deployment.
     """
-    # Wire names of query/header parameters that become settable once on the generated client and
-    # auto-apply to every operation that accepts them; per-call values win. Names that match nothing
-    # are reported as generation warnings.
     globals: List[str]
-    # Generate only matching operations: tag names, or path globs such as `/zones/**` (`*` is one
-    # path segment, `**` any number), optionally after an HTTP method (`DELETE /zones/*`). Applied
-    # before the Spec size limit, with components nothing references any more removed, so a one-shot
-    # run can generate part of a Spec up to 64 MB. Selectors that match nothing are reported as
-    # generation warnings.
+    """Wire names of query/header parameters that become settable once on the generated
+    client and auto-apply to every operation that accepts them; per-call values win. Names
+    that match nothing are reported as generation warnings.
+    """
     include: List[str]
-    # Leave out matching operations (tag names or path globs, as for `include`). Wins over
-    # `include`.
+    """Generate only matching operations: tag names, or path globs such as `/zones/**` (`*`
+    is one path segment, `**` any number), optionally after an HTTP method (`DELETE
+    /zones/*`). Applied before the Spec size limit, with components nothing references any
+    more removed, so a one-shot run can generate part of a Spec up to 64 MB. Selectors
+    that match nothing are reported as generation warnings.
+    """
     exclude: List[str]
-    retries: RetryTuningParam
-    # Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched keys are
-    # reported as generation warnings.
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
-    naming: NamingConfigParam
-    auth: TargetAuthenticationConfigParam
-    cli: TargetCliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
-    # The API's documentation site. Read through its llms.txt by the generated CLI's docs command,
-    # the MCP server's docs tools, and the package's AGENTS.md. Defaults to the Spec's externalDocs
-    # URL. Format: uri.
+    """Leave out matching operations (tag names or path globs, as for `include`). Wins over
+    `include`.
+    """
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
+    """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
+    keys are reported as generation warnings.
+    """
+    naming: NamingConfigInputParam
+    auth: TargetAuthenticationConfigInputParam
+    cli: TargetCliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
-    # Exact llms.txt URL when the documentation site does not publish it at docs_url + /llms.txt.
-    # Format: uri.
+    """The API's documentation site. Read through its llms.txt by the generated CLI's docs
+    command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
+    Spec's externalDocs URL. Format: uri.
+    """
     docs_index_url: Optional[str]
+    """Exact llms.txt URL when the documentation site does not publish it at docs_url +
+    /llms.txt. Format: uri.
+    """
 
 
 class _RepositoryDeliverySettingsInputParamRequired(TypedDict):
@@ -1583,12 +1804,14 @@ class RepositoryDeliverySettingsInputParam(
     total=False,
 ):
     directory: Optional[str]
-    # npm or Python registry identity where applicable.
     package_name: Optional[str]
-    # Go module identity for the Go SDK or CLI Target where applicable.
+    """npm or Python registry identity where applicable."""
     module_path: Optional[str]
-    # Commit repository-owned registry automation and report publication after the Draft merges.
+    """Go module identity for the Go SDK or CLI Target where applicable."""
     publish_on_merge: bool
+    """Commit repository-owned registry automation and report publication after the Draft
+    merges.
+    """
 
 
 class RepositoryDeliveryInputParam(TypedDict):
@@ -1605,180 +1828,193 @@ DeliveryInputParam = Union[RepositoryDeliveryInputParam, HostedMcpDeliveryInputP
 
 class _InitialTargetFieldsParamRequired(TypedDict):
     name: str
-    type: GeneratorKindParam
+    type: TargetTypeParam
 
 
 class InitialTargetFieldsParam(_InitialTargetFieldsParamRequired, total=False):
     status: Literal["active", "disabled"]
     release_channel: Literal["stable", "prerelease"]
-    checks: TargetChecksParam
-    # Target-specific overrides merged over Project.config. GraphQL settings are rejected here and
-    # belong to the Spec.
-    config: Optional[TargetConfigParam]
+    checks: TargetChecksInputParam
+    config: Optional[TargetConfigInputParam]
+    """Target-specific overrides merged over Project.config. GraphQL settings are rejected
+    here and belong to the Spec.
+    """
     deliveries: List[DeliveryInputParam]
 
 
-class OAuthServerParam(TypedDict, total=False):
+class OAuthServerInputParam(TypedDict, total=False):
     """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
     credentials are never accepted here.
     """
-    # Exact authorization-server issuer, including any tenant path. Format: uri.
     issuer: Optional[str]
-    # Exact metadata URL when it cannot be derived from the issuer. Format: uri.
+    """Exact authorization-server issuer, including any tenant path. Format: uri."""
     discovery_url: Optional[str]
-    # Authorization endpoint override. Format: uri.
+    """Exact metadata URL when it cannot be derived from the issuer. Format: uri."""
     authorization_url: Optional[str]
-    # Token endpoint override. Format: uri.
+    """Authorization endpoint override. Format: uri."""
     token_url: Optional[str]
-    # Device-authorization endpoint override. Format: uri.
+    """Token endpoint override. Format: uri."""
     device_authorization_url: Optional[str]
-    # Default scopes requested during login.
+    """Device-authorization endpoint override. Format: uri."""
     scopes: Optional[List[str]]
-    # Default audience included in authorization and token requests.
+    """Default scopes requested during login."""
     audience: Optional[str]
-    # Protected API resource included in authorization and token requests. Format: uri.
+    """Default audience included in authorization and token requests."""
     resource: Optional[str]
+    """Protected API resource included in authorization and token requests. Format: uri."""
 
 
-class _OAuthApplicationParamRequired(TypedDict):
-    # OAuth client identifier.
+class _OAuthApplicationInputParamRequired(TypedDict):
     client_id: str
+    """OAuth client identifier."""
 
 
-class OAuthApplicationParam(_OAuthApplicationParamRequired, total=False):
+class OAuthApplicationInputParam(_OAuthApplicationInputParamRequired, total=False):
     """OAuth application available to generated products. Public clients support interactive
     login; confidential clients support runtime-supplied machine credentials. Client
     secrets are never stored.
     """
-    # Interactive login method. Browser login uses Authorization Code with PKCE.
     login_method: Optional[Literal["browser", "device"]]
-    # How a runtime-supplied client secret is sent for machine grants.
+    """Interactive login method. Browser login uses Authorization Code with PKCE."""
     client_auth_method: Optional[Literal["post", "basic"]]
-    # Loopback callback URL for browser login. Format: uri.
+    """How a runtime-supplied client secret is sent for machine grants."""
     redirect_uri: Optional[str]
-    # Provider parameter used to request an organization during browser login.
+    """Loopback callback URL for browser login. Format: uri."""
     organization_parameter: Optional[Literal["organization", "organization_id"]]
+    """Provider parameter used to request an organization during browser login."""
 
 
-class IdentityVerificationParam(TypedDict, total=False):
+class IdentityVerificationInputParam(TypedDict, total=False):
     """Authenticated identity read used to verify a login before it is saved. Operation is
     auto-detected when omitted or null. At least one of subject_field, account_field, or
     organization_field must be a non-null JSON Pointer. Null clears an individual mapping
     while another remains. Set identity_verification itself to null to remove the whole
     policy.
     """
-    # resource.method of a safe identity read with no required arguments.
     operation: Optional[str]
-    # JSON Pointer to the stable caller ID in the identity response.
+    """resource.method of a safe identity read with no required arguments."""
     subject_field: Optional[str]
-    # JSON Pointer to the customer account ID.
+    """JSON Pointer to the stable caller ID in the identity response."""
     account_field: Optional[str]
-    # JSON Pointer to the customer organization ID.
+    """JSON Pointer to the customer account ID."""
     organization_field: Optional[str]
+    """JSON Pointer to the customer organization ID."""
 
 
-class AuthenticationEnvironmentParam(TypedDict, total=False):
+class AuthenticationEnvironmentInputParam(TypedDict, total=False):
     """OAuth application and request-value overrides for one named API environment."""
     oauth_application: Optional[str]
     scopes: Optional[List[str]]
     audience: Optional[str]
-    # Format: uri.
     resource: Optional[str]
+    """Format: uri."""
 
 
-class AuthenticationConfigCredentialVariablesValueVariant2Param(TypedDict):
+class BasicCredentialVariablesInputParam(TypedDict):
+    """Environment variable names for a Basic security scheme's username and password."""
     username: str
     password: str
 
 
-class AuthenticationConfigParam(TypedDict, total=False):
+class AuthenticationConfigInputParam(TypedDict, total=False):
     """Public authentication defaults for generated clients and tools. Stored Projects own
     the OAuth server, application catalog, and identity policy; one-shot generation
     accepts the same shape for one run. Runtime credentials and client secrets are never
     accepted.
     """
-    oauth_server: Optional[OAuthServerParam]
-    # OAuth applications keyed by a stable name.
-    oauth_applications: Optional[Dict[str, OAuthApplicationParam]]
-    # Default OAuth application used by generated products.
+    oauth_server: Optional[OAuthServerInputParam]
+    oauth_applications: Optional[Dict[str, OAuthApplicationInputParam]]
+    """OAuth applications keyed by a stable name."""
     oauth_application: Optional[str]
-    identity_verification: Optional[IdentityVerificationParam]
-    # Base URL of a custom browser-approval backend implementing the start, status, and revoke
-    # contract. Used only when OAuth is not configured. Format: uri.
+    """Default OAuth application used by generated products."""
+    identity_verification: Optional[IdentityVerificationInputParam]
     approval_url: Optional[str]
-    # Authentication selections keyed by generated API environment name.
-    environments: Optional[Dict[str, AuthenticationEnvironmentParam]]
-    # Environment variables the generated CLI, MCP server, and SDK environment fallbacks read, keyed
-    # by security scheme name. A string names the token or key variable; a Basic scheme takes {
-    # username, password }. Wins over the scheme's x-typeship-env extension. Without either, names
-    # derive from the package and scheme.
-    credential_variables: Optional[
-        Dict[str, Union[str, AuthenticationConfigCredentialVariablesValueVariant2Param]]
-    ]
-    # Whether a parameter carries the operation's credential, keyed by operationId, "METHOD /path",
-    # or "*" for every operation, then by the parameter's wire name. true leaves the parameter out
-    # of generated signatures, CLI flags, and MCP tool input, because the configured credential
-    # already reaches the API; false keeps it. Wins over the parameter's x-typeship-credential
-    # extension and the generator's inference.
+    """Base URL of a custom browser-approval backend implementing the start, status, and
+    revoke contract. Used only when OAuth is not configured. Format: uri.
+    """
+    environments: Optional[Dict[str, AuthenticationEnvironmentInputParam]]
+    """Authentication selections keyed by generated API environment name."""
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesInputParam]]]
+    """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
+    read, keyed by security scheme name. A string names the token or key variable; a Basic
+    scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
+    Without either, names derive from the package and scheme.
+    """
     credential_parameters: Optional[Dict[str, Dict[str, bool]]]
+    """Whether a parameter carries the operation's credential, keyed by operationId, "METHOD
+    /path", or "*" for every operation, then by the parameter's wire name. true leaves the
+    parameter out of generated signatures, CLI flags, and MCP tool input, because the
+    configured credential already reaches the API; false keeps it. Wins over the
+    parameter's x-typeship-credential extension and the generator's inference.
+    """
 
 
-class CliBehaviorParam(TypedDict, total=False):
+class CliBehaviorInputParam(TypedDict, total=False):
     """How the generated CLI behaves. Part of Config."""
-    # Command users run, independent of how the CLI is distributed.
     command_name: Optional[str]
-    # Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports UTF-8
-    # Markdown, plain text, and static HTML; embedded credentials are not allowed. Omit or clear to
-    # disable, then regenerate.
+    """Command users run, independent of how the CLI is distributed."""
     changelog_url: Optional[str]
-    # Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a prefilled
-    # title and environment details.
+    """Public HTTP(S) URL read by the optional changelog command in generated CLIs. Supports
+    UTF-8 Markdown, plain text, and static HTML; embedded credentials are not allowed.
+    Omit or clear to disable, then regenerate.
+    """
     support_url: Optional[str]
-    # Fallback MCP endpoint used by the generated CLI when the Project has no Typeship-hosted MCP
-    # endpoint. A hosted endpoint takes precedence over this URL.
+    """Where the generated CLI's feedback command sends users. GitHub issues/new URLs get a
+    prefilled title and environment details.
+    """
     mcp_url: Optional[str]
-    # Repository in owner/name format that the generated CLI's init command offers for skill
-    # installation.
+    """Fallback MCP endpoint used by the generated CLI when the Project has no
+    Typeship-hosted MCP endpoint. A hosted endpoint takes precedence over this URL.
+    """
     skills_repo: Optional[str]
+    """Repository in owner/name format that the generated CLI's init command offers for skill
+    installation.
+    """
 
 
-class ProjectConfigParam(TypedDict, total=False):
+class ProjectConfigInputParam(TypedDict, total=False):
     """Shared generated-client and tooling behavior for a stored Project. Every Target
     inherits these defaults. Target.config is merged over them for one Target; top-level
     values replace defaults while cli, mcp, auth, readme, and package merge by field.
     GraphQL-only source settings live on the Project's Spec and are rejected in both
     stored config scopes.
     """
-    # Wire names of query/header parameters that become settable once on the generated client and
-    # auto-apply to every operation that accepts them; per-call values win. Names that match nothing
-    # are reported as generation warnings.
     globals: List[str]
-    # Generate only matching operations: tag names, or path globs such as `/zones/**` (`*` is one
-    # path segment, `**` any number), optionally after an HTTP method (`DELETE /zones/*`). Applied
-    # before the Spec size limit, with components nothing references any more removed, so a one-shot
-    # run can generate part of a Spec up to 64 MB. Selectors that match nothing are reported as
-    # generation warnings.
+    """Wire names of query/header parameters that become settable once on the generated
+    client and auto-apply to every operation that accepts them; per-call values win. Names
+    that match nothing are reported as generation warnings.
+    """
     include: List[str]
-    # Leave out matching operations (tag names or path globs, as for `include`). Wins over
-    # `include`.
+    """Generate only matching operations: tag names, or path globs such as `/zones/**` (`*`
+    is one path segment, `**` any number), optionally after an HTTP method (`DELETE
+    /zones/*`). Applied before the Spec size limit, with components nothing references any
+    more removed, so a one-shot run can generate part of a Spec up to 64 MB. Selectors
+    that match nothing are reported as generation warnings.
+    """
     exclude: List[str]
-    retries: RetryTuningParam
-    # Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched keys are
-    # reported as generation warnings.
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
-    naming: NamingConfigParam
-    auth: AuthenticationConfigParam
-    cli: CliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
-    # The API's documentation site. Read through its llms.txt by the generated CLI's docs command,
-    # the MCP server's docs tools, and the package's AGENTS.md. Defaults to the Spec's externalDocs
-    # URL. Format: uri.
+    """Leave out matching operations (tag names or path globs, as for `include`). Wins over
+    `include`.
+    """
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
+    """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
+    keys are reported as generation warnings.
+    """
+    naming: NamingConfigInputParam
+    auth: AuthenticationConfigInputParam
+    cli: CliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
-    # Exact llms.txt URL when the documentation site does not publish it at docs_url + /llms.txt.
-    # Format: uri.
+    """The API's documentation site. Read through its llms.txt by the generated CLI's docs
+    command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
+    Spec's externalDocs URL. Format: uri.
+    """
     docs_index_url: Optional[str]
+    """Exact llms.txt URL when the documentation site does not publish it at docs_url +
+    /llms.txt. Format: uri.
+    """
 
 
 ListObject = Literal["list"]
@@ -1787,10 +2023,10 @@ ListObject = Literal["list"]
 class ProjectList(BaseModel):
     object: ListObject
     data: List[Project]
-    # Whether another page is available after this one.
     has_more: bool
-    # Pass this value as cursor to retrieve the next page; null on the last page.
+    """Whether another page is available after this one."""
     next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
@@ -1801,18 +2037,130 @@ class DeletedProject(BaseModel):
     request_id: RequestId
 
 
-class GenerationBatch(BaseModel):
-    """One Generation per selected Target. Retrieve each Generation for current status and
-    generated files.
-    """
-
+class GenerationList(BaseModel):
+    object: ListObject
     data: List[Generation]
+    has_more: bool
+    """Whether another page is available after this one."""
+    next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
-class UrlSpecRevisionSourceUrl(BaseModel):
-    # Format: uri.
+class SpecList(BaseModel):
+    object: ListObject
+    data: List[Spec]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class SpecAuthenticationEnvironmentsItem(BaseModel):
+    name: str
     url: str
+    """Format: uri."""
+
+
+class SpecAuthenticationSchemesValue(BaseModel):
+    type: Union[Literal["bearer", "basic", "api_key", "unsupported"], str]
+    oauth: bool
+    """Whether the credential is an OAuth token."""
+
+
+class SpecAuthenticationOauthDefaultsVariant1(BaseModel):
+    authorization_url: Optional[str]
+    """Format: uri."""
+    token_url: Optional[str]
+    """Format: uri."""
+
+
+SpecAuthenticationLevel = Union[Literal["none", "optional", "required"], str]
+
+
+class SpecAuthenticationIdentityOperationsItem(BaseModel):
+    operation: str
+    auth: Union[SpecAuthenticationLevel, str]
+
+
+class SpecAuthenticationRequirementsItem(BaseModel):
+    auth: Union[SpecAuthenticationLevel, str]
+    schemes: List[Dict[str, List[str]]]
+    """Alternative sets of schemes, each with its required scopes."""
+    operation_count: int
+    examples: List[str]
+    """Up to three of the operations, as resource.method."""
+
+
+class SpecAuthentication(BaseModel):
+    """What Typeship read about authentication from the Spec's latest revision, after
+    patches. Present only with include=authentication on getSpec. available is false, with
+    message, until a revision can be read.
+    """
+
+    available: bool
+    message: Optional[str]
+    base_url: Optional[str]
+    """The API's default server. Format: uri."""
+    environments: Optional[List[SpecAuthenticationEnvironmentsItem]]
+    """Servers the Spec names."""
+    schemes: Optional[Dict[str, SpecAuthenticationSchemesValue]]
+    """Security schemes, by name."""
+    oauth_defaults: Optional[SpecAuthenticationOauthDefaultsVariant1]
+    """OAuth endpoints the Spec declares; null when it declares none."""
+    identity_operation: Optional[str]
+    """The zero-argument read Typeship detected as the identity read, as resource.method."""
+    identity_operations: Optional[List[SpecAuthenticationIdentityOperationsItem]]
+    """Every zero-argument read that can serve as the identity read."""
+    requirements: Optional[List[SpecAuthenticationRequirementsItem]]
+    """Operations grouped by the credentials they accept."""
+    excluded_operation_count: Optional[int]
+    """Operations the generated command surface cannot represent."""
+    warnings: Optional[List[str]]
+
+
+class SpecResponse(BaseModel):
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+    authentication: Optional[SpecAuthentication]
+
+
+class SpecWriteResponse(BaseModel):
+    """The saved Spec and the Generations this write queued."""
+
+    id: SpecId
+    object: Literal["spec"]
+    project_id: ProjectId
+    source: SpecSource
+    format: Optional[Union[Literal["openapi", "graphql"], str]]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
+    revision_latest_id: Optional[SpecRevisionId]
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+    generation_ids: List[GenerationId]
+    """The Generations that will apply this write, one per affected active Target. A Target
+    with a queued or running Generation reuses it. Empty when the write queued nothing.
+    Get each with getGeneration.
+    """
+
+
+class UrlSpecRevisionSourceUrl(BaseModel):
+    href: str
+    """Format: uri."""
 
 
 class UrlSpecRevisionSource(BaseModel):
@@ -1823,12 +2171,12 @@ class UrlSpecRevisionSource(BaseModel):
 class RepositorySpecRevisionSourceRepository(BaseModel):
     provider: Union[RepositoryProvider, str]
     identifier: RepositoryIdentifier
-    # Repository-relative Spec entrypoint path.
     path: str
-    # Git ref resolved for this revision, when recorded.
+    """Repository-relative Spec entrypoint path."""
     ref: Optional[str]
-    # Exact Git commit consumed, when recorded.
-    commit_sha: Optional[str]
+    """Git ref resolved for this revision, when recorded."""
+    commit_sha: Optional[GitSha]
+    """Exact Git commit consumed, when recorded."""
 
 
 class RepositorySpecRevisionSource(BaseModel):
@@ -1839,123 +2187,6 @@ class RepositorySpecRevisionSource(BaseModel):
 SpecRevisionSource = Union[UrlSpecRevisionSource, RepositorySpecRevisionSource, Dict[str, Any]]
 
 
-FileId = str
-
-
-class DiagnosticLocation(BaseModel):
-    """One exact place where a Diagnostic rule found evidence, with its own state under the
-    Spec's Diagnostic policy.
-    """
-
-    # Whether this location fails the Spec's Diagnostic policy. Fix these locations to pass the
-    # policy.
-    blocking: bool
-    # Whether this location is new since baseline_spec_revision_id in the Diagnostic summary. Always
-    # true when there is no baseline.
-    introduced: bool
-    # Whether a reviewed exception in the Spec's Diagnostic policy covers this location, by its path
-    # or for the whole rule. Suppressed locations never block.
-    suppressed: bool
-    # Source file path from the Spec Revision when the finding maps to a captured file.
-    file_path: Optional[str]
-    # The captured source file, present with file_path. Read it with getFile.
-    file_id: Optional[FileId]
-    # JSON Pointer for OpenAPI, or schema coordinate for GraphQL.
-    path: str
-    # Human-readable operation coordinate when the location belongs to an operation.
-    operation: Optional[str]
-    # Occurrence-specific evidence. This is not a remediation instruction.
-    evidence: Optional[str]
-
-
-class DiagnosticFix(BaseModel):
-    """A reviewable remediation that does not invent API behavior."""
-
-    # Concise action for the API author.
-    title: str
-    # spec_patch is an exact OpenAPI edit Typeship can derive; source_edit requires author intent or
-    # a lossless GraphQL source edit.
-    type: Union[Literal["spec_patch", "source_edit"], str]
-    # Exact patches when type is spec_patch.
-    patches: Optional[List[SpecPatchResponse]]
-    # Source-level guidance when an exact patch would invent intent.
-    instructions: Optional[str]
-
-
-class Diagnostic(BaseModel):
-    """Every occurrence of one Diagnostic rule in a Spec Revision, grouped into one decision.
-    Diagnostics are evaluated when read, using the Spec's current patches and Diagnostic
-    policy.
-    """
-
-    # Stable rule identifier, unique within a Spec Revision. Suppressions name it as rule_id.
-    id: str
-    object: Literal["diagnostic"]
-    # Whether any location fails the Spec's Diagnostic policy. Each location's blocking field names
-    # which ones. Suppressed locations and, when only_new is set, locations present in the baseline
-    # never block.
-    blocking: bool
-    # Whether any location is new since baseline_spec_revision_id in the Diagnostic summary. Each
-    # location's introduced field names which ones. Always true when there is no baseline.
-    introduced: bool
-    # Whether the rule reports invalid behavior, material risk, or an improvement.
-    severity: Union[Literal["error", "warning", "suggestion"], str]
-    # Product dimension affected by the diagnostic.
-    category: Union[Literal["correctness", "sdk_ergonomics", "agent_usability", "safety"], str]
-    # Concise statement of the root cause.
-    title: str
-    # One explanation of the finding and why it matters.
-    message: str
-    # Public surfaces affected by the root cause.
-    surfaces: List[Union[Literal["api", "sdk", "cli", "mcp"], str]]
-    # Whether remediation requires intent that the Spec cannot prove.
-    owner_decision_required: bool
-    # The affected coordinates, kept under one grouped Diagnostic. With a filter, only the matching
-    # locations.
-    locations: List[DiagnosticLocation]
-    fix: Optional[DiagnosticFix]
-    # Grounded instructions an agent can use to edit the source. The brief preserves existing
-    # behavior and requires owner input when the contract cannot prove the missing product decision.
-    authoring_brief: str
-
-
-class DiagnosticSummary(BaseModel):
-    """Counts of grouped Diagnostics, one per rule. Retrieve the revision with
-    include=diagnostics for each Diagnostic.
-    """
-
-    # passed: no Diagnostic fails the Spec's Diagnostic policy. blocked: at least one does; retrieve
-    # with include=diagnostics and fix those marked blocking.
-    status: Union[Literal["passed", "blocked"], str]
-    # Diagnostics reporting invalid behavior.
-    error_count: int
-    # Diagnostics reporting material risk.
-    warning_count: int
-    # Diagnostics suggesting an improvement.
-    suggestion_count: int
-    # Diagnostics that fail the Spec's Diagnostic policy.
-    blocking_count: int
-    # The previous revision of this Spec that introduced Diagnostics are compared with, or null for
-    # the first revision.
-    baseline_spec_revision_id: Optional[SpecRevisionId]
-
-
-class DiagnosticWarning(BaseModel):
-    code: Union[
-        Literal[
-            "unsupported_format",
-            "invalid_document",
-            "invalid_patch",
-            "no_match",
-            "append_target_type",
-            "rename_target_type",
-            "rename_conflict",
-        ],
-        str,
-    ]
-    message: str
-
-
 class SpecRevision(BaseModel):
     id: SpecRevisionId
     object: Literal["spec_revision"]
@@ -1963,31 +2194,23 @@ class SpecRevision(BaseModel):
     spec_id: SpecId
     format: Union[Literal["openapi", "graphql"], str]
     file_count: int
-    # SHA-256 digest of every source file path, digest, and size in the resolved graph.
     sha256: str
-    # Total bytes across all source files.
+    """SHA-256 digest of every source file path, digest, and size in the resolved graph."""
     size_bytes: int
-    # Origin recorded when this immutable revision was created.
+    """Total bytes across all source files."""
     source: Optional[SpecRevisionSource]
-    # Present on retrieve; list responses omit it.
-    diagnostic_summary: Optional[DiagnosticSummary]
-    # Present only with include=diagnostics. Ordered by severity, then rule identifier.
-    diagnostics: Optional[List[Diagnostic]]
-    # Present only with include=diagnostics. Coded misses or conflicts from applying the Spec's
-    # patches to this revision.
-    patch_diagnostics: Optional[List[DiagnosticWarning]]
-    # Format: date-time.
+    """Origin recorded when this immutable revision was created."""
     created_at: _dt.datetime
-    request_id: Optional[RequestId]
+    """Format: date-time."""
 
 
 class SpecRevisionList(BaseModel):
     object: ListObject
     data: List[SpecRevision]
-    # Whether another page is available after this one.
     has_more: bool
-    # Pass this value as cursor to retrieve the next page; null on the last page.
+    """Whether another page is available after this one."""
     next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
@@ -1998,22 +2221,18 @@ class SpecRevisionResponse(BaseModel):
     spec_id: SpecId
     format: Union[Literal["openapi", "graphql"], str]
     file_count: int
-    # SHA-256 digest of every source file path, digest, and size in the resolved graph.
     sha256: str
-    # Total bytes across all source files.
+    """SHA-256 digest of every source file path, digest, and size in the resolved graph."""
     size_bytes: int
-    # Origin recorded when this immutable revision was created.
+    """Total bytes across all source files."""
     source: Optional[SpecRevisionSource]
-    # Present on retrieve; list responses omit it.
-    diagnostic_summary: Optional[DiagnosticSummary]
-    # Present only with include=diagnostics. Ordered by severity, then rule identifier.
-    diagnostics: Optional[List[Diagnostic]]
-    # Present only with include=diagnostics. Coded misses or conflicts from applying the Spec's
-    # patches to this revision.
-    patch_diagnostics: Optional[List[DiagnosticWarning]]
-    # Format: date-time.
+    """Origin recorded when this immutable revision was created."""
     created_at: _dt.datetime
+    """Format: date-time."""
     request_id: RequestId
+
+
+FileId = str
 
 
 GitFileMode = Union[Literal["100644", "100755", "120000"], str]
@@ -2022,20 +2241,21 @@ GitFileMode = Union[Literal["100644", "100755", "120000"], str]
 class SpecRevisionFile(BaseModel):
     id: FileId
     object: Literal["file"]
-    # Path within the Spec Revision, Generation package, or Target package.
     path: str
+    """Path within the Spec Revision, Generation package, or Target package."""
     size_bytes: int
-    # Digest of the complete file.
     sha256: str
-    # utf8: content is text. base64: content is base64-encoded binary bytes.
+    """Digest of the complete file."""
     encoding: Union[Literal["utf8", "base64"], str]
-    # Git file mode for package files; null for Spec source files.
+    """utf8: content is text. base64: content is base64-encoded binary bytes."""
     mode: Optional[Union[GitFileMode, str]]
-    # When Typeship first issued this file ID. Format: date-time.
+    """Git file mode for package files; null for Spec source files."""
     created_at: _dt.datetime
-    # entrypoint and reference: captured source files. resolved: the single normalized document
-    # Typeship generated from.
+    """When Typeship first issued this file ID. Format: date-time."""
     role: Union[Literal["entrypoint", "reference", "resolved"], str]
+    """entrypoint and reference: captured source files. resolved: the single normalized
+    document Typeship generated from.
+    """
 
 
 class SpecRevisionFileList(BaseModel):
@@ -2046,31 +2266,62 @@ class SpecRevisionFileList(BaseModel):
     request_id: RequestId
 
 
+class TargetAuthenticationSchemesValue(BaseModel):
+    type: Union[Literal["bearer", "basic", "api_key", "unsupported"], str]
+
+
+class TargetAuthentication(BaseModel):
+    """What an authentication check of this Target reads, for its default API. available is
+    false, with message, until the Target is active and names a zero-argument identity
+    read that requires authentication on an HTTPS API.
+    """
+
+    available: bool
+    message: Optional[str]
+    environment: Optional[str]
+    operation: Optional[str]
+    base_url: Optional[str]
+    """Format: uri."""
+    schemes: Optional[Dict[str, TargetAuthenticationSchemesValue]]
+    """Security schemes a credentials check can take, by name."""
+    requirements: Optional[List[Dict[str, List[str]]]]
+    """Alternative sets of schemes, each with its required scopes. A credentials check
+    supplies one set.
+    """
+    browser_login: Optional[bool]
+    """Whether a browser check is available."""
+    cli_command: Optional[str]
+    """The generated CLI's command name, for browser checks."""
+
+
 class TargetResponse(BaseModel):
     id: TargetId
     object: Literal["target"]
     project_id: ProjectId
     spec_id: SpecId
     name: str
-    type: Union[GeneratorKind, str]
+    type: Union[TargetType, str]
     status: Union[Literal["active", "disabled"], str]
     release_channel: Union[Literal["stable", "prerelease"], str]
-    # Read-only version of the Target's latest release, or null before its first release. Publishing
-    # status is separate; inspect the release for its results.
     version_current: Optional[str]
-    # The Target's open Draft. After a merge it names the next Draft.
+    """Read-only version of the Target's latest release, or null before its first release.
+    Publishing status is separate; inspect the release for its results.
+    """
     draft_id: DraftId
-    checks: TargetChecksResponse
-    # Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned and
-    # never appear here.
-    config: Optional[TargetConfigResponse]
-    # At most one repository and one hosted MCP Delivery.
+    """The Target's open Draft. After a merge it names the next Draft."""
+    checks: TargetChecks
+    config: Optional[TargetConfig]
+    """Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned
+    and never appear here.
+    """
     deliveries: List[Delivery]
-    # Format: date-time.
+    """At most one repository and one hosted MCP Delivery."""
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
     request_id: RequestId
+    authentication: Optional[TargetAuthentication]
 
 
 class TargetList(BaseModel):
@@ -2093,68 +2344,94 @@ class ReleaseResponseImportProvenance(BaseModel):
     and its artifact digest. Null for a Release created by Typeship.
     """
 
-    # Git tag to compare with the repository release, if available.
     tag: Optional[str]
-    # Published package page to inspect, if available. Format: uri.
+    """Git tag to compare with the repository release, if available."""
     registry_url: Optional[str]
-    # Published artifact digest to compare with registry metadata, if available.
+    """Published package page to inspect, if available. Format: uri."""
     artifact_digest: Optional[str]
-    # When Typeship recorded the adopted package. Format: date-time.
+    """Published artifact digest to compare with registry metadata, if available."""
     imported_at: Optional[_dt.datetime]
+    """When Typeship recorded the adopted package. Format: date-time."""
 
 
 class ReleaseResponse(BaseModel):
     id: ReleaseId
     object: Literal["release"]
     target_id: TargetId
-    # Null only for a verified release imported during package adoption.
     generation_id: Optional[GenerationId]
+    """Null only for a verified release imported during package adoption."""
     origin: Union[Literal["typeship", "imported"], str]
-    # Immutable package version released from this Target.
     version: str
-    # The Target's release_channel when this version was released.
+    """Immutable package version released from this Target."""
     release_channel: Union[Literal["stable", "prerelease"], str]
-    repository: Optional[RepositoryReferenceResponse]
+    """The Target's release_channel when this version was released."""
+    repository: Optional[RepositoryReference]
     spec_revision_id: Optional[SpecRevisionId]
-    # Git commit containing the accepted package. Compare it with the Delivery repository history or
-    # checked-out commit.
-    commit_sha: str
+    commit_sha: GitSha
+    """Git commit containing the accepted package. Compare it with the Delivery repository
+    history or checked-out commit.
+    """
     checks: List[PackageCheck]
     approvals: List[CompatibilityApproval]
-    # For an adopted Release, compare the tag and registry URL with the published package and its
-    # artifact digest. Null for a Release created by Typeship.
     import_provenance: Optional[ReleaseResponseImportProvenance]
-    # One entry per destination Typeship has attempted to publish. Empty when publishing is off for
-    # the Target's repository Delivery.
+    """For an adopted Release, compare the tag and registry URL with the published package
+    and its artifact digest. Null for a Release created by Typeship.
+    """
     publications: List[Publication]
-    # Format: date-time.
+    """One entry per destination Typeship has attempted to publish. Empty when publishing is
+    off for the Target's repository Delivery.
+    """
     created_at: _dt.datetime
-    # When a Publication of this release last changed. The version, commit, and checks never change
-    # after the release is created. Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """When a Publication of this release last changed. The version, commit, and checks never
+    change after the release is created. Format: date-time.
+    """
     request_id: RequestId
 
 
-class DeliveryResponse(BaseModel):
-    """repository is present for a repository Delivery, with issues, required_checks, and
-    last_event; hosted_mcp is present for a hosted_mcp Delivery.
-    """
-
+class RepositoryDeliveryResponse(BaseModel):
     id: DeliveryId
     object: Literal["delivery"]
     target_id: TargetId
-    type: Union[Literal["repository", "hosted_mcp"], str]
+    type: Literal["repository"]
     status: Union[Literal["active", "action_required", "disabled"], str]
-    repository: Optional[RepositoryDeliverySettings]
-    issues: Optional[List[RepositoryDeliveryIssue]]
-    required_checks: Optional[List[str]]
+    """active: the repository accepts generated changes. action_required: inspect issues for
+    the correction. disabled: the Target is disabled and receives no changes.
+    """
+    repository: RepositoryDeliverySettings
+    issues: List[RepositoryDeliveryIssue]
+    required_checks: List[str]
+    """Repository check names Typeship expects before accepting a Draft."""
     last_event: Optional[RepositoryDeliveryEvent]
-    hosted_mcp: Optional[HostedMcpDeliverySettings]
-    # Format: date-time.
+    """Last observed repository event relevant to this Delivery, if available. A failed event
+    adds an actionable issue.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Format: date-time."""
     request_id: RequestId
+
+
+class HostedMcpDeliveryResponse(BaseModel):
+    id: DeliveryId
+    object: Literal["delivery"]
+    target_id: TargetId
+    type: Literal["hosted_mcp"]
+    status: Union[Literal["active", "disabled"], str]
+    """active: the endpoint serves the Target's latest accepted package. disabled: the Target
+    is disabled and the endpoint is paused.
+    """
+    hosted_mcp: HostedMcpDeliverySettings
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+DeliveryResponse = Union[RepositoryDeliveryResponse, HostedMcpDeliveryResponse, Dict[str, Any]]
 
 
 class RepositoryDeliveryCreateRequestParam(TypedDict):
@@ -2197,54 +2474,54 @@ class GenerationResponse(BaseModel):
     status: Union[GenerationStatus, str]
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
-    type: Union[GeneratorKind, str]
-    # Package name; null until known.
+    type: Union[TargetType, str]
     name: Optional[str]
-    # Package version; null until known.
+    """Package name; null until known."""
+    client_name: Optional[str]
+    """The class or constructor a customer imports from the generated package; null until
+    generation has finished.
+    """
     version: Optional[str]
+    """Package version; null until known."""
+    spec: Optional[SpecSummary]
+    """What Typeship read from the Spec Revision; null until generation has finished."""
     warnings: List[GenerationWarning]
-    # Operation coverage; null until generation has finished.
     coverage: Optional[GenerationCoverage]
-    # Generated package files. List them with listGenerationFiles.
+    """Operation coverage; null until generation has finished."""
     file_count: int
+    """Generated package files. List them with listGenerationFiles."""
     errors: List[DomainError]
-    # Milliseconds from the start of the run until it completed or failed; null while queued or
-    # running.
     runtime_ms: Optional[int]
-    # Format: date-time.
+    """Milliseconds from the start of the run until it completed or failed; null while queued
+    or running.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
-    request_id: RequestId
-
-
-class GenerationList(BaseModel):
-    object: ListObject
-    data: List[Generation]
-    # Whether another page is available after this one.
-    has_more: bool
-    # Pass this value as cursor to retrieve the next page; null on the last page.
-    next_cursor: Optional[str]
+    """Format: date-time."""
     request_id: RequestId
 
 
 GenerationStatusParam = Literal["queued", "running", "completed", "failed"]
 
 
+GenerationTriggerParam = Literal["manual", "spec_changed", "config_changed", "preview"]
+
+
 class File(BaseModel):
     id: FileId
     object: Literal["file"]
-    # Path within the Spec Revision, Generation package, or Target package.
     path: str
+    """Path within the Spec Revision, Generation package, or Target package."""
     size_bytes: int
-    # Digest of the complete file.
     sha256: str
-    # utf8: content is text. base64: content is base64-encoded binary bytes.
+    """Digest of the complete file."""
     encoding: Union[Literal["utf8", "base64"], str]
-    # Git file mode for package files; null for Spec source files.
+    """utf8: content is text. base64: content is base64-encoded binary bytes."""
     mode: Optional[Union[GitFileMode, str]]
-    # When Typeship first issued this file ID. Format: date-time.
+    """Git file mode for package files; null for Spec source files."""
     created_at: _dt.datetime
+    """When Typeship first issued this file ID. Format: date-time."""
 
 
 class FileList(BaseModel):
@@ -2253,6 +2530,394 @@ class FileList(BaseModel):
     has_more: bool
     next_cursor: Optional[str]
     request_id: RequestId
+
+
+AuthenticationCheckId = str
+
+
+AuthenticationCheckType = Union[Literal["credentials", "browser"], str]
+
+
+AuthenticationCheckStatus = Union[Literal["running", "passed", "failed"], str]
+
+
+AuthenticationIdentityType = Union[Literal["account", "organization", "user"], str]
+
+
+class AuthenticationCheckIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheck(BaseModel):
+    """One check that a Target's generated product reaches its API with the identity you
+    expect. Typeship reads the Target's identity operation anonymously, which must be
+    denied, then with credentials, and compares the identity fields you name. credentials
+    checks run with credentials you send once, which Typeship never stores. browser checks
+    run in the generated CLI on your computer, which signs in through the API's OAuth
+    issuer and reports the result. Typeship keeps each Target's latest check of each type
+    for each environment until a newer one replaces it.
+    """
+
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+
+
+class AuthenticationCheckList(BaseModel):
+    object: ListObject
+    data: List[AuthenticationCheck]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class AuthenticationCheckCreateResponseIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckCreateResponseFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheckCreateResponseBrowser(BaseModel):
+    """Returned only when type is browser, and only by this response."""
+
+    login_check: str
+    """The contents of typeship-login-check.json, which the command reads. Its ticket
+    completes this check once; keep it private.
+    """
+    command: str
+    """The generated CLI command that runs the check file."""
+
+
+class AuthenticationCheckCreateResponse(BaseModel):
+    """The new check. A browser check also returns, once, the file the generated CLI runs."""
+
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckCreateResponseIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckCreateResponseFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+    browser: Optional[AuthenticationCheckCreateResponseBrowser]
+    """Returned only when type is browser, and only by this response."""
+
+
+AuthenticationCheckTypeParam = Literal["credentials", "browser"]
+
+
+AuthenticationIdentityTypeParam = Literal["account", "organization", "user"]
+
+
+class AuthenticationChecksCreateExpectationsItemParam(TypedDict):
+    type: AuthenticationIdentityTypeParam
+    pointer: str
+    """JSON Pointer into the identity operation's response, such as /account/id."""
+    expected: Union[str, int]
+    """The value the field must equal."""
+
+
+class AuthenticationChecksCreateCredentialsValueVariant2Param(TypedDict):
+    username: str
+    password: str
+
+
+class AuthenticationCheckResponseIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckResponseFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheckResponse(BaseModel):
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckResponseIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckResponseFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+AuthenticationCheckStatusParam = Literal["running", "passed", "failed"]
+
+
+HostedOriginId = str
+
+
+HostedOriginType = Union[Literal["api", "issuer"], str]
+
+
+HostedOriginStatus = Union[Literal["active", "action_required"], str]
+
+
+class HostedOriginVerificationDns(BaseModel):
+    """A TXT record."""
+
+    name: str
+    value: str
+
+
+class HostedOriginVerificationFile(BaseModel):
+    """A text file served at url without redirects."""
+
+    url: str
+    """Format: uri."""
+    content: str
+
+
+class HostedOriginVerification(BaseModel):
+    """Either proof verifies the origin."""
+
+    dns: HostedOriginVerificationDns
+    """A TXT record."""
+    file: HostedOriginVerificationFile
+    """A text file served at url without redirects."""
+
+
+class HostedOrigin(BaseModel):
+    """A site the Project's hosted MCP endpoint names. api is the API it forwards caller
+    credentials to; issuer is an OAuth issuer on another site. The endpoint forwards
+    credentials only once its api origin is active, and offers OAuth sign-in only once
+    every origin is active. Typeship checks active origins again daily and returns them to
+    action_required when the proof is gone.
+    """
+
+    id: HostedOriginId
+    object: Literal["hosted_origin"]
+    project_id: ProjectId
+    url: str
+    """The origin as scheme and host only. Format: uri."""
+    type: Union[HostedOriginType, str]
+    status: Union[HostedOriginStatus, str]
+    """action_required means publish the DNS record or the file in verification, then call
+    verifyHostedOrigin.
+    """
+    verification: HostedOriginVerification
+    """Either proof verifies the origin."""
+    verified_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    checked_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+
+
+class HostedOriginList(BaseModel):
+    object: ListObject
+    data: List[HostedOrigin]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class HostedOriginResponseVerificationDns(BaseModel):
+    """A TXT record."""
+
+    name: str
+    value: str
+
+
+class HostedOriginResponseVerificationFile(BaseModel):
+    """A text file served at url without redirects."""
+
+    url: str
+    """Format: uri."""
+    content: str
+
+
+class HostedOriginResponseVerification(BaseModel):
+    """Either proof verifies the origin."""
+
+    dns: HostedOriginResponseVerificationDns
+    """A TXT record."""
+    file: HostedOriginResponseVerificationFile
+    """A text file served at url without redirects."""
+
+
+class HostedOriginResponse(BaseModel):
+    id: HostedOriginId
+    object: Literal["hosted_origin"]
+    project_id: ProjectId
+    url: str
+    """The origin as scheme and host only. Format: uri."""
+    type: Union[HostedOriginType, str]
+    status: Union[HostedOriginStatus, str]
+    """action_required means publish the DNS record or the file in verification, then call
+    verifyHostedOrigin.
+    """
+    verification: HostedOriginResponseVerification
+    """Either proof verifies the origin."""
+    verified_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    checked_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+HostedOriginStatusParam = Literal["active", "action_required"]
+
+
+HostedOriginTypeParam = Literal["api", "issuer"]
 
 
 class DraftList(BaseModel):
@@ -2264,14 +2929,16 @@ class DraftList(BaseModel):
 
 
 class DraftResponseChanges(BaseModel):
-    # Cumulative changelog against the latest release.
     changelog: Optional[str]
+    """Cumulative changelog against the latest release. Present only with include=changelog
+    on getDraft.
+    """
     breaking_count: Optional[int]
 
 
 class DraftResponsePullRequestVariant1(BaseModel):
-    # Format: uri.
     url: str
+    """Format: uri."""
     number: int
 
 
@@ -2281,95 +2948,128 @@ class DraftResponse(BaseModel):
     target_id: TargetId
     project_id: ProjectId
     status: Union[DraftStatus, str]
-    # Present and required when status is action_required; absent otherwise.
     reason: Optional[Union[DraftActionReason, str]]
-    # Next version for this Draft, or null before a version is selected.
+    """Present and required when status is action_required; absent otherwise."""
     version_next: Optional[str]
-    # Where version_next was selected; null once the Draft merged.
+    """Next version for this Draft, or null before a version is selected."""
     version_source: Optional[Union[Literal["automatic", "console", "api", "github"], str]]
-    # Null until the Draft has a generated change, and on a merged Draft.
+    """Where version_next was selected; null once the Draft merged."""
     compatibility: Optional[DraftCompatibility]
-    # Null until the Draft has a generated change, and on a merged Draft.
-    version: Optional[DraftVersion]
-    # What blocks the Draft, one entry per finding, each with a code and suggested_action. Empty
-    # unless status is action_required.
+    """Null until the Draft has a generated change, and on a merged Draft."""
+    version_previous: Optional[str]
+    """Latest release version that version_next is compared with. Null before the first
+    release, until the Draft has a generated change, and on a merged Draft.
+    """
+    version_bump_required: Optional[Union[Literal["major", "minor", "patch"], str]]
+    """Minimum assessed version bump. Approval never waives an insufficient bump. Null when
+    no bump has been determined, and on a merged Draft.
+    """
+    version_correct: Optional[bool]
+    """Whether version_next satisfies the assessed change. Null when no verdict is available,
+    and on a merged Draft.
+    """
     errors: List[ErrorDetail]
+    """What blocks the Draft, one entry per finding, each with a code and suggested_action.
+    Empty unless status is action_required.
+    """
     changes: Optional[DraftResponseChanges]
-    # Draft commit that compatibility, version, checks, and conflicts describe. Send it as
-    # expected_head_sha when resolving or discarding.
-    head_sha: Optional[str]
-    # The Draft pull request in the destination repository, or null before one is opened.
+    head_sha: Optional[GitSha]
+    """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
+    expected_head_sha when resolving or discarding.
+    """
     pull_request: Optional[DraftResponsePullRequestVariant1]
-    # Generation whose package this Draft contains.
+    """The Draft pull request in the destination repository, or null before one is opened."""
     generation_id: Optional[GenerationId]
-    # Release this Draft created when it merged; null while open, or when a merge changed only tests
-    # or checks.
+    """Generation whose package this Draft contains."""
     release_id: Optional[ReleaseId]
-    # When the Draft opened. Format: date-time.
+    """Release this Draft created when it merged; null while open, or when a merge changed
+    only tests or checks.
+    """
     created_at: _dt.datetime
-    # Format: date-time.
+    """When the Draft opened. Format: date-time."""
     updated_at: _dt.datetime
-    # Conflict counts for the current merge stage; null when the Draft has no conflicts.
-    conflicts: Optional[DraftConflicts]
-    # Files where the Draft differs from the last accepted package; null until the Draft is
-    # integrated.
-    customized_files: Optional[int]
-    # Present only while status is action_required and reason is history_rewritten.
+    """Format: date-time."""
+    conflict_count: int
+    """Conflicts in the current merge stage; 0 when the Draft has none."""
+    conflict_decided_count: int
+    """Conflicts with a saved decision for head_sha. Typeship continues once it equals
+    conflict_count.
+    """
+    customized_file_count: Optional[int]
+    """Files where the Draft differs from the last accepted package; null until the Draft is
+    integrated.
+    """
+    summary: Optional[str]
+    """One sentence on where the Draft stands, the same text as the pull request's release
+    readiness check. Null while status is running, before the Draft has a generated
+    change, and on a merged Draft.
+    """
+    release_required: bool
+    """Whether merging creates a Release. False when the Draft changes only tests or checks."""
+    customization: Optional[DraftCustomization]
+    """How Typeship combined repository edits with the latest generated code for this Target.
+    Null before the Target's first combination, for a Target without a repository, and on
+    a merged Draft.
+    """
     history_recovery: Optional[DraftHistoryRecovery]
-    request_id: RequestId
+    """Present only with include=history_recovery on getDraft. Null unless status is
+    action_required and reason is history_rewritten.
+    """
     checks: List[PackageCheck]
+    request_id: RequestId
 
 
-class DraftConflictDecisionVariant1Param(TypedDict):
+GitShaInput = str
+
+
+class DraftKeepDecisionParam(TypedDict):
+    """Keep one version of the file exactly."""
     path: str
-    # Keep that version of the file exactly. Keeping an absent version deletes the path.
     keep: Literal["yours", "generated"]
+    """Keep that version of the file exactly. Keeping an absent version deletes the path."""
 
 
 GitFileModeParam = Literal["100644", "100755", "120000"]
 
 
-class DraftConflictDecisionVariant2Param(TypedDict):
+class _DraftContentDecisionParamRequired(TypedDict):
     path: str
     keep: Literal["content"]
-    # Final file text, stored as UTF-8. An empty string creates an empty file.
     content: str
+    """Final file content, encoded as encoding says. An empty string creates an empty file."""
     mode: GitFileModeParam
 
 
-class DraftConflictDecisionVariant3Param(TypedDict):
-    path: str
-    keep: Literal["content"]
-    # Final file bytes as canonical base64, for binary files.
-    content_base64: str
-    mode: GitFileModeParam
+class DraftContentDecisionParam(_DraftContentDecisionParamRequired, total=False):
+    """Replace the file with final content."""
+    encoding: Literal["utf8", "base64"]
+    """utf8: content is text, stored as UTF-8. base64: content is canonical base64 of the
+    exact bytes, for binary files.
+    """
 
 
-class DraftConflictDecisionVariant4Param(TypedDict):
+class DraftDeleteDecisionParam(TypedDict):
+    """Delete the file."""
     path: str
     keep: Literal["content"]
-    # Delete this file.
     content: None
+    """Delete this file."""
 
 
 DraftConflictDecisionParam = Union[
-    DraftConflictDecisionVariant1Param,
-    DraftConflictDecisionVariant2Param,
-    DraftConflictDecisionVariant3Param,
-    DraftConflictDecisionVariant4Param,
+    DraftKeepDecisionParam,
+    DraftContentDecisionParam,
+    DraftDeleteDecisionParam,
 ]
 
 
-DraftStatusParam = Literal["idle", "working", "action_required", "ready", "merged"]
+DraftStatusParam = Literal["idle", "running", "action_required", "ready", "merged"]
+
+
+FileChange = Union[Literal["added", "edited", "deleted", "mode_changed"], str]
 
 
 class DraftFileConflict(BaseModel):
-    # Why the Draft needs a decision. no_common_version: there is no last merged version to compare,
-    # such as the first Draft of an adopted package. file_ownership: generated output collides with
-    # a file you added. yours_deleted_generated_changed and generated_deleted_yours_changed: one
-    # side deleted a file the other changed. overlapping_text: both sides edited the same lines.
-    # too_large_to_merge: the file has too many changed lines to merge line by line. binary_changed
-    # and file_mode_changed: both sides changed binary content or the file mode.
     type: Union[
         Literal[
             "no_common_version",
@@ -2383,22 +3083,34 @@ class DraftFileConflict(BaseModel):
         ],
         str,
     ]
-    # Where the code in this Draft comes from: newly generated files, commits on the default branch,
-    # or edits from a Draft whose branch was rebased, reset, or deleted. Typeship may find another
-    # conflict after these decisions are applied.
+    """Why the Draft needs a decision. no_common_version: there is no last merged version to
+    compare, such as the first Draft of an adopted package. file_ownership: generated
+    output collides with a file you added. yours_deleted_generated_changed and
+    generated_deleted_yours_changed: one side deleted a file the other changed.
+    overlapping_text: both sides edited the same lines. too_large_to_merge: the file has
+    too many changed lines to merge line by line. binary_changed and file_mode_changed:
+    both sides changed binary content or the file mode.
+    """
     source: Union[Literal["generation", "default_branch", "previous_draft"], str]
-    # Decision saved for this conflict on head_sha; null when none. Typeship continues when every
-    # conflict has a decision.
+    """Where the code in this Draft comes from: newly generated files, commits on the default
+    branch, or edits from a Draft whose branch was rebased, reset, or deleted. Typeship
+    may find another conflict after these decisions are applied.
+    """
     decision: Optional[Union[Literal["yours", "generated", "content"], str]]
+    """Decision saved for this conflict on head_sha; null when none. Typeship continues when
+    every conflict has a decision.
+    """
 
 
 class DraftFileHistory(BaseModel):
-    # How the rewritten default branch differs from the last merged package; null when only the
-    # Draft differs.
-    change: Optional[Union[Literal["added", "edited", "deleted", "mode_changed"], str]]
-    # The Draft branch has a different version than the rewritten default branch. Recovery carries
-    # the Draft version forward.
+    change: Optional[Union[FileChange, str]]
+    """How the rewritten default branch differs from the last merged package; null when only
+    the Draft differs.
+    """
     draft_differs: bool
+    """The Draft branch has a different version than the rewritten default branch. Recovery
+    carries the Draft version forward.
+    """
 
 
 class DraftFileSides(BaseModel):
@@ -2413,14 +3125,18 @@ class DraftFileSides(BaseModel):
 
 class DraftFile(BaseModel):
     object: Literal["draft_file"]
-    # Path relative to the Target's package directory.
     path: str
-    # How the Draft differs from the last merged package at this path; null when it does not.
-    customization: Optional[Union[Literal["added", "edited", "deleted", "mode_changed"], str]]
+    """Path relative to the Target's package directory."""
+    customization: Optional[Union[FileChange, str]]
+    """How the Draft differs from the last merged package at this path; null when it does
+    not.
+    """
     conflict: Optional[DraftFileConflict]
     history: Optional[DraftFileHistory]
-    # File IDs to read with getFile for a conflict or history file; null for other customized files.
     sides: Optional[DraftFileSides]
+    """File IDs to read with getFile for a conflict or history file; null for other
+    customized files.
+    """
 
 
 class DraftFileList(BaseModel):
@@ -2442,96 +3158,104 @@ class ReleaseList(BaseModel):
 class FileResponse(BaseModel):
     id: FileId
     object: Literal["file"]
-    # Path within the Spec Revision, Generation package, or Target package.
     path: str
+    """Path within the Spec Revision, Generation package, or Target package."""
     size_bytes: int
-    # Digest of the complete file.
     sha256: str
-    # utf8: content is text. base64: content is base64-encoded binary bytes.
+    """Digest of the complete file."""
     encoding: Union[Literal["utf8", "base64"], str]
-    # Git file mode for package files; null for Spec source files.
+    """utf8: content is text. base64: content is base64-encoded binary bytes."""
     mode: Optional[Union[GitFileMode, str]]
-    # When Typeship first issued this file ID. Format: date-time.
+    """Git file mode for package files; null for Spec source files."""
     created_at: _dt.datetime
-    # At most 24 KiB of the file starting at offset, encoded as encoding says. Text chunks never
-    # split a character; concatenate chunks in order.
+    """When Typeship first issued this file ID. Format: date-time."""
     content: str
-    # Byte offset of this chunk in the file.
+    """At most 24 KiB of the file starting at offset, encoded as encoding says. Text chunks
+    never split a character; concatenate chunks in order.
+    """
     offset: int
-    # Pass as cursor to read the next chunk; null at the end of the file.
+    """Byte offset of this chunk in the file."""
     next_cursor: Optional[str]
+    """Pass as cursor to read the next chunk; null at the end of the file."""
     request_id: RequestId
 
 
-class GeneratedFile(BaseModel):
-    # Repo-relative path inside the generated package.
-    path: str
-    content: str
-    # Exact Git file mode. Omitted one-shot outputs are regular files.
-    mode: Optional[Union[Literal["100644", "100755"], str]]
+PackageId = str
 
 
-class GenerationDownload(BaseModel):
-    """Complete package ZIP from this exact result. Present on requests with Idempotency-Key,
-    including automatic CLI, MCP, and SDK keys. Download before expires_at, verify sha256,
-    and extract into an empty directory. Anyone with this URL can download the package;
-    keep it private. Reading does not generate again or extend the 24-hour replay window.
+class PackageIdentity(BaseModel):
+    """Registry identity the package was generated with, with the same field names as a
+    repository Delivery.
     """
 
-    # Format: uri.
-    url: str
-    # Format: date-time.
-    expires_at: _dt.datetime
-    # SHA-256 of the downloaded ZIP bytes.
+    package_name: Optional[str]
+    """npm package or Python distribution name; null for other types."""
+    module_path: Optional[str]
+    """Go module path; null for other types."""
+
+
+class PackageArchive(BaseModel):
+    """The ZIP that downloadPackage returns. Its bytes are stable, so verify a download
+    against sha256.
+    """
+
     sha256: str
+    """SHA-256 of the ZIP bytes."""
     size_bytes: int
-    file_count: int
 
 
-class GenerationResultClaimVariant1(BaseModel):
+class PackageClaim(BaseModel):
     url: str
-    # Format: date-time.
+    """Link a signed-in person opens to save this run as a Project in their organization.
+    Format: uri.
+    """
     expires_at: _dt.datetime
+    """Format: date-time."""
 
 
-class GenerationResult(BaseModel):
-    # One generated package. It has no ID: download it with download.url before download.expires_at.
+class PackageCreateResponse(BaseModel):
+    """The new Package and the token that reads it without an API key."""
+
+    id: PackageId
     object: Literal["package"]
-    files: List[GeneratedFile]
-    download: Optional[GenerationDownload]
+    type: Union[TargetType, str]
+    status: Union[Literal["completed"], str]
+    """Generation finished; a Package is created only when it succeeds."""
+    identity: PackageIdentity
+    spec: SpecSummary
+    file_count: int
+    """Files in the package."""
+    archive: PackageArchive
     warnings: List[GenerationWarning]
     coverage: GenerationCoverage
-    # Anonymous, URL-sourced generations only. A link a signed-in person can open to turn this run
-    # into a project in their organization (same Spec, Target, and config). Lasts seven days. Null
-    # for inline Specs; absent on keyed calls.
-    claim: Optional[GenerationResultClaimVariant1]
+    claim: Optional[PackageClaim]
+    """Anonymous Packages from a public URL Spec without source headers only. Sign in through
+    claim.url within seven days to save the Spec, type, and config as a Project. Null
+    otherwise.
+    """
+    expires_at: _dt.datetime
+    """When the Package and its files stop being readable. Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
     request_id: RequestId
+    token: str
+    """Reads this Package, and only this Package, until expires_at. Send it in the
+    Package-Token header. Returned only by createPackage and its replays; keep it private.
+    """
 
 
-class _UrlSpecInputParamRequired(TypedDict):
-    # URL of an OpenAPI document, a GraphQL SDL file, or a GraphQL endpoint (introspected
-    # automatically). Fetched server-side. Format: uri.
-    url: str
-
-
-class UrlSpecInputParam(_UrlSpecInputParamRequired, total=False):
-    # Request headers for a protected URL. Sent on the document GET and GraphQL introspection POST,
-    # never returned or retained by one-shot generation.
-    headers: Dict[str, str]
-
-
-class InlineSpecInputParam(TypedDict):
-    # Raw Spec text (OpenAPI JSON/YAML or GraphQL SDL). Up to 4 MB, because the request body carries
-    # it; send Specs up to 10 MB with `url`.
-    inline: str
-
-
-SpecInputParam = Union[UrlSpecInputParam, InlineSpecInputParam]
-
-
-class PackagesGenerateTargetParam(TypedDict):
-    """One-shot generator descriptor; no persisted Target is created."""
-    type: GeneratorKindParam
+class PackageIdentityInputParam(TypedDict, total=False):
+    """Registry identity for the package, with the same field names as a repository Delivery.
+    Omit it to use the defaults derived from the Spec.
+    """
+    package_name: str
+    """npm package or Python distribution name. Valid only for the TypeScript and Python SDK
+    types.
+    """
+    module_path: str
+    """Go module path. Valid only for the Go SDK and CLI types."""
 
 
 class ConfigParam(TypedDict, total=False):
@@ -2541,54 +3265,128 @@ class ConfigParam(TypedDict, total=False):
     extensions inside the Spec itself. One-shot generation also accepts GraphQL settings
     here; stored projects keep those settings on their Spec.
     """
-    # Wire names of query/header parameters that become settable once on the generated client and
-    # auto-apply to every operation that accepts them; per-call values win. Names that match nothing
-    # are reported as generation warnings.
     globals: List[str]
-    # Generate only matching operations: tag names, or path globs such as `/zones/**` (`*` is one
-    # path segment, `**` any number), optionally after an HTTP method (`DELETE /zones/*`). Applied
-    # before the Spec size limit, with components nothing references any more removed, so a one-shot
-    # run can generate part of a Spec up to 64 MB. Selectors that match nothing are reported as
-    # generation warnings.
+    """Wire names of query/header parameters that become settable once on the generated
+    client and auto-apply to every operation that accepts them; per-call values win. Names
+    that match nothing are reported as generation warnings.
+    """
     include: List[str]
-    # Leave out matching operations (tag names or path globs, as for `include`). Wins over
-    # `include`.
+    """Generate only matching operations: tag names, or path globs such as `/zones/**` (`*`
+    is one path segment, `**` any number), optionally after an HTTP method (`DELETE
+    /zones/*`). Applied before the Spec size limit, with components nothing references any
+    more removed, so a one-shot run can generate part of a Spec up to 64 MB. Selectors
+    that match nothing are reported as generation warnings.
+    """
     exclude: List[str]
-    retries: RetryTuningParam
-    # Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched keys are
-    # reported as generation warnings.
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
-    naming: NamingConfigParam
-    graphql: GraphqlSettingsParam
-    auth: AuthenticationConfigParam
-    cli: CliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
-    # The API's documentation site. Read through its llms.txt by the generated CLI's docs command,
-    # the MCP server's docs tools, and the package's AGENTS.md. Defaults to the Spec's externalDocs
-    # URL. Format: uri.
+    """Leave out matching operations (tag names or path globs, as for `include`). Wins over
+    `include`.
+    """
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
+    """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
+    keys are reported as generation warnings.
+    """
+    naming: NamingConfigInputParam
+    graphql: GraphqlSettingsInputParam
+    auth: AuthenticationConfigInputParam
+    cli: CliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
-    # Exact llms.txt URL when the documentation site does not publish it at docs_url + /llms.txt.
-    # Format: uri.
+    """The API's documentation site. Read through its llms.txt by the generated CLI's docs
+    command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
+    Spec's externalDocs URL. Format: uri.
+    """
     docs_index_url: Optional[str]
-
-
-class Organization(BaseModel):
-    """The organization an API key belongs to. Members share its projects, keys, and plan;
-    sign-in identity is not part of the API.
+    """Exact llms.txt URL when the documentation site does not publish it at docs_url +
+    /llms.txt. Format: uri.
     """
 
-    # Opaque, output-only organization identifier. Copy it unchanged; its format is not a contract.
-    id: str
-    object: Literal["organization"]
-    # The organization's display name.
-    name: str
-    plan: Union[Literal["free", "pro", "enterprise"], str]
-    # Format: date-time.
+
+class PackageResponse(BaseModel):
+    id: PackageId
+    object: Literal["package"]
+    type: Union[TargetType, str]
+    status: Union[Literal["completed"], str]
+    """Generation finished; a Package is created only when it succeeds."""
+    identity: PackageIdentity
+    spec: SpecSummary
+    file_count: int
+    """Files in the package."""
+    archive: PackageArchive
+    warnings: List[GenerationWarning]
+    coverage: GenerationCoverage
+    claim: Optional[PackageClaim]
+    """Anonymous Packages from a public URL Spec without source headers only. Sign in through
+    claim.url within seven days to save the Spec, type, and config as a Project. Null
+    otherwise.
+    """
+    expires_at: _dt.datetime
+    """When the Package and its files stop being readable. Format: date-time."""
     created_at: _dt.datetime
-    # Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
+    request_id: RequestId
+
+
+class OrganizationResponseLimits(BaseModel):
+    """What the plan allows. Null means unlimited. Prices are in billing, not the API."""
+
+    max_projects: Optional[int]
+    """Projects the organization can keep active."""
+    max_active_targets_per_type: Optional[int]
+    """Active Targets per generator type in one Project."""
+    max_operations: Optional[int]
+    """Spec operations each Generation covers. A larger Spec is generated from its core
+    operations up to this number.
+    """
+
+
+class OrganizationResponseGithub(BaseModel):
+    """The Typeship GitHub App, which reads repository Specs and opens Draft pull requests."""
+
+    status: Union[Literal["active", "action_required"], str]
+    """active: the App is installed on at least one GitHub account; listRepositories lists
+    what it can reach. action_required: install it at install_url.
+    """
+    install_url: Optional[str]
+    """Where a GitHub account owner installs the App or changes which repositories it can
+    reach. Null when this deployment has no GitHub App. Format: uri.
+    """
+
+
+class OrganizationResponse(BaseModel):
+    id: str
+    """Unique identifier for the organization. Typeship issues it; it is never an
+    authentication provider's organization ID.
+    """
+    object: Literal["organization"]
+    name: str
+    """The organization's display name."""
+    plan: Union[Literal["free", "pro", "enterprise"], str]
+    """The organization's plan. Pro and Enterprise include the webhook relay for CLI Targets
+    (`config.cli.relay`).
+    """
+    limits: OrganizationResponseLimits
+    """What the plan allows. Null means unlimited. Prices are in billing, not the API."""
+    github: OrganizationResponseGithub
+    """The Typeship GitHub App, which reads repository Specs and opens Draft pull requests."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+class RepositoryList(BaseModel):
+    object: ListObject
+    data: List[Repository]
+    has_more: bool
+    """Whether another page is available after this one."""
+    next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
@@ -2596,82 +3394,95 @@ class ApiKey(BaseModel):
     id: str
     object: Literal["api_key"]
     name: str
-    # Last four characters of the secret; the secret itself is never stored.
     last4: str
-    # active: the key authenticates requests. revoked: it no longer does and cannot be restored;
-    # create a new key in the Console or with typeship login.
+    """Last four characters of the secret; the secret itself is never stored."""
     status: Union[Literal["active", "revoked"], str]
-    # Format: date-time.
+    """active: the key authenticates requests. revoked: it no longer does and cannot be
+    restored; create a new key with createApiKey, the Console, or typeship login.
+    """
     last_used_at: Optional[_dt.datetime]
-    # Format: date-time.
+    """Format: date-time."""
     created_at: _dt.datetime
-    # When the key last changed, such as its revocation. Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
-    request_id: Optional[RequestId]
+    """When the key last changed, such as its revocation. Format: date-time."""
 
 
 class ApiKeyList(BaseModel):
     object: ListObject
     data: List[ApiKey]
-    # Whether another page is available after this one.
     has_more: bool
-    # Pass this value as cursor to retrieve the next page; null on the last page.
+    """Whether another page is available after this one."""
     next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
+
+
+class ApiKeyCreateResponse(BaseModel):
+    id: str
+    object: Literal["api_key"]
+    name: str
+    last4: str
+    """Last four characters of the secret; the secret itself is never stored."""
+    status: Union[Literal["active", "revoked"], str]
+    """active: the key authenticates requests. revoked: it no longer does and cannot be
+    restored; create a new key with createApiKey, the Console, or typeship login.
+    """
+    last_used_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """When the key last changed, such as its revocation. Format: date-time."""
+    request_id: RequestId
+    secret: str
+    """The full key. Returned only in this response; send it as Authorization: Bearer."""
 
 
 class ApiKeyResponse(BaseModel):
     id: str
     object: Literal["api_key"]
     name: str
-    # Last four characters of the secret; the secret itself is never stored.
     last4: str
-    # active: the key authenticates requests. revoked: it no longer does and cannot be restored;
-    # create a new key in the Console or with typeship login.
+    """Last four characters of the secret; the secret itself is never stored."""
     status: Union[Literal["active", "revoked"], str]
-    # Format: date-time.
+    """active: the key authenticates requests. revoked: it no longer does and cannot be
+    restored; create a new key with createApiKey, the Console, or typeship login.
+    """
     last_used_at: Optional[_dt.datetime]
-    # Format: date-time.
+    """Format: date-time."""
     created_at: _dt.datetime
-    # When the key last changed, such as its revocation. Format: date-time.
+    """Format: date-time."""
     updated_at: _dt.datetime
+    """When the key last changed, such as its revocation. Format: date-time."""
     request_id: RequestId
 
 
 __all__ = [
     "ProjectId",
     "SpecId",
-    "RetryTuningResponse",
-    "PaginationRuleResponse",
-    "RequestId",
+    "RetryTuning",
+    "PaginationRule",
     "SpecRevisionId",
     "UrlSpecSourceSettings",
     "UrlSpecSource",
     "RepositoryIdentifier",
     "RepositoryProvider",
+    "RepositorySpecSourceIssue",
+    "Repository",
+    "RepositoryDeliveryEvent",
     "RepositorySpecSourceSettings",
     "RepositorySpecSource",
     "SpecSource",
-    "SpecPatchResponse",
-    "GraphqlSettingsResponseEnvironmentsItem",
-    "GraphqlSettingsResponse",
-    "DiagnosticSuppressionResponse",
-    "DiagnosticPolicyResponse",
-    "Spec",
-    "NamingConfigResponse",
-    "OAuthServerResponse",
-    "OAuthApplicationResponse",
-    "IdentityVerificationResponse",
-    "AuthenticationEnvironmentResponse",
-    "AuthenticationConfigResponseCredentialVariablesValueVariant2",
-    "AuthenticationConfigResponse",
+    "SpecPatch",
     "TargetId",
-    "GeneratorKind",
+    "TargetType",
     "DraftId",
-    "TargetChecksResponseCustomerItem",
+    "TargetChecksCustomerItem",
     "GenerationId",
     "GenerationStatus",
     "GenerationTrigger",
+    "SpecSummary",
     "GenerationWarning",
     "GenerationCoverage",
     "ErrorType",
@@ -2679,112 +3490,130 @@ __all__ = [
     "FailurePhase",
     "DomainError",
     "Generation",
+    "GitSha",
     "ReleaseId",
     "PackageCheck",
     "DraftStatus",
     "DraftActionReason",
     "DraftCompatibility",
-    "DraftVersion",
     "ErrorDetail",
     "DraftChanges",
     "DraftPullRequestVariant1",
-    "DraftConflicts",
+    "DraftCustomization",
     "DraftHistoryRecovery",
     "DeliveryId",
     "RepositoryDeliverySettings",
     "RepositoryDeliveryIssue",
-    "RepositoryDeliveryEvent",
     "RepositoryDelivery",
     "HostedMcpDeliverySettings",
     "HostedMcpDelivery",
     "Delivery",
-    "RepositoryReferenceResponse",
+    "RepositoryReference",
     "CompatibilityApproval",
     "Publication",
     "ReleaseImportProvenance",
     "Release",
     "Draft",
-    "TargetChecksResponse",
-    "McpBehaviorResponseAccess",
-    "McpBehaviorResponseReferenceResolversValueValueVariant2",
-    "McpBehaviorResponse",
-    "ReadmeBehaviorResponse",
-    "PackageBehaviorResponse",
-    "TargetAuthenticationEnvironmentResponse",
-    "TargetAuthenticationConfigResponse",
-    "TargetCliBehaviorResponse",
-    "TargetConfigResponse",
+    "TargetChecks",
+    "McpBehaviorAccess",
+    "ReferenceResolver",
+    "McpBehavior",
+    "ReadmeBehavior",
+    "PackageBehavior",
+    "TargetAuthenticationEnvironment",
+    "TargetAuthenticationConfig",
+    "TargetCliBehavior",
+    "TargetConfig",
     "Target",
     "Project",
-    "CliBehaviorResponse",
-    "ProjectConfigResponse",
+    "GraphqlSettingsEnvironmentsItem",
+    "GraphqlSettings",
+    "Spec",
+    "NamingConfig",
+    "OAuthServer",
+    "OAuthApplication",
+    "IdentityVerification",
+    "AuthenticationEnvironment",
+    "BasicCredentialVariables",
+    "AuthenticationConfig",
+    "CliBehavior",
+    "ProjectConfig",
+    "RequestId",
     "ProjectResponse",
     "UrlSpecSourceSettingsInputParam",
     "UrlSpecSourceInputParam",
+    "InlineSpecSourceInputParam",
     "RepositoryProviderParam",
     "RepositorySpecSourceSettingsInputParam",
     "RepositorySpecSourceInputParam",
     "SpecSourceInputParam",
-    "SpecPatchParam",
-    "GraphqlSettingsEnvironmentsItemParam",
-    "GraphqlSettingsParam",
-    "DiagnosticSuppressionParam",
-    "DiagnosticPolicyParam",
+    "SpecPatchInputParam",
+    "GraphqlSettingsInputEnvironmentsItemParam",
+    "GraphqlSettingsInputParam",
     "SpecFieldsParam",
-    "GeneratorKindParam",
-    "TargetChecksCustomerItemParam",
-    "TargetChecksParam",
-    "RetryTuningParam",
-    "PaginationRuleParam",
-    "NamingConfigParam",
-    "TargetAuthenticationEnvironmentParam",
-    "TargetAuthenticationConfigParam",
-    "TargetCliBehaviorParam",
-    "McpBehaviorAccessParam",
-    "McpBehaviorReferenceResolversValueValueVariant2Param",
-    "McpBehaviorParam",
-    "ReadmeBehaviorParam",
-    "PackageBehaviorParam",
-    "TargetConfigParam",
+    "TargetTypeParam",
+    "TargetChecksInputCustomerItemParam",
+    "TargetChecksInputParam",
+    "RetryTuningInputParam",
+    "PaginationRuleInputParam",
+    "NamingConfigInputParam",
+    "TargetAuthenticationEnvironmentInputParam",
+    "TargetAuthenticationConfigInputParam",
+    "TargetCliBehaviorInputParam",
+    "McpBehaviorInputAccessParam",
+    "ReferenceResolverInputParam",
+    "McpBehaviorInputParam",
+    "ReadmeBehaviorInputParam",
+    "PackageBehaviorInputParam",
+    "TargetConfigInputParam",
     "RepositoryDeliverySettingsInputParam",
     "RepositoryDeliveryInputParam",
     "HostedMcpDeliveryInputParam",
     "DeliveryInputParam",
     "InitialTargetFieldsParam",
-    "OAuthServerParam",
-    "OAuthApplicationParam",
-    "IdentityVerificationParam",
-    "AuthenticationEnvironmentParam",
-    "AuthenticationConfigCredentialVariablesValueVariant2Param",
-    "AuthenticationConfigParam",
-    "CliBehaviorParam",
-    "ProjectConfigParam",
+    "OAuthServerInputParam",
+    "OAuthApplicationInputParam",
+    "IdentityVerificationInputParam",
+    "AuthenticationEnvironmentInputParam",
+    "BasicCredentialVariablesInputParam",
+    "AuthenticationConfigInputParam",
+    "CliBehaviorInputParam",
+    "ProjectConfigInputParam",
     "ListObject",
     "ProjectList",
     "DeletedProject",
-    "GenerationBatch",
+    "GenerationList",
+    "SpecList",
+    "SpecAuthenticationEnvironmentsItem",
+    "SpecAuthenticationSchemesValue",
+    "SpecAuthenticationOauthDefaultsVariant1",
+    "SpecAuthenticationLevel",
+    "SpecAuthenticationIdentityOperationsItem",
+    "SpecAuthenticationRequirementsItem",
+    "SpecAuthentication",
+    "SpecResponse",
+    "SpecWriteResponse",
     "UrlSpecRevisionSourceUrl",
     "UrlSpecRevisionSource",
     "RepositorySpecRevisionSourceRepository",
     "RepositorySpecRevisionSource",
     "SpecRevisionSource",
-    "FileId",
-    "DiagnosticLocation",
-    "DiagnosticFix",
-    "Diagnostic",
-    "DiagnosticSummary",
-    "DiagnosticWarning",
     "SpecRevision",
     "SpecRevisionList",
     "SpecRevisionResponse",
+    "FileId",
     "GitFileMode",
     "SpecRevisionFile",
     "SpecRevisionFileList",
+    "TargetAuthenticationSchemesValue",
+    "TargetAuthentication",
     "TargetResponse",
     "TargetList",
     "DeletedTarget",
     "ReleaseResponseImportProvenance",
     "ReleaseResponse",
+    "RepositoryDeliveryResponse",
+    "HostedMcpDeliveryResponse",
     "DeliveryResponse",
     "RepositoryDeliveryCreateRequestParam",
     "HostedMcpDeliveryCreateRequestParam",
@@ -2792,21 +3621,56 @@ __all__ = [
     "DeliveryList",
     "DeletedDelivery",
     "GenerationResponse",
-    "GenerationList",
     "GenerationStatusParam",
+    "GenerationTriggerParam",
     "File",
     "FileList",
+    "AuthenticationCheckId",
+    "AuthenticationCheckType",
+    "AuthenticationCheckStatus",
+    "AuthenticationIdentityType",
+    "AuthenticationCheckIdentitiesItem",
+    "AuthenticationCheckFailureVariant1",
+    "AuthenticationCheck",
+    "AuthenticationCheckList",
+    "AuthenticationCheckCreateResponseIdentitiesItem",
+    "AuthenticationCheckCreateResponseFailureVariant1",
+    "AuthenticationCheckCreateResponseBrowser",
+    "AuthenticationCheckCreateResponse",
+    "AuthenticationCheckTypeParam",
+    "AuthenticationIdentityTypeParam",
+    "AuthenticationChecksCreateExpectationsItemParam",
+    "AuthenticationChecksCreateCredentialsValueVariant2Param",
+    "AuthenticationCheckResponseIdentitiesItem",
+    "AuthenticationCheckResponseFailureVariant1",
+    "AuthenticationCheckResponse",
+    "AuthenticationCheckStatusParam",
+    "HostedOriginId",
+    "HostedOriginType",
+    "HostedOriginStatus",
+    "HostedOriginVerificationDns",
+    "HostedOriginVerificationFile",
+    "HostedOriginVerification",
+    "HostedOrigin",
+    "HostedOriginList",
+    "HostedOriginResponseVerificationDns",
+    "HostedOriginResponseVerificationFile",
+    "HostedOriginResponseVerification",
+    "HostedOriginResponse",
+    "HostedOriginStatusParam",
+    "HostedOriginTypeParam",
     "DraftList",
     "DraftResponseChanges",
     "DraftResponsePullRequestVariant1",
     "DraftResponse",
-    "DraftConflictDecisionVariant1Param",
+    "GitShaInput",
+    "DraftKeepDecisionParam",
     "GitFileModeParam",
-    "DraftConflictDecisionVariant2Param",
-    "DraftConflictDecisionVariant3Param",
-    "DraftConflictDecisionVariant4Param",
+    "DraftContentDecisionParam",
+    "DraftDeleteDecisionParam",
     "DraftConflictDecisionParam",
     "DraftStatusParam",
+    "FileChange",
     "DraftFileConflict",
     "DraftFileHistory",
     "DraftFileSides",
@@ -2814,17 +3678,20 @@ __all__ = [
     "DraftFileList",
     "ReleaseList",
     "FileResponse",
-    "GeneratedFile",
-    "GenerationDownload",
-    "GenerationResultClaimVariant1",
-    "GenerationResult",
-    "UrlSpecInputParam",
-    "InlineSpecInputParam",
-    "SpecInputParam",
-    "PackagesGenerateTargetParam",
+    "PackageId",
+    "PackageIdentity",
+    "PackageArchive",
+    "PackageClaim",
+    "PackageCreateResponse",
+    "PackageIdentityInputParam",
     "ConfigParam",
-    "Organization",
+    "PackageResponse",
+    "OrganizationResponseLimits",
+    "OrganizationResponseGithub",
+    "OrganizationResponse",
+    "RepositoryList",
     "ApiKey",
     "ApiKeyList",
+    "ApiKeyCreateResponse",
     "ApiKeyResponse",
 ]

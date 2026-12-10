@@ -26,19 +26,41 @@ from .resources.spec_revisions import SpecRevisionsResource, AsyncSpecRevisionsR
 from .resources.targets import TargetsResource, AsyncTargetsResource
 from .resources.deliveries import DeliveriesResource, AsyncDeliveriesResource
 from .resources.generations import GenerationsResource, AsyncGenerationsResource
+from .resources.authentication_checks import (
+    AuthenticationChecksResource,
+    AsyncAuthenticationChecksResource,
+)
+from .resources.hosted_origins import HostedOriginsResource, AsyncHostedOriginsResource
 from .resources.drafts import DraftsResource, AsyncDraftsResource
 from .resources.releases import ReleasesResource, AsyncReleasesResource
 from .resources.files import FilesResource, AsyncFilesResource
 from .resources.packages import PackagesResource, AsyncPackagesResource
 from .resources.organization import OrganizationResource, AsyncOrganizationResource
+from .resources.repositories import RepositoriesResource, AsyncRepositoriesResource
 from .resources.api_keys import ApiKeysResource, AsyncApiKeysResource
 
-VERSION = "0.26.0"
-USER_AGENT = "typeship/0.26.0"
+VERSION = "0.27.0"
+
+# What client.request authenticates with and refuses.
+_RAW_POLICY: Dict[str, Any] = {
+    "security": [{"bearerAuth": []}],
+    "schemes": ["bearerAuth"],
+    "credential_headers": ["authorization", "cookie", "cookie2", "proxy-authorization", "www-authenticate"],
+    "credential_query": [],
+}
+USER_AGENT = "typeship/0.27.0"
 
 
 def _bearer(value: AuthValue) -> AuthValue:
     return _prefixed("Bearer ", value)
+
+
+def _first_env(environ: Mapping[str, str], *names: str) -> Optional[str]:
+    """The first variable set: a documented name, then its older generic name."""
+    for name in names:
+        if name in environ:
+            return environ[name]
+    return None
 
 
 def _credentials(
@@ -56,25 +78,25 @@ def _credentials(
     bearer_credential: Any = None
     oauth_credential: Any = None
     basic_credential: Any = None
-    bearer = bearer_token if bearer_token is not None else environ.get("TYPESHIP_TOKEN")
+    bearer = bearer_token if bearer_token is not None else _first_env(environ, "TYPESHIP_API_KEY", "TYPESHIP_TOKEN")
     if bearer is not None:
         bearer_credential = _bearer(bearer)
     allowed_credentials = {
-        "apiKey",
+        "bearerAuth",
     }
     unknown_credentials = set(credentials or {}) - set(allowed_credentials)
     if unknown_credentials:
         raise ValueError("Unknown security scheme: " + ", ".join(sorted(unknown_credentials)))
     credential_values: Dict[str, Any] = {}
-    named = (credentials or {}).get("apiKey")
+    named = (credentials or {}).get("bearerAuth")
     if named is not None and not isinstance(named, str) and not callable(named):
-        raise ValueError("Credential apiKey requires a string or token callback.")
+        raise ValueError("Credential bearerAuth requires a string or token callback.")
     selected_value = (
         _bearer(named) if named is not None
         else (bearer_credential if bearer_credential is not None else oauth_credential)
     )
     if selected_value is not None:
-        credential_values["apiKey"] = {"headers": {"Authorization": selected_value}}
+        credential_values["bearerAuth"] = {"headers": {"Authorization": selected_value}}
     return credential_values
 
 
@@ -127,7 +149,7 @@ def _configure(
 
 
 class TypeshipClient:
-    """Typeship — v0.26.0.
+    """Typeship — v0.27.0.
 
     Methods raise on failure: a documented error response raises its typed
     exception, malformed successful JSON raises ResponseParseError, and a
@@ -177,11 +199,14 @@ class TypeshipClient:
         self.targets = TargetsResource(core)
         self.deliveries = DeliveriesResource(core)
         self.generations = GenerationsResource(core)
+        self.authentication_checks = AuthenticationChecksResource(core)
+        self.hosted_origins = HostedOriginsResource(core)
         self.drafts = DraftsResource(core)
         self.releases = ReleasesResource(core)
         self.files = FilesResource(core)
         self.packages = PackagesResource(core)
         self.organization = OrganizationResource(core)
+        self.repositories = RepositoriesResource(core)
         self.api_keys = ApiKeysResource(core)
 
     def with_credentials(
@@ -203,6 +228,60 @@ class TypeshipClient:
         clone._attach(self._core.with_credentials(values), self._credentials_for)
         return clone
 
+    def with_options(
+        self,
+        *,
+        base_url: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        max_retry_wait: Optional[float] = None,
+        default_headers: Optional[Mapping[str, Optional[str]]] = None,
+    ) -> "TypeshipClient":
+        """A client with some settings replaced, such as a longer timeout
+        for a batch job: ``client.with_options(timeout=120).files.list()``.
+
+        default_headers are merged into this client's (a None value removes
+        one). Credentials, hooks, and pooled connections are shared; this
+        client owns the connections, so closing the new one leaves them open.
+        """
+        clone = type(self).__new__(type(self))
+        core = self._core.with_options(
+            base_url=base_url,
+            timeout=timeout,
+            max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
+            default_headers=default_headers,
+        )
+        clone._attach(core, self._credentials_for)
+        return clone
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Optional[Mapping[str, Any]] = None,
+        body: Any = None,
+        headers: Optional[Mapping[str, Optional[str]]] = None,
+        auth: Optional[Mapping[str, Any]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Any:
+        """A call this SDK has no method for, such as an endpoint added after
+        it was generated, with the same credentials, retries, hooks, and
+        errors: ``client.request("GET", "/v1/things", query={"limit": 10})``.
+
+        Returns the parsed body and raises the API's error as a method does.
+        The path is relative to the base URL. body is a JSON value, a str
+        (sent as text), or bytes. auth picks the credential: the API's own by
+        default, {"scheme": name}, or {"none": True}, which also allows
+        credential headers.
+        """
+        call = self._core.raw_call(
+            method, path, _RAW_POLICY, query=query, body=body, headers=headers,
+            auth=auth, request_options=request_options,
+        )
+        return self._core.request(**call)
+
     def close(self) -> None:
         """Release pooled connections."""
         self._core.close()
@@ -215,7 +294,7 @@ class TypeshipClient:
 
 
 class AsyncTypeshipClient:
-    """Typeship — v0.26.0, awaitable.
+    """Typeship — v0.27.0, awaitable.
 
     The same surface as the synchronous client: await each call, and
     async-iterate pages and streams. Requests run natively on the event
@@ -266,11 +345,14 @@ class AsyncTypeshipClient:
         self.targets = AsyncTargetsResource(core)
         self.deliveries = AsyncDeliveriesResource(core)
         self.generations = AsyncGenerationsResource(core)
+        self.authentication_checks = AsyncAuthenticationChecksResource(core)
+        self.hosted_origins = AsyncHostedOriginsResource(core)
         self.drafts = AsyncDraftsResource(core)
         self.releases = AsyncReleasesResource(core)
         self.files = AsyncFilesResource(core)
         self.packages = AsyncPackagesResource(core)
         self.organization = AsyncOrganizationResource(core)
+        self.repositories = AsyncRepositoriesResource(core)
         self.api_keys = AsyncApiKeysResource(core)
 
     def with_credentials(
@@ -291,6 +373,60 @@ class AsyncTypeshipClient:
         values = self._credentials_for(credentials=credentials, bearer_token=bearer_token)
         clone._attach(self._core.with_credentials(values), self._credentials_for)
         return clone
+
+    def with_options(
+        self,
+        *,
+        base_url: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        max_retry_wait: Optional[float] = None,
+        default_headers: Optional[Mapping[str, Optional[str]]] = None,
+    ) -> "AsyncTypeshipClient":
+        """A client with some settings replaced, such as a longer timeout
+        for a batch job: ``client.with_options(timeout=120).files.list()``.
+
+        default_headers are merged into this client's (a None value removes
+        one). Credentials, hooks, and pooled connections are shared; this
+        client owns the connections, so closing the new one leaves them open.
+        """
+        clone = type(self).__new__(type(self))
+        core = self._core.with_options(
+            base_url=base_url,
+            timeout=timeout,
+            max_retries=max_retries,
+            max_retry_wait=max_retry_wait,
+            default_headers=default_headers,
+        )
+        clone._attach(core, self._credentials_for)
+        return clone
+
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Optional[Mapping[str, Any]] = None,
+        body: Any = None,
+        headers: Optional[Mapping[str, Optional[str]]] = None,
+        auth: Optional[Mapping[str, Any]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Any:
+        """A call this SDK has no method for, such as an endpoint added after
+        it was generated, with the same credentials, retries, hooks, and
+        errors: ``await client.request("GET", "/v1/things", query={"limit": 10})``.
+
+        Returns the parsed body and raises the API's error as a method does.
+        The path is relative to the base URL. body is a JSON value, a str
+        (sent as text), or bytes. auth picks the credential: the API's own by
+        default, {"scheme": name}, or {"none": True}, which also allows
+        credential headers.
+        """
+        call = self._core.raw_call(
+            method, path, _RAW_POLICY, query=query, body=body, headers=headers,
+            auth=auth, request_options=request_options,
+        )
+        return await self._core.arequest(**call)
 
     async def aclose(self) -> None:
         """Release pooled connections."""

@@ -2,12 +2,12 @@
 
 Python SDK for the Typeship API. [API reference](./api.md)
 
-Resolve an OpenAPI or GraphQL Spec, diagnose it, and keep every selected CLI, MCP, and SDK Target current.
+Resolve an OpenAPI or GraphQL Spec and keep every selected CLI, MCP, and SDK Target current.
 
 ## Installation
 
 ```sh
-python -m pip install typeship==0.26.0
+python -m pip install typeship
 ```
 
 Requires Python 3.11+. The package has no runtime dependencies.
@@ -19,7 +19,9 @@ import os
 
 from typeship import TypeshipClient
 
-client = TypeshipClient(bearer_token=os.environ["TYPESHIP_TOKEN"])
+client = TypeshipClient(
+    bearer_token=os.environ.get("TYPESHIP_API_KEY"),  # the default; can be omitted
+)
 
 result = client.organization.get()
 print(result)
@@ -55,7 +57,9 @@ from typeship import AsyncTypeshipClient
 
 
 async def main() -> None:
-    async with AsyncTypeshipClient(bearer_token=os.environ["TYPESHIP_TOKEN"]) as client:
+    async with AsyncTypeshipClient(
+        bearer_token=os.environ.get("TYPESHIP_API_KEY"),  # the default; can be omitted
+    ) as client:
         result = await client.organization.get()
         print(result)
 
@@ -63,11 +67,11 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Cancelling a call's task cancels its request. `timeout` bounds each attempt, not one wall-clock deadline across retries. A custom synchronous `transport=` runs in a worker thread; pass an `async def` transport to stay on the loop.
+Cancelling a call's task cancels its request. `timeout` bounds each attempt, not one wall-clock deadline across retries. A custom `transport=` is a function from an `HttpRequest` to an `HttpResponse`, for a proxy, tracing, or tests; the async client runs a synchronous one in a worker thread, so pass an `async def` transport to stay on the loop.
 
 ## Errors
 
-Methods raise rather than returning a result, which is how Python SDKs read:
+Every method raises on failure:
 
 ```python
 from typeship import ApiError, NotFoundError, RateLimitError, ResponseParseError, TransportError
@@ -116,8 +120,14 @@ client = TypeshipClient(
 )
 ```
 
-Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_TOKEN`).
+Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_API_KEY`).
+
+For a parameter or field this SDK does not list yet, pass `extra_query` or `extra_body` in `request_options`. `client.with_options(timeout=120)` returns a client with different defaults. `client.request("GET", "/path", query={...})` calls an endpoint the SDK has no method for, with the same credentials, retries, and errors. `with_response(client.x.get, ...)` returns a method's result with the response's status, headers, and request ID.
 
 Timeouts apply to each attempt. By default, the client makes up to two retries for `408`, `429`, `500`, `502`, `503`, and `504`; non-idempotent calls retry only on `429`, when the operation declares an idempotency key, or when explicitly enabled. `Retry-After` takes precedence over exponential backoff.
+
+## Versioning
+
+Releases follow [semantic versioning](https://semver.org/). Until 1.0.0, a minor release can change the public API, so depend on a single minor version.
 
 Generated from the OpenAPI spec by [Typeship](https://typeship.dev).
