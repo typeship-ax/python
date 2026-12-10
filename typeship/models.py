@@ -62,7 +62,7 @@ SpecRevisionId = str
 
 
 class UrlSpecSourceSettings(BaseModel):
-    url: str
+    href: str
     """URL fetched for every generation. Format: uri."""
     headers_configured: bool
     """Whether Typeship has stored write-only request headers for this URL."""
@@ -1257,7 +1257,7 @@ class ProjectResponse(BaseModel):
 
 
 class _UrlSpecSourceSettingsInputParamRequired(TypedDict):
-    url: str
+    href: str
     """URL of an OpenAPI document, GraphQL SDL file, or GraphQL endpoint. Format: uri."""
 
 
@@ -1275,6 +1275,15 @@ class UrlSpecSourceInputParam(TypedDict):
     url: UrlSpecSourceSettingsInputParam
 
 
+class InlineSpecSourceInputParam(TypedDict):
+    type: Literal["inline"]
+    inline: str
+    """Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request
+    body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other
+    documents.
+    """
+
+
 RepositoryProviderParam = Literal["github"]
 
 
@@ -1290,7 +1299,11 @@ class RepositorySpecSourceInputParam(TypedDict):
     repository: RepositorySpecSourceSettingsInputParam
 
 
-SpecSourceInputParam = Union[UrlSpecSourceInputParam, RepositorySpecSourceInputParam]
+SpecSourceInputParam = Union[
+    UrlSpecSourceInputParam,
+    InlineSpecSourceInputParam,
+    RepositorySpecSourceInputParam,
+]
 
 
 class _SpecPatchParamRequired(TypedDict):
@@ -1963,7 +1976,7 @@ class SpecWriteResponse(BaseModel):
 
 
 class UrlSpecRevisionSourceUrl(BaseModel):
-    url: str
+    href: str
     """Format: uri."""
 
 
@@ -2535,81 +2548,81 @@ class FileResponse(BaseModel):
     request_id: RequestId
 
 
-class GeneratedFile(BaseModel):
-    path: str
-    """Repo-relative path inside the generated package."""
-    content: str
-    mode: Optional[Union[Literal["100644", "100755"], str]]
-    """Exact Git file mode. Omitted one-shot outputs are regular files."""
+PackageId = str
 
 
-class GenerationDownload(BaseModel):
-    """Complete package ZIP from this exact result. Present on requests with Idempotency-Key,
-    including automatic CLI, MCP, and SDK keys. Download before expires_at, verify sha256,
-    and extract into an empty directory. Anyone with this URL can download the package;
-    keep it private. Reading does not generate again or extend the 24-hour replay window.
+class PackageIdentity(BaseModel):
+    """Registry identity the package was generated with, with the same field names as a
+    repository Delivery.
     """
 
-    url: str
-    """Format: uri."""
-    expires_at: _dt.datetime
-    """Format: date-time."""
+    package_name: Optional[str]
+    """npm package or Python distribution name; null for other types."""
+    module_path: Optional[str]
+    """Go module path; null for other types."""
+
+
+class PackageArchive(BaseModel):
+    """The ZIP that downloadPackage returns. Its bytes are stable, so verify a download
+    against sha256.
+    """
+
     sha256: str
-    """SHA-256 of the downloaded ZIP bytes."""
+    """SHA-256 of the ZIP bytes."""
     size_bytes: int
-    file_count: int
 
 
-class GenerationResultClaimVariant1(BaseModel):
+class PackageClaim(BaseModel):
     url: str
+    """Link a signed-in person opens to save this run as a Project in their organization.
+    Format: uri.
+    """
     expires_at: _dt.datetime
     """Format: date-time."""
 
 
-class GenerationResult(BaseModel):
+class PackageCreateResponse(BaseModel):
+    """The new Package and the token that reads it without an API key."""
+
+    id: PackageId
     object: Literal["package"]
-    """One generated package. It has no ID: download it with download.url before
-    download.expires_at.
-    """
-    files: List[GeneratedFile]
-    download: Optional[GenerationDownload]
+    type: Union[TargetType, str]
+    status: Union[Literal["completed"], str]
+    """Generation finished; a Package is created only when it succeeds."""
+    identity: PackageIdentity
+    file_count: int
+    """Files in the package."""
+    archive: PackageArchive
     warnings: List[GenerationWarning]
     coverage: GenerationCoverage
-    claim: Optional[GenerationResultClaimVariant1]
-    """Anonymous, URL-sourced generations only. A link a signed-in person can open to turn
-    this run into a project in their organization (same Spec, Target, and config). Lasts
-    seven days. Null for inline Specs; absent on keyed calls.
+    claim: Optional[PackageClaim]
+    """Anonymous Packages from a public URL Spec without source headers only. Sign in through
+    claim.url within seven days to save the Spec, type, and config as a Project. Null
+    otherwise.
     """
+    expires_at: _dt.datetime
+    """When the Package and its files stop being readable. Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
     request_id: RequestId
-
-
-class _UrlSpecInputParamRequired(TypedDict):
-    url: str
-    """URL of an OpenAPI document, a GraphQL SDL file, or a GraphQL endpoint (introspected
-    automatically). Fetched server-side. Format: uri.
+    access_token: str
+    """Reads this Package, and only this Package, until expires_at. Send it in the
+    Package-Token header. Returned only by createPackage and its replays; keep it private.
     """
 
 
-class UrlSpecInputParam(_UrlSpecInputParamRequired, total=False):
-    headers: Dict[str, str]
-    """Request headers for a protected URL. Sent on the document GET and GraphQL
-    introspection POST, never returned or retained by one-shot generation.
+class PackageIdentityInputParam(TypedDict, total=False):
+    """Registry identity for the package, with the same field names as a repository Delivery.
+    Omit it to use the defaults derived from the Spec.
     """
-
-
-class InlineSpecInputParam(TypedDict):
-    inline: str
-    """Raw Spec text (OpenAPI JSON/YAML or GraphQL SDL). Up to 4 MB, because the request body
-    carries it; send Specs up to 10 MB with `url`.
+    package_name: str
+    """npm package or Python distribution name. Valid only for the TypeScript and Python SDK
+    types.
     """
-
-
-SpecInputParam = Union[UrlSpecInputParam, InlineSpecInputParam]
-
-
-class PackagesGenerateTargetParam(TypedDict):
-    """One-shot Target descriptor; no persisted Target is created."""
-    type: TargetTypeParam
+    module_path: str
+    """Go module path. Valid only for the Go SDK and CLI types."""
 
 
 class ConfigParam(TypedDict, total=False):
@@ -2656,6 +2669,32 @@ class ConfigParam(TypedDict, total=False):
     """Exact llms.txt URL when the documentation site does not publish it at docs_url +
     /llms.txt. Format: uri.
     """
+
+
+class PackageResponse(BaseModel):
+    id: PackageId
+    object: Literal["package"]
+    type: Union[TargetType, str]
+    status: Union[Literal["completed"], str]
+    """Generation finished; a Package is created only when it succeeds."""
+    identity: PackageIdentity
+    file_count: int
+    """Files in the package."""
+    archive: PackageArchive
+    warnings: List[GenerationWarning]
+    coverage: GenerationCoverage
+    claim: Optional[PackageClaim]
+    """Anonymous Packages from a public URL Spec without source headers only. Sign in through
+    claim.url within seven days to save the Spec, type, and config as a Project. Null
+    otherwise.
+    """
+    expires_at: _dt.datetime
+    """When the Package and its files stop being readable. Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
+    request_id: RequestId
 
 
 class Organization(BaseModel):
@@ -2806,6 +2845,7 @@ __all__ = [
     "ProjectResponse",
     "UrlSpecSourceSettingsInputParam",
     "UrlSpecSourceInputParam",
+    "InlineSpecSourceInputParam",
     "RepositoryProviderParam",
     "RepositorySpecSourceSettingsInputParam",
     "RepositorySpecSourceInputParam",
@@ -2896,15 +2936,14 @@ __all__ = [
     "DraftFileList",
     "ReleaseList",
     "FileResponse",
-    "GeneratedFile",
-    "GenerationDownload",
-    "GenerationResultClaimVariant1",
-    "GenerationResult",
-    "UrlSpecInputParam",
-    "InlineSpecInputParam",
-    "SpecInputParam",
-    "PackagesGenerateTargetParam",
+    "PackageId",
+    "PackageIdentity",
+    "PackageArchive",
+    "PackageClaim",
+    "PackageCreateResponse",
+    "PackageIdentityInputParam",
     "ConfigParam",
+    "PackageResponse",
     "Organization",
     "ApiKey",
     "ApiKeyList",

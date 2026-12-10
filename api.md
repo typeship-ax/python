@@ -24,7 +24,7 @@ Free includes one saved Project, all selected Targets, and the first 25 operatio
 Safety: **write** · Authentication: **required**
 
 ```python
-result = client.projects.create(name="Parcel API", spec={"source": {"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}}}, targets=[{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}])
+result = client.projects.create(name="Parcel API", spec={"source": {"type": "url", "url": {"href": "https://api.parcel.example/openapi.json"}}}, targets=[{"name": "Parcel CLI", "type": "cli", "deliveries": [{"type": "repository", "repository": {"provider": "github", "identifier": "parcel-example/parcel-client", "module_path": "github.com/parcel-example/parcel-client", "publish_on_merge": False}}]}])
 print(result)
 ```
 
@@ -246,7 +246,7 @@ See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writ
 Safety: **write** · Authentication: **required**
 
 ```python
-result = client.specs.update("spec_2p8m4q7k1v9d6h3c", source={"type": "url", "url": {"url": "https://api.parcel.example/openapi.json"}})
+result = client.specs.update("spec_2p8m4q7k1v9d6h3c", source={"type": "url", "url": {"href": "https://api.parcel.example/openapi.json"}})
 print(result)
 ```
 
@@ -1007,7 +1007,7 @@ Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (40
 
 ## files
 
-### `client.files.get(file_id, *, cursor=None)`
+### `client.files.get(file_id, *, cursor=None, package_token=None)`
 
 Get a File
 
@@ -1015,7 +1015,9 @@ Get a File
 
 Returns one bounded chunk of an immutable file: at most 24 KiB, as UTF-8 text or, for binary bytes, base64. When next_cursor is not null, repeat the request with cursor and concatenate the chunks in order. A file ID always returns the same bytes.
 
-Safety: **read** · Authentication: **required**
+A Package's files can also be read with its access token in `Package-Token`, until the Package expires.
+
+Safety: **read** · Authentication: **optional**
 
 ```python
 result = client.files.get("file_4k8m2v7q1p9d5h6c")
@@ -1026,32 +1028,35 @@ print(result)
 | --- | --- | --- | --- | --- |
 | `file_id` | path | `FileId` | yes | — |
 | `cursor` | query | `str` | no | next_cursor from the preceding chunk of this file. |
+| `package_token` | header | `str` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
 
 Returns: `FileResponse`
 Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ## packages
 
-### `client.packages.generate(*, spec, target, package_name=None, module_path=None, config=None, idempotency_key=None)`
+### `client.packages.create(*, type, source, identity=None, config=None, idempotency_key=None)`
 
-Generate a package
+Create a Package
 
-`POST /generate`
+`POST /packages`
 
-Returns one generated package without creating a Project.
+Generates one package from a Spec without creating a Project and keeps it for 24 hours. Works without an API key.
 
-Supports [idempotent retries](https://typeship.dev/docs/typeship-api/idempotency); keyed responses include generated files in the replay cache.
+The response includes `access_token`, which reads this Package and nothing else: send it in the `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and getFile. An API key from the same organization works as well. Nothing is readable after `expires_at`.
 
-Use `download.url` to save the complete ZIP, verify `download.sha256`, and extract it into an empty directory. The link expires at `download.expires_at` and grants access to anyone who has it. Generated clients supply an idempotency key automatically. `files` can be large; request `fields=["download","coverage","warnings","claim"]` for a compact response and download the ZIP instead of repeating generation to retrieve omitted files.
+Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and extract it into an empty directory. Create the Package again only to change its inputs, not to read its files again.
 
 Anonymous and Free requests include the first 25 operations. Paid plans include all operations. Anonymous requests are rate limited by IP address. Check `coverage` for omitted operations; an invalid API key returns `401`.
 
-An anonymous URL request without source headers may return `claim.url`. Sign in through that link within seven days to save the recipe as a Project.
+An anonymous request for a public URL Spec without source headers returns `claim.url`. Sign in through that link within seven days to save the Spec, type, and config as a Project.
+
+Supports [idempotent retries](https://typeship.dev/docs/typeship-api/idempotency).
 
 Safety: **write** · Authentication: **optional**
 
 ```python
-result = client.packages.generate(spec={"url": "https://typeship.dev/examples/petstore/openapi.yaml"}, target={"type": "cli"})
+result = client.packages.create(type="cli", source={"type": "url", "url": {"href": "https://typeship.dev/examples/petstore/openapi.yaml"}})
 print(result)
 ```
 
@@ -1063,38 +1068,86 @@ Body (required):
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `spec` | `SpecInputParam` | yes |  |
-| `target` | `PackagesGenerateTargetParam` | yes | One-shot Target descriptor; no persisted Target is created. |
-| `package_name` | `str` | no | npm package or Python distribution override. Valid only for the TypeScript and Python SDK targets. |
-| `module_path` | `str` | no | Go module path override for the generated artifact's own module. Valid only for the Go SDK and CLI Targets. Projects derive this from the Go destination repository by default. |
+| `type` | `TargetTypeParam` | yes |  |
+| `source` | `SpecSourceInputParam` | yes | The Spec to generate from, as a `url` or `inline` source. Repository sources belong to Projects. |
+| `identity` | `PackageIdentityInputParam` | no |  |
 | `config` | `ConfigParam` | no |  |
 
-Returns: `GenerationResult`
-Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `ConflictError` (409), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500), `ApiResponseError` (default)
+Returns: `PackageCreateResponse`
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `ConflictError` (409), `PayloadTooLargeError` (413), `UnprocessableEntityError` (422), `RateLimitError` (429), `ServerError` (500)
 
-### `client.packages.download(*, token)`
+### `client.packages.get(package_id, *, package_token=None)`
 
-Download a generated package
+Get a Package
 
-`GET /generate/download`
+`GET /packages/{package_id}`
 
-Download the complete ZIP referenced by the `download.url` that `generatePackage` returns. Pass the token from that URL. No API key is needed; the token grants access only to that exact package until its replay window expires. Keep the token private.
+Returns one Package until it expires. Send the Package's access token in `Package-Token`, or an API key from the organization that created it.
 
-The response is the ZIP's binary bytes; save them to a file. Verify the ZIP against `download.sha256` before extracting it into an empty directory. Expired or invalid tokens return `404`; a new generation creates a new download.
-
-Safety: **read** · Authentication: **none**
+Safety: **read** · Authentication: **optional**
 
 ```python
-result = client.packages.download(token="parcel_download_example_token_1234567890123")
+result = client.packages.get("pkg_8m3q7v1k5p2d9h4c")
 print(result)
 ```
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
-| `token` | query | `str` | yes | Private download token from download.url in the generation result. |
+| `package_id` | path | `PackageId` | yes | — |
+| `package_token` | header | `str` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
+
+Returns: `PackageResponse`
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+
+### `client.packages.download(package_id, *, package_token=None)`
+
+Download a Package
+
+`GET /packages/{package_id}/download`
+
+Returns the Package's files as one ZIP with package-relative paths. Save the bytes to a file, verify them against `archive.sha256`, and extract into an empty directory. Reading does not generate again or extend `expires_at`.
+
+Safety: **read** · Authentication: **optional**
+
+```python
+result = client.packages.download("pkg_8m3q7v1k5p2d9h4c")
+print(result)
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `package_id` | path | `PackageId` | yes | — |
+| `package_token` | header | `str` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
 
 Returns: `bytes`
-Errors: `BadRequestError` (400), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
+
+## packages.files
+
+### `client.packages.files.list(package_id, *, limit=None, cursor=None, package_token=None)`
+
+List a Package's files
+
+`GET /packages/{package_id}/files`
+
+Lists the Package's files, ordered by path, without content. Read a file with getFile and the same credential, or download every file at once with downloadPackage.
+
+Safety: **read** · Authentication: **optional**
+
+```python
+for item in client.packages.files.list("pkg_8m3q7v1k5p2d9h4c"):
+    print(item)
+```
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `package_id` | path | `PackageId` | yes | — |
+| `limit` | query | `int` | no | Maximum number of resources to return. Omit for 20; otherwise supply base-10 digits representing an integer from 1 to 100. Empty, malformed, or out-of-range values return 400 input_invalid. List query parameters must appear only once; repeated or unrecognized parameters return 400 query_param_invalid. |
+| `cursor` | query | `str` | no | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
+| `package_token` | header | `str` | no | The access_token createPackage returned. Reads that one Package and its files without an API key until the Package expires. Not needed with an API key from the organization that created it. |
+
+Returns: `SyncPage[File]` — auto-paginating (`for item in ...` walks every page; `.items` is the first page alone)
+Errors: `BadRequestError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `RateLimitError` (429), `ServerError` (500)
 
 ## organization
 

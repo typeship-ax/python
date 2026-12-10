@@ -13,5 +13,6 @@ from .drafts_files import DraftsFilesResource  # noqa: F401
 from .releases import ReleasesResource  # noqa: F401
 from .files import FilesResource  # noqa: F401
 from .packages import PackagesResource  # noqa: F401
+from .packages_files import PackagesFilesResource  # noqa: F401
 from .organization import OrganizationResource  # noqa: F401
 from .api_keys import ApiKeysResource  # noqa: F401

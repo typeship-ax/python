@@ -21,6 +21,7 @@ class FilesResource:
         file_id: FileId,
         *,
         cursor: Optional[str] = None,
+        package_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> FileResponse:
         """Get a File
@@ -29,20 +30,30 @@ class FilesResource:
         binary bytes, base64. When next_cursor is not null, repeat the request with cursor and
         concatenate the chunks in order. A file ID always returns the same bytes.
 
+        A Package's files can also be read with its access token in `Package-Token`, until the
+        Package expires.
+
         GET /files/{file_id}
 
         Args:
             cursor: next_cursor from the preceding chunk of this file.
+            package_token: The access_token createPackage returned. Reads that one
+                Package and its files without an API key until the Package expires. Not
+                needed with an API key from the organization that created it.
         """
         _query = {
             "cursor": cursor,
+        }
+        _headers = {
+            "Package-Token": package_token,
         }
         _response = self._core.request(
             "GET",
             f"/files/{_quote(str(file_id), safe='')}",
             query=_query,
+            headers=_headers,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{},{"apiKey":[]}],
             request_options=request_options,
             schema_key="files.get",
             cast_to=FileResponse,
@@ -59,6 +70,7 @@ class AsyncFilesResource:
         file_id: FileId,
         *,
         cursor: Optional[str] = None,
+        package_token: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> FileResponse:
         """Get a File
@@ -67,20 +79,30 @@ class AsyncFilesResource:
         binary bytes, base64. When next_cursor is not null, repeat the request with cursor and
         concatenate the chunks in order. A file ID always returns the same bytes.
 
+        A Package's files can also be read with its access token in `Package-Token`, until the
+        Package expires.
+
         GET /files/{file_id}
 
         Args:
             cursor: next_cursor from the preceding chunk of this file.
+            package_token: The access_token createPackage returned. Reads that one
+                Package and its files without an API key until the Package expires. Not
+                needed with an API key from the organization that created it.
         """
         _query = {
             "cursor": cursor,
+        }
+        _headers = {
+            "Package-Token": package_token,
         }
         _response = await self._core.arequest(
             "GET",
             f"/files/{_quote(str(file_id), safe='')}",
             query=_query,
+            headers=_headers,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{},{"apiKey":[]}],
             request_options=request_options,
             schema_key="files.get",
             cast_to=FileResponse,

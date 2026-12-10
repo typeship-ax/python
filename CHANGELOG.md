@@ -5,14 +5,23 @@
 
 
 
-## 0.27.0 (2026-12-09) (39 breaking)
+## 0.27.0 (2026-12-10) (40 breaking)
 
 ### Added
 - `specs.list()`: GET `/specs`
+- `packages.create()`: POST `/packages`
+- `packages.get()`: GET `/packages/{package_id}`
+- `packages.files.list()`: GET `/packages/{package_id}/files`
+
+### Removed (breaking)
+- `packages.generate()`: POST `/generate`
 
 ### Changed
 - `projects.create()`
   - **breaking** `body-field-type-changed`: request body.spec.diagnostic\_policy removed \(was DiagnosticPolicy\)
+  - **breaking** `body-field-type-changed`: request body.spec.source.url.url removed \(was string\)
+  - **breaking** `body-field-type-changed`: request body.spec.source.url.href added: string \(required\)
+  - `body-field-type-changed`: request body.spec.source variant added: InlineSpecSourceInput
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
@@ -102,6 +111,9 @@
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - **breaking** `error-added`: 400: BadRequestError
 - `specs.update()`
+  - **breaking** `body-field-type-changed`: request body.source.url.url removed \(was string\)
+  - **breaking** `body-field-type-changed`: request body.source.url.href added: string \(required\)
+  - `body-field-type-changed`: request body.source variant added: InlineSpecSourceInput
   - **breaking** `body-field-removed`: request body.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
   - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
@@ -147,6 +159,8 @@
   - **breaking** `return-type-changed`: response.data\[\].patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
+  - **breaking** `return-type-changed`: response.data\[\].source.url.url removed \(was string\)
+  - `return-type-changed`: response.data\[\].source.url.href added: string \(required\)
 - `specRevisions.get()`
   - **breaking** `param-removed`: request parameter.include removed \(was "diagnostics"\)
   - **breaking** `param-removed`: request parameter.filter removed \(was "blocking" \| "introduced"\)
@@ -156,6 +170,8 @@
   - **breaking** `return-type-changed`: response.patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
+  - **breaking** `return-type-changed`: response.source.url.url removed \(was string\)
+  - `return-type-changed`: response.source.url.href added: string \(required\)
   - `documentation-changed`: summary or description changed
 - `specRevisions.files.list()`
   - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
@@ -498,28 +514,20 @@
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 - `files.get()`
+  - `param-added`: request parameter.Package-Token added: string \(optional\)
   - **breaking** `return-type-changed`: response type changed: \{ /\*\* \* At most 24 KiB of the file starting at offset, en... -&gt; \{ /\*\* \* At most 24 KiB of the file starting at offset, en...
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-- `packages.generate()`
-  - **breaking** `body-field-type-changed`: request body.target.type type changed: GeneratorKind -&gt; TargetType
-  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
-  - **breaking** `return-type-changed`: response.claim.expires\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
-  - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
-  - **breaking** `return-type-changed`: response.coverage.total removed \(was number\)
-  - `return-type-changed`: response.coverage.generated\_count added: number \(required\)
-  - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
-  - `return-type-changed`: response.coverage.total\_count added: number \(required\)
-  - **breaking** `return-type-changed`: response.download.expires\_at type changed: string -&gt; Date
+  - `auth-changed`: required -&gt; optional
   - `documentation-changed`: summary or description changed
 - `packages.download()`
+  - **breaking** `param-added`: request parameter.package\_id added: PackageId \(required\)
+  - `param-added`: request parameter.Package-Token added: string \(optional\)
+  - **breaking** `param-removed`: request parameter.token removed \(was string\)
+  - `http-changed`: GET /generate/download -&gt; GET /packages/\{package\_id\}/download
+  - `auth-changed`: none -&gt; optional
   - `documentation-changed`: summary or description changed
+  - **breaking** `error-added`: 401: UnauthorizedError
+  - **breaking** `error-added`: 403: ForbiddenError
 - `organization.get()`
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -540,6 +548,8 @@
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
 
 ### Package contract
+- SDK declaration `typeship.*.ApiResponseError` removed
+- SDK declaration `typeship.ApiResponseError` removed
 - SDK declaration `typeship.AsyncTransport` changed
 - SDK declaration `typeship.Transport` changed
 - SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
@@ -559,10 +569,18 @@
 - SDK declaration `typeship.models.*.DraftConflictDecisionVariant4Param` removed
 - SDK declaration `typeship.models.*.DraftConflicts` removed
 - SDK declaration `typeship.models.*.DraftVersion` removed
+- SDK declaration `typeship.models.*.GeneratedFile` removed
+- SDK declaration `typeship.models.*.GenerationDownload` removed
+- SDK declaration `typeship.models.*.GenerationResult` removed
+- SDK declaration `typeship.models.*.GenerationResultClaimVariant1` removed
 - SDK declaration `typeship.models.*.GeneratorKind` removed
 - SDK declaration `typeship.models.*.GeneratorKindParam` removed
+- SDK declaration `typeship.models.*.InlineSpecInputParam` removed
 - SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2Param` removed
 - SDK declaration `typeship.models.*.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.*.PackagesGenerateTargetParam` removed
+- SDK declaration `typeship.models.*.SpecInputParam` removed
+- SDK declaration `typeship.models.*.UrlSpecInputParam` removed
 - SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
 - SDK declaration `typeship.models.AuthenticationConfigParam.credential_variables` changed
 - SDK declaration `typeship.models.AuthenticationConfigResponse.credential_variables` changed
@@ -601,24 +619,26 @@
 - SDK declaration `typeship.models.DraftStatus` changed
 - SDK declaration `typeship.models.DraftStatusParam` changed
 - SDK declaration `typeship.models.DraftVersion` removed
+- SDK declaration `typeship.models.GeneratedFile` removed
 - SDK declaration `typeship.models.Generation.type` changed
 - SDK declaration `typeship.models.GenerationCoverage.generated` removed
 - SDK declaration `typeship.models.GenerationCoverage.omitted` removed
 - SDK declaration `typeship.models.GenerationCoverage.total` removed
+- SDK declaration `typeship.models.GenerationDownload` removed
 - SDK declaration `typeship.models.GenerationResponse.type` changed
-- SDK declaration `typeship.models.GenerationResult.coverage.generated` removed
-- SDK declaration `typeship.models.GenerationResult.coverage.omitted` removed
-- SDK declaration `typeship.models.GenerationResult.coverage.total` removed
+- SDK declaration `typeship.models.GenerationResult` removed
+- SDK declaration `typeship.models.GenerationResultClaimVariant1` removed
 - SDK declaration `typeship.models.GeneratorKind` removed
 - SDK declaration `typeship.models.GeneratorKindParam` removed
 - SDK declaration `typeship.models.InitialTargetFieldsParam.type` changed
+- SDK declaration `typeship.models.InlineSpecInputParam` removed
 - SDK declaration `typeship.models.McpBehaviorParam.reference_resolvers` changed
 - SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2Param` removed
 - SDK declaration `typeship.models.McpBehaviorResponse.reference_resolvers` changed
 - SDK declaration `typeship.models.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
 - SDK declaration `typeship.models.PackageCheck.commit_sha` changed
 - SDK declaration `typeship.models.PackageCheck.status` changed
-- SDK declaration `typeship.models.PackagesGenerateTargetParam.type` changed
+- SDK declaration `typeship.models.PackagesGenerateTargetParam` removed
 - SDK declaration `typeship.models.ProjectConfigParam.auth.credential_variables` changed
 - SDK declaration `typeship.models.ProjectConfigParam.mcp.reference_resolvers` changed
 - SDK declaration `typeship.models.Release.commit_sha` changed
@@ -628,15 +648,24 @@
 - SDK declaration `typeship.models.Spec.diagnostic_policy` removed
 - SDK declaration `typeship.models.Spec.request_id` changed
 - SDK declaration `typeship.models.SpecFieldsParam.diagnostic_policy` removed
+- SDK declaration `typeship.models.SpecInputParam` removed
 - SDK declaration `typeship.models.SpecRevision.diagnostic_summary` removed
 - SDK declaration `typeship.models.SpecRevision.diagnostics` removed
 - SDK declaration `typeship.models.SpecRevision.patch_diagnostics` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.diagnostic_summary` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.diagnostics` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.patch_diagnostics` removed
+- SDK declaration `typeship.models.SpecSourceInputParam` changed
 - SDK declaration `typeship.models.Target.type` changed
 - SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
 - SDK declaration `typeship.models.TargetResponse.type` changed
+- SDK declaration `typeship.models.UrlSpecInputParam` removed
+- SDK declaration `typeship.models.UrlSpecRevisionSource.url.url` removed
+- SDK declaration `typeship.models.UrlSpecRevisionSourceUrl.url` removed
+- SDK declaration `typeship.models.UrlSpecSource.url.url` removed
+- SDK declaration `typeship.models.UrlSpecSourceInputParam.url.url` removed
+- SDK declaration `typeship.models.UrlSpecSourceSettings.url` removed
+- SDK declaration `typeship.models.UrlSpecSourceSettingsInputParam.url` removed
 - SDK declaration `typeship.resources.ApiKeysResource.list` changed
 - SDK declaration `typeship.resources.ApiKeysResource.list_page` removed
 - SDK declaration `typeship.resources.DeliveriesResource.list` changed
@@ -652,12 +681,15 @@
 - SDK declaration `typeship.resources.DraftsResource.recover` changed
 - SDK declaration `typeship.resources.DraftsResource.resolve` changed
 - SDK declaration `typeship.resources.DraftsResource.update` changed
+- SDK declaration `typeship.resources.FilesResource.get` changed
 - SDK declaration `typeship.resources.GenerationsFilesResource.list` changed
 - SDK declaration `typeship.resources.GenerationsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.GenerationsResource.files.list` changed
 - SDK declaration `typeship.resources.GenerationsResource.files.list_page` removed
 - SDK declaration `typeship.resources.GenerationsResource.list` changed
 - SDK declaration `typeship.resources.GenerationsResource.list_page` removed
+- SDK declaration `typeship.resources.PackagesResource.download` changed
+- SDK declaration `typeship.resources.PackagesResource.generate` removed
 - SDK declaration `typeship.resources.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.ProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.ProjectsResource.update` changed
@@ -707,6 +739,8 @@
 - SDK declaration `typeship.resources.drafts_files.AsyncDraftsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.drafts_files.DraftsFilesResource.list` changed
 - SDK declaration `typeship.resources.drafts_files.DraftsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.files.AsyncFilesResource.get` changed
+- SDK declaration `typeship.resources.files.FilesResource.get` changed
 - SDK declaration `typeship.resources.generations.AsyncGenerationsResource.files.list` changed
 - SDK declaration `typeship.resources.generations.AsyncGenerationsResource.files.list_page` removed
 - SDK declaration `typeship.resources.generations.AsyncGenerationsResource.list` changed
@@ -719,6 +753,10 @@
 - SDK declaration `typeship.resources.generations_files.AsyncGenerationsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list` changed
 - SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.download` changed
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.generate` removed
+- SDK declaration `typeship.resources.packages.PackagesResource.download` changed
+- SDK declaration `typeship.resources.packages.PackagesResource.generate` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.update` changed
@@ -777,15 +815,6 @@
 - SDK declaration `typeship.ApiError.suggested_action` added
 - SDK declaration `typeship.ApiError.type` added
 - SDK declaration `typeship.ApiErrorEntry` added
-- SDK declaration `typeship.ApiResponseError.attempts` added
-- SDK declaration `typeship.ApiResponseError.docs_url` added
-- SDK declaration `typeship.ApiResponseError.errors` added
-- SDK declaration `typeship.ApiResponseError.field` added
-- SDK declaration `typeship.ApiResponseError.idempotency_key` added
-- SDK declaration `typeship.ApiResponseError.idempotent` added
-- SDK declaration `typeship.ApiResponseError.retryable` added
-- SDK declaration `typeship.ApiResponseError.suggested_action` added
-- SDK declaration `typeship.ApiResponseError.type` added
 - SDK declaration `typeship.AsyncPage` added
 - SDK declaration `typeship.AsyncPager` added
 - SDK declaration `typeship.AsyncTypeshipClient.request` added
@@ -937,6 +966,14 @@
 - SDK declaration `typeship.models.*.FileChange` added
 - SDK declaration `typeship.models.*.GitSha` added
 - SDK declaration `typeship.models.*.GitShaInput` added
+- SDK declaration `typeship.models.*.InlineSpecSourceInputParam` added
+- SDK declaration `typeship.models.*.PackageArchive` added
+- SDK declaration `typeship.models.*.PackageClaim` added
+- SDK declaration `typeship.models.*.PackageCreateResponse` added
+- SDK declaration `typeship.models.*.PackageId` added
+- SDK declaration `typeship.models.*.PackageIdentity` added
+- SDK declaration `typeship.models.*.PackageIdentityInputParam` added
+- SDK declaration `typeship.models.*.PackageResponse` added
 - SDK declaration `typeship.models.*.ReferenceResolverParam` added
 - SDK declaration `typeship.models.*.ReferenceResolverResponse` added
 - SDK declaration `typeship.models.*.SpecList` added
@@ -965,11 +1002,16 @@
 - SDK declaration `typeship.models.GenerationCoverage.generated_count` added
 - SDK declaration `typeship.models.GenerationCoverage.omitted_count` added
 - SDK declaration `typeship.models.GenerationCoverage.total_count` added
-- SDK declaration `typeship.models.GenerationResult.coverage.generated_count` added
-- SDK declaration `typeship.models.GenerationResult.coverage.omitted_count` added
-- SDK declaration `typeship.models.GenerationResult.coverage.total_count` added
 - SDK declaration `typeship.models.GitSha` added
 - SDK declaration `typeship.models.GitShaInput` added
+- SDK declaration `typeship.models.InlineSpecSourceInputParam` added
+- SDK declaration `typeship.models.PackageArchive` added
+- SDK declaration `typeship.models.PackageClaim` added
+- SDK declaration `typeship.models.PackageCreateResponse` added
+- SDK declaration `typeship.models.PackageId` added
+- SDK declaration `typeship.models.PackageIdentity` added
+- SDK declaration `typeship.models.PackageIdentityInputParam` added
+- SDK declaration `typeship.models.PackageResponse` added
 - SDK declaration `typeship.models.ReferenceResolverParam` added
 - SDK declaration `typeship.models.ReferenceResolverResponse` added
 - SDK declaration `typeship.models.SpecList` added
@@ -977,7 +1019,26 @@
 - SDK declaration `typeship.models.SpecWriteResponse` added
 - SDK declaration `typeship.models.TargetType` added
 - SDK declaration `typeship.models.TargetTypeParam` added
+- SDK declaration `typeship.models.UrlSpecRevisionSource.url.href` added
+- SDK declaration `typeship.models.UrlSpecRevisionSourceUrl.href` added
+- SDK declaration `typeship.models.UrlSpecSource.url.href` added
+- SDK declaration `typeship.models.UrlSpecSourceInputParam.url.href` added
+- SDK declaration `typeship.models.UrlSpecSourceSettings.href` added
+- SDK declaration `typeship.models.UrlSpecSourceSettingsInputParam.href` added
+- SDK declaration `typeship.resources.PackagesFilesResource` added
+- SDK declaration `typeship.resources.PackagesResource.create` added
+- SDK declaration `typeship.resources.PackagesResource.files` added
+- SDK declaration `typeship.resources.PackagesResource.get` added
 - SDK declaration `typeship.resources.SpecsResource.list` added
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.create` added
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.files` added
+- SDK declaration `typeship.resources.packages.AsyncPackagesResource.get` added
+- SDK declaration `typeship.resources.packages.PackagesResource.create` added
+- SDK declaration `typeship.resources.packages.PackagesResource.files` added
+- SDK declaration `typeship.resources.packages.PackagesResource.get` added
+- SDK declaration `typeship.resources.packages_files.AsyncPackagesFilesResource` added
+- SDK declaration `typeship.resources.packages_files.PackagesFilesResource` added
+- SDK declaration `typeship.resources.packages_files.annotations` added
 - SDK declaration `typeship.resources.specs.AsyncSpecsResource.list` added
 - SDK declaration `typeship.resources.specs.SpecsResource.list` added
 - SDK declaration `typeship.with_response` added

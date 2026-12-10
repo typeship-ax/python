@@ -47,7 +47,6 @@ from ._errors import (
     InternalServerError,
     PreconditionFailedError,
     BadGatewayError,
-    ApiResponseError,
 )
 from ._models import BaseModel
 
@@ -97,5 +96,4 @@ __all__ = [
     "InternalServerError",
     "PreconditionFailedError",
     "BadGatewayError",
-    "ApiResponseError",
 ]

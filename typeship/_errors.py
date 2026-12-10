@@ -434,10 +434,6 @@ class PreconditionFailedError(ApiError):
     status = 412
 
 
-class ApiResponseError(ApiError):
-    """Raised for an error status the API does not document separately."""
-
-
 RateLimitedError = RateLimitError  # Deprecated: catch RateLimitError.
 InternalServerError = ServerError  # Deprecated: catch ServerError.
 BadGatewayError = ServerError  # Deprecated: catch ServerError.
@@ -447,7 +443,6 @@ _BY_NAME: Dict[str, Type[ApiError]] = {
     "PaymentRequiredError": PaymentRequiredError,
     "PayloadTooLargeError": PayloadTooLargeError,
     "PreconditionFailedError": PreconditionFailedError,
-    "ApiResponseError": ApiResponseError,
 }
 
 
