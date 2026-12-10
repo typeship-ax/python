@@ -1921,6 +1921,10 @@ class GenerationBatch(BaseModel):
 
     object: ListObject
     data: List[Generation]
+    has_more: bool
+    """Always false; the batch is one complete list."""
+    next_cursor: Optional[str]
+    """Always null; the batch has no further pages."""
     request_id: RequestId
 
 

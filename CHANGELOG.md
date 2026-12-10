@@ -284,7 +284,7 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `projects.generate()`
-  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; \}
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Always fals...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
@@ -2500,6 +2500,8 @@
 - SDK declaration `typeship.models.DraftResponse.version_correct` added
 - SDK declaration `typeship.models.DraftResponse.version_previous` added
 - SDK declaration `typeship.models.FileChange` added
+- SDK declaration `typeship.models.GenerationBatch.has_more` added
+- SDK declaration `typeship.models.GenerationBatch.next_cursor` added
 - SDK declaration `typeship.models.GenerationBatch.object` added
 - SDK declaration `typeship.models.GenerationCoverage.generated_count` added
 - SDK declaration `typeship.models.GenerationCoverage.omitted_count` added
