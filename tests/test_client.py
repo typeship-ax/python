@@ -154,7 +154,7 @@ class ClientTest(unittest.TestCase):
 
     def test_organization_get(self) -> None:
         """GET /organization"""
-        body = json.dumps({"id": "id_123", "object": "organization", "name": "example", "plan": "free", "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
+        body = json.dumps({"id": "org_7k2m9q4v1p8d3h6c", "object": "organization", "name": "example", "plan": "free", "created_at": "2026-01-15T12:00:00Z", "updated_at": "2026-01-15T12:00:00Z", "request_id": "req_3k8m1v6q9p2d7h4c"})
         with Stub([Reply(200, body)]) as stub, self.client(stub, {"apiKey": "test-token"}) as client:
             result = client.organization.get()
         self.assertEqual(stub.requests[0].method, "GET")

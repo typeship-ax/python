@@ -2728,8 +2728,8 @@ class Organization(BaseModel):
     """
 
     id: str
-    """Opaque, output-only organization identifier. Copy it unchanged; its format is not a
-    contract.
+    """Unique identifier for the organization. Typeship issues it; it is never an
+    authentication provider's organization ID.
     """
     object: Literal["organization"]
     name: str
