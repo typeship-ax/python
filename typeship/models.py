@@ -2607,10 +2607,7 @@ class PackageCreateResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
-    spec: Optional[PackageSpec]
-    """What Typeship read from the Spec it generated this package from. Null for a Package
-    stored without it.
-    """
+    spec: PackageSpec
     file_count: int
     """Files in the package."""
     archive: PackageArchive
@@ -2699,10 +2696,7 @@ class PackageResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
-    spec: Optional[PackageSpec]
-    """What Typeship read from the Spec it generated this package from. Null for a Package
-    stored without it.
-    """
+    spec: PackageSpec
     file_count: int
     """Files in the package."""
     archive: PackageArchive
