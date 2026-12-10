@@ -974,6 +974,7 @@
 - SDK declaration `typeship.models.*.PackageIdentity` added
 - SDK declaration `typeship.models.*.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.*.PackageResponse` added
+- SDK declaration `typeship.models.*.PackageSpec` added
 - SDK declaration `typeship.models.*.ReferenceResolverParam` added
 - SDK declaration `typeship.models.*.ReferenceResolverResponse` added
 - SDK declaration `typeship.models.*.SpecList` added
@@ -1012,6 +1013,7 @@
 - SDK declaration `typeship.models.PackageIdentity` added
 - SDK declaration `typeship.models.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.PackageResponse` added
+- SDK declaration `typeship.models.PackageSpec` added
 - SDK declaration `typeship.models.ReferenceResolverParam` added
 - SDK declaration `typeship.models.ReferenceResolverResponse` added
 - SDK declaration `typeship.models.SpecList` added

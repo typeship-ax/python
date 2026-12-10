@@ -2562,6 +2562,23 @@ class PackageIdentity(BaseModel):
     """Go module path; null for other types."""
 
 
+class PackageSpec(BaseModel):
+    """What Typeship read from a Package's Spec."""
+
+    title: str
+    """The Spec's title, or the configured GraphQL title."""
+    format: Union[Literal["openapi", "graphql"], str]
+    """The Spec's format."""
+    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
+    """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
+    reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
+    """
+    resource_count: int
+    """Resources in the generated package."""
+    schema_count: int
+    """Named schemas in the Spec."""
+
+
 class PackageArchive(BaseModel):
     """The ZIP that downloadPackage returns. Its bytes are stable, so verify a download
     against sha256.
@@ -2590,6 +2607,10 @@ class PackageCreateResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
+    spec: Optional[PackageSpec]
+    """What Typeship read from the Spec it generated this package from. Null for a Package
+    stored without it.
+    """
     file_count: int
     """Files in the package."""
     archive: PackageArchive
@@ -2678,6 +2699,10 @@ class PackageResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
+    spec: Optional[PackageSpec]
+    """What Typeship read from the Spec it generated this package from. Null for a Package
+    stored without it.
+    """
     file_count: int
     """Files in the package."""
     archive: PackageArchive
@@ -2938,6 +2963,7 @@ __all__ = [
     "FileResponse",
     "PackageId",
     "PackageIdentity",
+    "PackageSpec",
     "PackageArchive",
     "PackageClaim",
     "PackageCreateResponse",
