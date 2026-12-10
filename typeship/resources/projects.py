@@ -276,7 +276,7 @@ class ProjectsResource:
         target_id: Optional[TargetId] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> GenerationBatch:
+    ) -> GenerationList:
         """Generate a Project's Targets
 
         Queues one Generation per active Target and returns their IDs. Retrieve each Generation
@@ -319,9 +319,9 @@ class ProjectsResource:
             security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="projects.generate",
-            cast_to=GenerationBatch,
+            cast_to=GenerationList,
         )
-        return cast(GenerationBatch, _response)
+        return cast(GenerationList, _response)
 
 
 class AsyncProjectsResource:
@@ -581,7 +581,7 @@ class AsyncProjectsResource:
         target_id: Optional[TargetId] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> GenerationBatch:
+    ) -> GenerationList:
         """Generate a Project's Targets
 
         Queues one Generation per active Target and returns their IDs. Retrieve each Generation
@@ -624,6 +624,6 @@ class AsyncProjectsResource:
             security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="projects.generate",
-            cast_to=GenerationBatch,
+            cast_to=GenerationList,
         )
-        return cast(GenerationBatch, _response)
+        return cast(GenerationList, _response)

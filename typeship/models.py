@@ -76,11 +76,69 @@ RepositoryIdentifier = str
 RepositoryProvider = Union[Literal["github"], str]
 
 
+class RepositorySpecSourceIssue(BaseModel):
+    code: Union[
+        Literal[
+            "app_not_installed",
+            "repository_unreachable",
+            "spec_unreadable",
+            "approval_label_missing",
+            "event_failed",
+        ],
+        str,
+    ]
+    """app_not_installed: install or grant the Typeship GitHub App access to the repository.
+    repository_unreachable: Typeship could not reach the repository; retry.
+    spec_unreadable: no readable Spec at path on the default branch.
+    approval_label_missing: create the typeship:breaking-approved label to approve API
+    breaks. event_failed: the last repository event failed.
+    """
+    message: str
+    """Specific customer action or repository setting to inspect."""
+
+
+class Repository(BaseModel):
+    """A repository the GitHub App can reach. Repositories are GitHub's, so they have no
+    Typeship ID; provider and identifier name one.
+    """
+
+    object: Literal["repository"]
+    provider: Union[RepositoryProvider, str]
+    identifier: RepositoryIdentifier
+    default_branch: str
+    """The branch GitHub treats as the repository's default."""
+    private: bool
+
+
+class RepositoryDeliveryEvent(BaseModel):
+    event: str
+    """Repository event type."""
+    status: Union[Literal["queued", "running", "completed", "failed", "superseded"], str]
+    """superseded: a newer event for the same repository replaced this one before it
+    finished.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+
+
 class RepositorySpecSourceSettings(BaseModel):
+    """getSpec adds status, issues, and last_event, which it checks with the repository
+    provider on each request. listSpecs omits them.
+    """
+
     provider: Union[RepositoryProvider, str]
     identifier: RepositoryIdentifier
     path: str
     """Repository-relative Spec entrypoint."""
+    status: Optional[Union[Literal["active", "action_required"], str]]
+    """active: Typeship can read the Spec and receive the repository's events.
+    action_required: inspect issues for the correction.
+    """
+    issues: Optional[List[RepositorySpecSourceIssue]]
+    last_event: Optional[RepositoryDeliveryEvent]
+    """Last repository event Typeship received for this repository, if any. A failed event
+    adds an issue.
+    """
 
 
 class RepositorySpecSource(BaseModel):
@@ -131,6 +189,23 @@ GenerationStatus = Union[Literal["queued", "running", "completed", "failed"], st
 
 
 GenerationTrigger = Union[Literal["manual", "spec_changed", "config_changed", "preview"], str]
+
+
+class SpecSummary(BaseModel):
+    """What Typeship read from the Spec a Package or Generation was generated from."""
+
+    title: str
+    """The Spec's title, or the configured GraphQL title."""
+    format: Union[Literal["openapi", "graphql"], str]
+    """The Spec's format."""
+    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
+    """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
+    reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
+    """
+    resource_count: int
+    """Resources in the generated package."""
+    schema_count: int
+    """Named schemas in the Spec."""
 
 
 class GenerationWarning(BaseModel):
@@ -196,6 +271,7 @@ ErrorCode = Union[
         "organization_required",
         "insufficient_scope",
         "role_insufficient",
+        "credential_unsupported",
         "rate_limit_exceeded",
         "feature_not_available",
         "quota_exceeded",
@@ -205,6 +281,7 @@ ErrorCode = Union[
         "repository_provider_unsupported",
         "repository_disconnected",
         "repository_unavailable",
+        "origin_unreachable",
         "target_busy",
         "targets_inactive",
         "no_draft",
@@ -222,7 +299,7 @@ ErrorCode = Union[
         "publication_failed",
         "delivery_conflict",
         "delivery_exists",
-        "resource_has_dependencies",
+        "relay_session_full",
         "customization_conflict",
         "checks_failed",
         "draft_title_invalid",
@@ -282,8 +359,14 @@ class Generation(BaseModel):
     type: Union[TargetType, str]
     name: Optional[str]
     """Package name; null until known."""
+    client_name: Optional[str]
+    """The class or constructor a customer imports from the generated package; null until
+    generation has finished.
+    """
     version: Optional[str]
     """Package version; null until known."""
+    spec: Optional[SpecSummary]
+    """What Typeship read from the Spec Revision; null until generation has finished."""
     warnings: List[GenerationWarning]
     coverage: Optional[GenerationCoverage]
     """Operation coverage; null until generation has finished."""
@@ -394,6 +477,35 @@ class DraftPullRequestVariant1(BaseModel):
     number: int
 
 
+class DraftCustomization(BaseModel):
+    status: Union[
+        Literal["running", "action_required", "failed", "ready", "superseded", "merged"],
+        str,
+    ]
+    """running: Typeship is checking the combined code. action_required: files need a
+    decision; list them with listDraftFiles filter=conflicted. failed: a required check
+    failed on the combined code. ready: the combined code passed its checks. superseded:
+    newer code replaced this combination. merged: the combined code merged.
+    """
+    conflict_stage: Optional[Union[Literal["draft_recovery", "default_sync", "generation"], str]]
+    """Where the conflicts come from. draft_recovery: edits from a Draft whose branch was
+    rebased, reset, or deleted. default_sync: commits on the default branch. generation:
+    newly generated files. Null when there is no conflict.
+    """
+    resolution_reused_count: int
+    """Conflicts settled by reusing an earlier decision for the same change."""
+    package_hash: Optional[str]
+    """SHA-256 of the combined package contents; null until the combination finishes."""
+    commit_default: GitSha
+    """Default-branch commit the combination started from."""
+    commit_draft: Optional[GitSha]
+    """Earlier Draft commit whose edits were carried forward; null when there was none."""
+    commit_checked: Optional[GitSha]
+    """Commit holding the combined code that checks ran on; null until it is written."""
+    baseline_available: bool
+    """False on a first Draft that has no earlier merged code to compare with."""
+
+
 class DraftHistoryRecovery(BaseModel):
     """The approval inputs for a default-branch history rewrite."""
 
@@ -432,17 +544,6 @@ class RepositoryDeliveryIssue(BaseModel):
     ]
     message: str
     """Specific customer action or repository setting to inspect."""
-
-
-class RepositoryDeliveryEvent(BaseModel):
-    event: str
-    """Repository event type."""
-    status: Union[Literal["queued", "running", "completed", "failed", "superseded"], str]
-    """superseded: a newer event for the same repository replaced this one before it
-    finished.
-    """
-    created_at: _dt.datetime
-    """Format: date-time."""
 
 
 class RepositoryDelivery(BaseModel):
@@ -658,6 +759,18 @@ class Draft(BaseModel):
     customized_file_count: Optional[int]
     """Files where the Draft differs from the last accepted package; null until the Draft is
     integrated.
+    """
+    summary: Optional[str]
+    """One sentence on where the Draft stands, the same text as the pull request's release
+    readiness check. Null while status is running, before the Draft has a generated
+    change, and on a merged Draft.
+    """
+    release_required: bool
+    """Whether merging creates a Release. False when the Draft changes only tests or checks."""
+    customization: Optional[DraftCustomization]
+    """How Typeship combined repository edits with the latest generated code for this Target.
+    Null before the Target's first combination, for a Target without a repository, and on
+    a merged Draft.
     """
     history_recovery: Optional[DraftHistoryRecovery]
     """Present only with include=history_recovery on getDraft. Null unless status is
@@ -919,6 +1032,11 @@ class Project(BaseModel):
     object: Literal["project"]
     name: str
     spec_id: SpecId
+    icon_url: Optional[str]
+    """An image that identifies the Project, taken from its Spec source: the GitHub owner's
+    avatar or the Spec site's favicon. Typeship does not host the image. Null when the
+    source has none. Format: uri.
+    """
     auto_generate: bool
     """Regenerate when the Spec or saved configuration changes. Enabled by default for new
     Projects. Set false to generate only when requested.
@@ -1236,6 +1354,11 @@ class ProjectResponse(BaseModel):
     object: Literal["project"]
     name: str
     spec_id: SpecId
+    icon_url: Optional[str]
+    """An image that identifies the Project, taken from its Spec source: the GitHub owner's
+    avatar or the Spec site's favicon. Typeship does not host the image. Null when the
+    source has none. Format: uri.
+    """
     auto_generate: bool
     """Regenerate when the Spec or saved configuration changes. Enabled by default for new
     Projects. Set false to generate only when requested.
@@ -1914,17 +2037,13 @@ class DeletedProject(BaseModel):
     request_id: RequestId
 
 
-class GenerationBatch(BaseModel):
-    """One Generation per selected Target, as one complete list with no further pages.
-    Retrieve each Generation for current status and generated files.
-    """
-
+class GenerationList(BaseModel):
     object: ListObject
     data: List[Generation]
     has_more: bool
-    """Always false; the batch is one complete list."""
+    """Whether another page is available after this one."""
     next_cursor: Optional[str]
-    """Always null; the batch has no further pages."""
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
@@ -1934,6 +2053,69 @@ class SpecList(BaseModel):
     has_more: bool
     next_cursor: Optional[str]
     request_id: RequestId
+
+
+class SpecAuthenticationEnvironmentsItem(BaseModel):
+    name: str
+    url: str
+    """Format: uri."""
+
+
+class SpecAuthenticationSchemesValue(BaseModel):
+    type: Union[Literal["bearer", "basic", "api_key", "unsupported"], str]
+    oauth: bool
+    """Whether the credential is an OAuth token."""
+
+
+class SpecAuthenticationOauthDefaultsVariant1(BaseModel):
+    authorization_url: Optional[str]
+    """Format: uri."""
+    token_url: Optional[str]
+    """Format: uri."""
+
+
+SpecAuthenticationLevel = Union[Literal["none", "optional", "required"], str]
+
+
+class SpecAuthenticationIdentityOperationsItem(BaseModel):
+    operation: str
+    auth: Union[SpecAuthenticationLevel, str]
+
+
+class SpecAuthenticationRequirementsItem(BaseModel):
+    auth: Union[SpecAuthenticationLevel, str]
+    schemes: List[Dict[str, List[str]]]
+    """Alternative sets of schemes, each with its required scopes."""
+    operation_count: int
+    examples: List[str]
+    """Up to three of the operations, as resource.method."""
+
+
+class SpecAuthentication(BaseModel):
+    """What Typeship read about authentication from the Spec's latest revision, after
+    patches. Present only with include=authentication on getSpec. available is false, with
+    message, until a revision can be read.
+    """
+
+    available: bool
+    message: Optional[str]
+    base_url: Optional[str]
+    """The API's default server. Format: uri."""
+    environments: Optional[List[SpecAuthenticationEnvironmentsItem]]
+    """Servers the Spec names."""
+    schemes: Optional[Dict[str, SpecAuthenticationSchemesValue]]
+    """Security schemes, by name."""
+    oauth_defaults: Optional[SpecAuthenticationOauthDefaultsVariant1]
+    """OAuth endpoints the Spec declares; null when it declares none."""
+    identity_operation: Optional[str]
+    """The zero-argument read Typeship detected as the identity read, as resource.method."""
+    identity_operations: Optional[List[SpecAuthenticationIdentityOperationsItem]]
+    """Every zero-argument read that can serve as the identity read."""
+    requirements: Optional[List[SpecAuthenticationRequirementsItem]]
+    """Operations grouped by the credentials they accept."""
+    excluded_operation_count: Optional[int]
+    """Operations the generated command surface cannot represent."""
+    warnings: Optional[List[str]]
 
 
 class SpecResponse(BaseModel):
@@ -1950,6 +2132,7 @@ class SpecResponse(BaseModel):
     updated_at: _dt.datetime
     """Format: date-time."""
     request_id: RequestId
+    authentication: Optional[SpecAuthentication]
 
 
 class SpecWriteResponse(BaseModel):
@@ -2083,6 +2266,34 @@ class SpecRevisionFileList(BaseModel):
     request_id: RequestId
 
 
+class TargetAuthenticationSchemesValue(BaseModel):
+    type: Union[Literal["bearer", "basic", "api_key", "unsupported"], str]
+
+
+class TargetAuthentication(BaseModel):
+    """What an authentication check of this Target reads, for its default API. available is
+    false, with message, until the Target is active and names a zero-argument identity
+    read that requires authentication on an HTTPS API.
+    """
+
+    available: bool
+    message: Optional[str]
+    environment: Optional[str]
+    operation: Optional[str]
+    base_url: Optional[str]
+    """Format: uri."""
+    schemes: Optional[Dict[str, TargetAuthenticationSchemesValue]]
+    """Security schemes a credentials check can take, by name."""
+    requirements: Optional[List[Dict[str, List[str]]]]
+    """Alternative sets of schemes, each with its required scopes. A credentials check
+    supplies one set.
+    """
+    browser_login: Optional[bool]
+    """Whether a browser check is available."""
+    cli_command: Optional[str]
+    """The generated CLI's command name, for browser checks."""
+
+
 class TargetResponse(BaseModel):
     id: TargetId
     object: Literal["target"]
@@ -2110,6 +2321,7 @@ class TargetResponse(BaseModel):
     updated_at: _dt.datetime
     """Format: date-time."""
     request_id: RequestId
+    authentication: Optional[TargetAuthentication]
 
 
 class TargetList(BaseModel):
@@ -2265,8 +2477,14 @@ class GenerationResponse(BaseModel):
     type: Union[TargetType, str]
     name: Optional[str]
     """Package name; null until known."""
+    client_name: Optional[str]
+    """The class or constructor a customer imports from the generated package; null until
+    generation has finished.
+    """
     version: Optional[str]
     """Package version; null until known."""
+    spec: Optional[SpecSummary]
+    """What Typeship read from the Spec Revision; null until generation has finished."""
     warnings: List[GenerationWarning]
     coverage: Optional[GenerationCoverage]
     """Operation coverage; null until generation has finished."""
@@ -2284,17 +2502,10 @@ class GenerationResponse(BaseModel):
     request_id: RequestId
 
 
-class GenerationList(BaseModel):
-    object: ListObject
-    data: List[Generation]
-    has_more: bool
-    """Whether another page is available after this one."""
-    next_cursor: Optional[str]
-    """Pass this value as cursor to retrieve the next page; null on the last page."""
-    request_id: RequestId
-
-
 GenerationStatusParam = Literal["queued", "running", "completed", "failed"]
+
+
+GenerationTriggerParam = Literal["manual", "spec_changed", "config_changed", "preview"]
 
 
 class File(BaseModel):
@@ -2319,6 +2530,394 @@ class FileList(BaseModel):
     has_more: bool
     next_cursor: Optional[str]
     request_id: RequestId
+
+
+AuthenticationCheckId = str
+
+
+AuthenticationCheckType = Union[Literal["credentials", "browser"], str]
+
+
+AuthenticationCheckStatus = Union[Literal["running", "passed", "failed"], str]
+
+
+AuthenticationIdentityType = Union[Literal["account", "organization", "user"], str]
+
+
+class AuthenticationCheckIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheck(BaseModel):
+    """One check that a Target's generated product reaches its API with the identity you
+    expect. Typeship reads the Target's identity operation anonymously, which must be
+    denied, then with credentials, and compares the identity fields you name. credentials
+    checks run with credentials you send once, which Typeship never stores. browser checks
+    run in the generated CLI on your computer, which signs in through the API's OAuth
+    issuer and reports the result. Typeship keeps each Target's latest check of each type
+    for each environment until a newer one replaces it.
+    """
+
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+
+
+class AuthenticationCheckList(BaseModel):
+    object: ListObject
+    data: List[AuthenticationCheck]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class AuthenticationCheckCreateResponseIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckCreateResponseFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheckCreateResponseBrowser(BaseModel):
+    """Returned only when type is browser, and only by this response."""
+
+    login_check: str
+    """The contents of typeship-login-check.json, which the command reads. Its ticket
+    completes this check once; keep it private.
+    """
+    command: str
+    """The generated CLI command that runs the check file."""
+
+
+class AuthenticationCheckCreateResponse(BaseModel):
+    """The new check. A browser check also returns, once, the file the generated CLI runs."""
+
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckCreateResponseIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckCreateResponseFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+    browser: Optional[AuthenticationCheckCreateResponseBrowser]
+    """Returned only when type is browser, and only by this response."""
+
+
+AuthenticationCheckTypeParam = Literal["credentials", "browser"]
+
+
+AuthenticationIdentityTypeParam = Literal["account", "organization", "user"]
+
+
+class AuthenticationChecksCreateExpectationsItemParam(TypedDict):
+    type: AuthenticationIdentityTypeParam
+    pointer: str
+    """JSON Pointer into the identity operation's response, such as /account/id."""
+    expected: Union[str, int]
+    """The value the field must equal."""
+
+
+class AuthenticationChecksCreateCredentialsValueVariant2Param(TypedDict):
+    username: str
+    password: str
+
+
+class AuthenticationCheckResponseIdentitiesItem(BaseModel):
+    type: Union[AuthenticationIdentityType, str]
+    pointer: str
+
+
+class AuthenticationCheckResponseFailureVariant1(BaseModel):
+    reason: Union[
+        Literal[
+            "anonymous_access",
+            "anonymous_check_failed",
+            "credential_rejected",
+            "identity_mismatch",
+            "request_failed",
+            "browser_login_failed",
+            "expired",
+            "settings_changed",
+        ],
+        str,
+    ]
+    """anonymous_access: the identity read succeeded without credentials.
+    anonymous_check_failed: it was not denied with 401 or 403. credential_rejected: the
+    API refused the credentials. identity_mismatch: the identity differed or the field is
+    missing. request_failed: the read failed, timed out, or returned an unsafe response.
+    browser_login_failed: the CLI could not sign in or reported a failure. expired: the
+    CLI did not finish a browser check within 10 minutes. settings_changed: the Target's
+    authentication settings or Spec changed while a browser check ran.
+    """
+    message: str
+
+
+class AuthenticationCheckResponse(BaseModel):
+    id: AuthenticationCheckId
+    object: Literal["authentication_check"]
+    project_id: ProjectId
+    target_id: TargetId
+    environment: Optional[str]
+    """The declared API environment checked; null is the default API."""
+    type: Union[AuthenticationCheckType, str]
+    status: Union[AuthenticationCheckStatus, str]
+    """running: a browser check waits for the generated CLI; get the check again until it
+    ends. passed: the API denied the anonymous read and confirmed every expected identity
+    with the credentials. failed: failure says why; fix it and create a new check. A
+    credentials check is never running.
+    """
+    current: bool
+    """False once the Target's authentication settings or Spec changed since the check; run a
+    new check to confirm them.
+    """
+    operation: str
+    """The identity operation checked, as resource.method."""
+    base_url: str
+    """The API the check called. Format: uri."""
+    identities: List[AuthenticationCheckResponseIdentitiesItem]
+    """The identity fields compared. Expected values are not stored."""
+    failure: Optional[AuthenticationCheckResponseFailureVariant1]
+    expires_at: Optional[_dt.datetime]
+    """When a running browser check stops accepting the CLI's result. Null for credentials
+    checks. Format: date-time.
+    """
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+AuthenticationCheckStatusParam = Literal["running", "passed", "failed"]
+
+
+HostedOriginId = str
+
+
+HostedOriginType = Union[Literal["api", "issuer"], str]
+
+
+HostedOriginStatus = Union[Literal["active", "action_required"], str]
+
+
+class HostedOriginVerificationDns(BaseModel):
+    """A TXT record."""
+
+    name: str
+    value: str
+
+
+class HostedOriginVerificationFile(BaseModel):
+    """A text file served at url without redirects."""
+
+    url: str
+    """Format: uri."""
+    content: str
+
+
+class HostedOriginVerification(BaseModel):
+    """Either proof verifies the origin."""
+
+    dns: HostedOriginVerificationDns
+    """A TXT record."""
+    file: HostedOriginVerificationFile
+    """A text file served at url without redirects."""
+
+
+class HostedOrigin(BaseModel):
+    """A site the Project's hosted MCP endpoint names. api is the API it forwards caller
+    credentials to; issuer is an OAuth issuer on another site. The endpoint forwards
+    credentials only once its api origin is active, and offers OAuth sign-in only once
+    every origin is active. Typeship checks active origins again daily and returns them to
+    action_required when the proof is gone.
+    """
+
+    id: HostedOriginId
+    object: Literal["hosted_origin"]
+    project_id: ProjectId
+    url: str
+    """The origin as scheme and host only. Format: uri."""
+    type: Union[HostedOriginType, str]
+    status: Union[HostedOriginStatus, str]
+    """action_required means publish the DNS record or the file in verification, then call
+    verifyHostedOrigin.
+    """
+    verification: HostedOriginVerification
+    """Either proof verifies the origin."""
+    verified_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    checked_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+
+
+class HostedOriginList(BaseModel):
+    object: ListObject
+    data: List[HostedOrigin]
+    has_more: bool
+    next_cursor: Optional[str]
+    request_id: RequestId
+
+
+class HostedOriginResponseVerificationDns(BaseModel):
+    """A TXT record."""
+
+    name: str
+    value: str
+
+
+class HostedOriginResponseVerificationFile(BaseModel):
+    """A text file served at url without redirects."""
+
+    url: str
+    """Format: uri."""
+    content: str
+
+
+class HostedOriginResponseVerification(BaseModel):
+    """Either proof verifies the origin."""
+
+    dns: HostedOriginResponseVerificationDns
+    """A TXT record."""
+    file: HostedOriginResponseVerificationFile
+    """A text file served at url without redirects."""
+
+
+class HostedOriginResponse(BaseModel):
+    id: HostedOriginId
+    object: Literal["hosted_origin"]
+    project_id: ProjectId
+    url: str
+    """The origin as scheme and host only. Format: uri."""
+    type: Union[HostedOriginType, str]
+    status: Union[HostedOriginStatus, str]
+    """action_required means publish the DNS record or the file in verification, then call
+    verifyHostedOrigin.
+    """
+    verification: HostedOriginResponseVerification
+    """Either proof verifies the origin."""
+    verified_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    checked_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+HostedOriginStatusParam = Literal["active", "action_required"]
+
+
+HostedOriginTypeParam = Literal["api", "issuer"]
 
 
 class DraftList(BaseModel):
@@ -2399,6 +2998,18 @@ class DraftResponse(BaseModel):
     customized_file_count: Optional[int]
     """Files where the Draft differs from the last accepted package; null until the Draft is
     integrated.
+    """
+    summary: Optional[str]
+    """One sentence on where the Draft stands, the same text as the pull request's release
+    readiness check. Null while status is running, before the Draft has a generated
+    change, and on a merged Draft.
+    """
+    release_required: bool
+    """Whether merging creates a Release. False when the Draft changes only tests or checks."""
+    customization: Optional[DraftCustomization]
+    """How Typeship combined repository edits with the latest generated code for this Target.
+    Null before the Target's first combination, for a Target without a repository, and on
+    a merged Draft.
     """
     history_recovery: Optional[DraftHistoryRecovery]
     """Present only with include=history_recovery on getDraft. Null unless status is
@@ -2583,23 +3194,6 @@ class PackageIdentity(BaseModel):
     """Go module path; null for other types."""
 
 
-class PackageSpec(BaseModel):
-    """What Typeship read from a Package's Spec."""
-
-    title: str
-    """The Spec's title, or the configured GraphQL title."""
-    format: Union[Literal["openapi", "graphql"], str]
-    """The Spec's format."""
-    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
-    """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
-    reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
-    """
-    resource_count: int
-    """Resources in the generated package."""
-    schema_count: int
-    """Named schemas in the Spec."""
-
-
 class PackageArchive(BaseModel):
     """The ZIP that downloadPackage returns. Its bytes are stable, so verify a download
     against sha256.
@@ -2628,7 +3222,7 @@ class PackageCreateResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
-    spec: PackageSpec
+    spec: SpecSummary
     file_count: int
     """Files in the package."""
     archive: PackageArchive
@@ -2646,7 +3240,7 @@ class PackageCreateResponse(BaseModel):
     updated_at: _dt.datetime
     """Equal to created_at; a Package does not change after it is created. Format: date-time."""
     request_id: RequestId
-    access_token: str
+    token: str
     """Reads this Package, and only this Package, until expires_at. Send it in the
     Package-Token header. Returned only by createPackage and its replays; keep it private.
     """
@@ -2717,7 +3311,7 @@ class PackageResponse(BaseModel):
     status: Union[Literal["completed"], str]
     """Generation finished; a Package is created only when it succeeds."""
     identity: PackageIdentity
-    spec: PackageSpec
+    spec: SpecSummary
     file_count: int
     """Files in the package."""
     archive: PackageArchive
@@ -2737,6 +3331,32 @@ class PackageResponse(BaseModel):
     request_id: RequestId
 
 
+class OrganizationResponseLimits(BaseModel):
+    """What the plan allows. Null means unlimited. Prices are in billing, not the API."""
+
+    max_projects: Optional[int]
+    """Projects the organization can keep active."""
+    max_active_targets_per_type: Optional[int]
+    """Active Targets per generator type in one Project."""
+    max_operations: Optional[int]
+    """Spec operations each Generation covers. A larger Spec is generated from its core
+    operations up to this number.
+    """
+
+
+class OrganizationResponseGithub(BaseModel):
+    """The Typeship GitHub App, which reads repository Specs and opens Draft pull requests."""
+
+    status: Union[Literal["active", "action_required"], str]
+    """active: the App is installed on at least one GitHub account; listRepositories lists
+    what it can reach. action_required: install it at install_url.
+    """
+    install_url: Optional[str]
+    """Where a GitHub account owner installs the App or changes which repositories it can
+    reach. Null when this deployment has no GitHub App. Format: uri.
+    """
+
+
 class OrganizationResponse(BaseModel):
     id: str
     """Unique identifier for the organization. Typeship issues it; it is never an
@@ -2746,10 +3366,27 @@ class OrganizationResponse(BaseModel):
     name: str
     """The organization's display name."""
     plan: Union[Literal["free", "pro", "enterprise"], str]
+    """The organization's plan. Pro and Enterprise include the webhook relay for CLI Targets
+    (`config.cli.relay`).
+    """
+    limits: OrganizationResponseLimits
+    """What the plan allows. Null means unlimited. Prices are in billing, not the API."""
+    github: OrganizationResponseGithub
+    """The Typeship GitHub App, which reads repository Specs and opens Draft pull requests."""
     created_at: _dt.datetime
     """Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
+    request_id: RequestId
+
+
+class RepositoryList(BaseModel):
+    object: ListObject
+    data: List[Repository]
+    has_more: bool
+    """Whether another page is available after this one."""
+    next_cursor: Optional[str]
+    """Pass this value as cursor to retrieve the next page; null on the last page."""
     request_id: RequestId
 
 
@@ -2761,7 +3398,7 @@ class ApiKey(BaseModel):
     """Last four characters of the secret; the secret itself is never stored."""
     status: Union[Literal["active", "revoked"], str]
     """active: the key authenticates requests. revoked: it no longer does and cannot be
-    restored; create a new key in the Console or with typeship login.
+    restored; create a new key with createApiKey, the Console, or typeship login.
     """
     last_used_at: Optional[_dt.datetime]
     """Format: date-time."""
@@ -2781,6 +3418,27 @@ class ApiKeyList(BaseModel):
     request_id: RequestId
 
 
+class ApiKeyCreateResponse(BaseModel):
+    id: str
+    object: Literal["api_key"]
+    name: str
+    last4: str
+    """Last four characters of the secret; the secret itself is never stored."""
+    status: Union[Literal["active", "revoked"], str]
+    """active: the key authenticates requests. revoked: it no longer does and cannot be
+    restored; create a new key with createApiKey, the Console, or typeship login.
+    """
+    last_used_at: Optional[_dt.datetime]
+    """Format: date-time."""
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """When the key last changed, such as its revocation. Format: date-time."""
+    request_id: RequestId
+    secret: str
+    """The full key. Returned only in this response; send it as Authorization: Bearer."""
+
+
 class ApiKeyResponse(BaseModel):
     id: str
     object: Literal["api_key"]
@@ -2789,7 +3447,7 @@ class ApiKeyResponse(BaseModel):
     """Last four characters of the secret; the secret itself is never stored."""
     status: Union[Literal["active", "revoked"], str]
     """active: the key authenticates requests. revoked: it no longer does and cannot be
-    restored; create a new key in the Console or with typeship login.
+    restored; create a new key with createApiKey, the Console, or typeship login.
     """
     last_used_at: Optional[_dt.datetime]
     """Format: date-time."""
@@ -2810,6 +3468,9 @@ __all__ = [
     "UrlSpecSource",
     "RepositoryIdentifier",
     "RepositoryProvider",
+    "RepositorySpecSourceIssue",
+    "Repository",
+    "RepositoryDeliveryEvent",
     "RepositorySpecSourceSettings",
     "RepositorySpecSource",
     "SpecSource",
@@ -2821,6 +3482,7 @@ __all__ = [
     "GenerationId",
     "GenerationStatus",
     "GenerationTrigger",
+    "SpecSummary",
     "GenerationWarning",
     "GenerationCoverage",
     "ErrorType",
@@ -2837,11 +3499,11 @@ __all__ = [
     "ErrorDetail",
     "DraftChanges",
     "DraftPullRequestVariant1",
+    "DraftCustomization",
     "DraftHistoryRecovery",
     "DeliveryId",
     "RepositoryDeliverySettings",
     "RepositoryDeliveryIssue",
-    "RepositoryDeliveryEvent",
     "RepositoryDelivery",
     "HostedMcpDeliverySettings",
     "HostedMcpDelivery",
@@ -2920,8 +3582,15 @@ __all__ = [
     "ListObject",
     "ProjectList",
     "DeletedProject",
-    "GenerationBatch",
+    "GenerationList",
     "SpecList",
+    "SpecAuthenticationEnvironmentsItem",
+    "SpecAuthenticationSchemesValue",
+    "SpecAuthenticationOauthDefaultsVariant1",
+    "SpecAuthenticationLevel",
+    "SpecAuthenticationIdentityOperationsItem",
+    "SpecAuthenticationRequirementsItem",
+    "SpecAuthentication",
     "SpecResponse",
     "SpecWriteResponse",
     "UrlSpecRevisionSourceUrl",
@@ -2936,6 +3605,8 @@ __all__ = [
     "GitFileMode",
     "SpecRevisionFile",
     "SpecRevisionFileList",
+    "TargetAuthenticationSchemesValue",
+    "TargetAuthentication",
     "TargetResponse",
     "TargetList",
     "DeletedTarget",
@@ -2950,10 +3621,44 @@ __all__ = [
     "DeliveryList",
     "DeletedDelivery",
     "GenerationResponse",
-    "GenerationList",
     "GenerationStatusParam",
+    "GenerationTriggerParam",
     "File",
     "FileList",
+    "AuthenticationCheckId",
+    "AuthenticationCheckType",
+    "AuthenticationCheckStatus",
+    "AuthenticationIdentityType",
+    "AuthenticationCheckIdentitiesItem",
+    "AuthenticationCheckFailureVariant1",
+    "AuthenticationCheck",
+    "AuthenticationCheckList",
+    "AuthenticationCheckCreateResponseIdentitiesItem",
+    "AuthenticationCheckCreateResponseFailureVariant1",
+    "AuthenticationCheckCreateResponseBrowser",
+    "AuthenticationCheckCreateResponse",
+    "AuthenticationCheckTypeParam",
+    "AuthenticationIdentityTypeParam",
+    "AuthenticationChecksCreateExpectationsItemParam",
+    "AuthenticationChecksCreateCredentialsValueVariant2Param",
+    "AuthenticationCheckResponseIdentitiesItem",
+    "AuthenticationCheckResponseFailureVariant1",
+    "AuthenticationCheckResponse",
+    "AuthenticationCheckStatusParam",
+    "HostedOriginId",
+    "HostedOriginType",
+    "HostedOriginStatus",
+    "HostedOriginVerificationDns",
+    "HostedOriginVerificationFile",
+    "HostedOriginVerification",
+    "HostedOrigin",
+    "HostedOriginList",
+    "HostedOriginResponseVerificationDns",
+    "HostedOriginResponseVerificationFile",
+    "HostedOriginResponseVerification",
+    "HostedOriginResponse",
+    "HostedOriginStatusParam",
+    "HostedOriginTypeParam",
     "DraftList",
     "DraftResponseChanges",
     "DraftResponsePullRequestVariant1",
@@ -2975,15 +3680,18 @@ __all__ = [
     "FileResponse",
     "PackageId",
     "PackageIdentity",
-    "PackageSpec",
     "PackageArchive",
     "PackageClaim",
     "PackageCreateResponse",
     "PackageIdentityInputParam",
     "ConfigParam",
     "PackageResponse",
+    "OrganizationResponseLimits",
+    "OrganizationResponseGithub",
     "OrganizationResponse",
+    "RepositoryList",
     "ApiKey",
     "ApiKeyList",
+    "ApiKeyCreateResponse",
     "ApiKeyResponse",
 ]

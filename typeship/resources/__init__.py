@@ -8,6 +8,8 @@ from .targets import TargetsResource  # noqa: F401
 from .deliveries import DeliveriesResource  # noqa: F401
 from .generations import GenerationsResource  # noqa: F401
 from .generations_files import GenerationsFilesResource  # noqa: F401
+from .authentication_checks import AuthenticationChecksResource  # noqa: F401
+from .hosted_origins import HostedOriginsResource  # noqa: F401
 from .drafts import DraftsResource  # noqa: F401
 from .drafts_files import DraftsFilesResource  # noqa: F401
 from .releases import ReleasesResource  # noqa: F401
@@ -15,4 +17,5 @@ from .files import FilesResource  # noqa: F401
 from .packages import PackagesResource  # noqa: F401
 from .packages_files import PackagesFilesResource  # noqa: F401
 from .organization import OrganizationResource  # noqa: F401
+from .repositories import RepositoriesResource  # noqa: F401
 from .api_keys import ApiKeysResource  # noqa: F401

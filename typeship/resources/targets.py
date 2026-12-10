@@ -10,6 +10,7 @@ from urllib.parse import quote as _quote
 
 from .._core import (
     UNSET,
+    delimited,
     AsyncPager as _AsyncPager,
     HttpCore,
     RequestOptions,
@@ -144,15 +145,26 @@ class TargetsResource:
         self,
         target_id: TargetId,
         *,
+        include: Optional[List[Literal["authentication"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> TargetResponse:
         """Get a Target
 
+        Request what an authentication check of this Target reads with `include=authentication`.
+
         GET /targets/{target_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what an authentication check of the Target reads.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = self._core.request(
             "GET",
             f"/targets/{_quote(str(target_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"bearerAuth":[]}],
             request_options=request_options,
@@ -249,10 +261,22 @@ class TargetsResource:
     ) -> DeletedTarget:
         """Delete a Target
 
-        Deletes a Target with no Generation history, release history, or active Draft. A `409
-        resource_has_dependencies` means one of those resources still depends on it. Retrieve
-        the Target, disable it instead, or resolve the dependency before retrying.
+        Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft.
+        Typeship closes the Target's open Draft pull request and stops serving its hosted MCP
+        URL. Packages already published to a registry and code already in the repository are not
+        changed. To pause a Target and keep it, update its status to `disabled` instead.
 
+        With OAuth or a Console session, only organization admins can delete Targets; members
+        get `403 role_insufficient`. Organization API keys can delete any Target in their
+        organization.
+
+        A `409 target_busy` means a Generation of the Target is queued or running, or another
+        operation, such as a publication, is updating it; nothing was deleted, so retry after it
+        finishes. If the Draft's repository was deleted or the GitHub App can no longer reach
+        it, there is no pull request left to close, so the Draft is deleted with the Target. A
+        `502 repository_unavailable` means GitHub failed while the repository still exists, or
+        Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a
+        completed deletion returns `404`.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
@@ -454,15 +478,26 @@ class AsyncTargetsResource:
         self,
         target_id: TargetId,
         *,
+        include: Optional[List[Literal["authentication"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> TargetResponse:
         """Get a Target
 
+        Request what an authentication check of this Target reads with `include=authentication`.
+
         GET /targets/{target_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what an authentication check of the Target reads.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = await self._core.arequest(
             "GET",
             f"/targets/{_quote(str(target_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"bearerAuth":[]}],
             request_options=request_options,
@@ -559,10 +594,22 @@ class AsyncTargetsResource:
     ) -> DeletedTarget:
         """Delete a Target
 
-        Deletes a Target with no Generation history, release history, or active Draft. A `409
-        resource_has_dependencies` means one of those resources still depends on it. Retrieve
-        the Target, disable it instead, or resolve the dependency before retrying.
+        Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft.
+        Typeship closes the Target's open Draft pull request and stops serving its hosted MCP
+        URL. Packages already published to a registry and code already in the repository are not
+        changed. To pause a Target and keep it, update its status to `disabled` instead.
 
+        With OAuth or a Console session, only organization admins can delete Targets; members
+        get `403 role_insufficient`. Organization API keys can delete any Target in their
+        organization.
+
+        A `409 target_busy` means a Generation of the Target is queued or running, or another
+        operation, such as a publication, is updating it; nothing was deleted, so retry after it
+        finishes. If the Draft's repository was deleted or the GitHub App can no longer reach
+        it, there is no pull request left to close, so the Draft is deleted with the Target. A
+        `502 repository_unavailable` means GitHub failed while the repository still exists, or
+        Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a
+        completed deletion returns `404`.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 

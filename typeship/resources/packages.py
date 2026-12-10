@@ -33,9 +33,9 @@ class PackagesResource:
         Generates one package from a Spec without creating a Project and keeps it for 24 hours.
         Works without an API key.
 
-        The response includes `access_token`, which reads this Package and nothing else: send it
-        in the `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and
-        getFile. An API key from the same organization works as well. Nothing is readable after
+        The response includes `token`, which reads this Package and nothing else: send it in the
+        `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and getFile. An
+        API key from the same organization works as well. Nothing is readable after
         `expires_at`.
 
         Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and
@@ -98,15 +98,15 @@ class PackagesResource:
     ) -> PackageResponse:
         """Get a Package
 
-        Returns one Package until it expires. Send the Package's access token in
-        `Package-Token`, or an API key from the organization that created it.
+        Returns one Package until it expires. Send the Package's token in `Package-Token`, or an
+        API key from the organization that created it.
 
         GET /packages/{package_id}
 
         Args:
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _headers = {
             "Package-Token": package_token,
@@ -139,9 +139,9 @@ class PackagesResource:
         GET /packages/{package_id}/download
 
         Args:
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _headers = {
             "Package-Token": package_token,
@@ -179,9 +179,9 @@ class AsyncPackagesResource:
         Generates one package from a Spec without creating a Project and keeps it for 24 hours.
         Works without an API key.
 
-        The response includes `access_token`, which reads this Package and nothing else: send it
-        in the `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and
-        getFile. An API key from the same organization works as well. Nothing is readable after
+        The response includes `token`, which reads this Package and nothing else: send it in the
+        `Package-Token` header to getPackage, listPackageFiles, downloadPackage, and getFile. An
+        API key from the same organization works as well. Nothing is readable after
         `expires_at`.
 
         Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and
@@ -244,15 +244,15 @@ class AsyncPackagesResource:
     ) -> PackageResponse:
         """Get a Package
 
-        Returns one Package until it expires. Send the Package's access token in
-        `Package-Token`, or an API key from the organization that created it.
+        Returns one Package until it expires. Send the Package's token in `Package-Token`, or an
+        API key from the organization that created it.
 
         GET /packages/{package_id}
 
         Args:
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _headers = {
             "Package-Token": package_token,
@@ -285,9 +285,9 @@ class AsyncPackagesResource:
         GET /packages/{package_id}/download
 
         Args:
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _headers = {
             "Package-Token": package_token,

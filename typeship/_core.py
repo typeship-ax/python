@@ -144,6 +144,8 @@ def _response_parts(response: Any) -> Tuple[int, Mapping[str, str], bytes]:
 _Effect = Tuple[str, Any]
 
 RETRYABLE_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
+# A JSON-lines media type: NDJSON, JSON Lines, or a JSON text sequence.
+_JSON_LINES_MEDIA = re.compile(r"application/(x-)?(ndjson|jsonl|jsonlines|json-seq)\s*(;|$)")
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_MAX_RETRIES = 2
 #: The longest server-requested wait (Retry-After, x-ratelimit-reset), in
@@ -1040,6 +1042,7 @@ class HttpCore:
         request_options: Optional[RequestOptions] = None,
         failure_flag: Optional[str] = None,
         absolute_url: Optional[str] = None,
+        stream_body: Optional[Mapping[str, Any]] = None,
         schema_key: Optional[str] = None,
         cast_to: Any = None,
     ) -> Generator[_Effect, Any, Any]:
@@ -1093,7 +1096,10 @@ class HttpCore:
             absolute_url = urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(kept)))
         # Validation below reads `body`, without the extra fields, so a
         # closed schema does not reject them.
-        query, sent_body = _with_extras(method, options, query, body)
+        # Fields the call always sends (stream: false on the JSON method of a
+        # JSON-lines twin) go before the caller's extra fields.
+        fixed = {**(body or {}), **stream_body} if stream_body and (body is None or isinstance(body, Mapping)) else body
+        query, sent_body = _with_extras(method, options, query, fixed)
         payload, content_type = _encode_body(sent_body, body_kind, content_type, body_encoding)
 
         op_schemas = SCHEMAS.get(schema_key or "") if self._validate else None
@@ -1177,13 +1183,15 @@ class HttpCore:
             if status == 304:
                 raise NotModifiedError(status, None, _request_id(response_headers), headers=response_headers)
 
-            if 200 <= status < 300 and response_headers.get("content-type", "").lower().startswith("text/event-stream"):
+            answered = response_headers.get("content-type", "").lower()
+            if 200 <= status < 300 and (answered.startswith("text/event-stream") or (stream_body and _JSON_LINES_MEDIA.match(answered))):
                 # stream=True on the JSON method: its events cannot be
-                # returned as the JSON the method is typed to return.
+                # returned as the JSON the method is typed to return. JSON
+                # lines count when the method declines the stream.
                 failure = SdkError(
-                    "The API answered with a server-sent event stream, which this method does not read. "
+                    "The API answered with %s, which this method does not read. " % ("a server-sent event stream" if answered.startswith("text/event-stream") else "a JSON-lines stream") +
                     "Call the operation's streaming method (its name ends in _stream) instead.",
-                    "unexpected_stream", status, None, _request_id(response_headers),
+                    "stream_unexpected", status, None, _request_id(response_headers),
                 )
                 if self._on_error is not None:
                     self._on_error(failure, method, path)

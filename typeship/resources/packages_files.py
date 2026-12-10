@@ -44,9 +44,9 @@ class PackagesFilesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _query = {
             "limit": limit,
@@ -106,9 +106,9 @@ class AsyncPackagesFilesResource:
                 cursors issued for different filters, return 400 cursor_invalid; start
                 again from the first page. Repeated cursors return 400
                 query_param_invalid. The page limit may change between requests.
-            package_token: The access_token createPackage returned. Reads that one
-                Package and its files without an API key until the Package expires. Not
-                needed with an API key from the organization that created it.
+            package_token: The token createPackage returned. Reads that one Package and
+                its files without an API key until the Package expires. Not needed with
+                an API key from the organization that created it.
         """
         _query = {
             "limit": limit,

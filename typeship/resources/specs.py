@@ -10,6 +10,7 @@ from urllib.parse import quote as _quote
 
 from .._core import (
     UNSET,
+    delimited,
     AsyncPager as _AsyncPager,
     HttpCore,
     RequestOptions,
@@ -77,15 +78,32 @@ class SpecsResource:
         self,
         spec_id: SpecId,
         *,
+        include: Optional[List[Literal["authentication"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> SpecResponse:
         """Get a Spec
 
+        For a repository source, the response checks the repository with GitHub and reports
+        `source.repository.status`, `issues`, and `last_event`, so an `action_required` source
+        says what to fix.
+
+        Request what Typeship read about authentication from the latest revision with
+        `include=authentication`.
+
         GET /specs/{spec_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what Typeship read about authentication from the
+                latest revision.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = self._core.request(
             "GET",
             f"/specs/{_quote(str(spec_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"bearerAuth":[]}],
             request_options=request_options,
@@ -121,6 +139,9 @@ class SpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
+        A GraphQL settings change also retires obsolete Draft pull requests; a `502
+        follow_up_failed` after one means the Spec was saved but a pull request could not be
+        closed. Retrieve the Spec and retry the same update to finish.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,
@@ -272,15 +293,32 @@ class AsyncSpecsResource:
         self,
         spec_id: SpecId,
         *,
+        include: Optional[List[Literal["authentication"]]] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> SpecResponse:
         """Get a Spec
 
+        For a repository source, the response checks the repository with GitHub and reports
+        `source.repository.status`, `issues`, and `last_event`, so an `action_required` source
+        says what to fix.
+
+        Request what Typeship read about authentication from the latest revision with
+        `include=authentication`.
+
         GET /specs/{spec_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what Typeship read about authentication from the
+                latest revision.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = await self._core.arequest(
             "GET",
             f"/specs/{_quote(str(spec_id), safe='')}",
+            query=_query,
             idempotent=True,
             security=[{"bearerAuth":[]}],
             request_options=request_options,
@@ -316,6 +354,9 @@ class AsyncSpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
+        A GraphQL settings change also retires obsolete Draft pull requests; a `502
+        follow_up_failed` after one means the Spec was saved but a pull request could not be
+        closed. Retrieve the Spec and retry the same update to finish.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,

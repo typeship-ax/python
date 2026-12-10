@@ -26,11 +26,17 @@ from .resources.spec_revisions import SpecRevisionsResource, AsyncSpecRevisionsR
 from .resources.targets import TargetsResource, AsyncTargetsResource
 from .resources.deliveries import DeliveriesResource, AsyncDeliveriesResource
 from .resources.generations import GenerationsResource, AsyncGenerationsResource
+from .resources.authentication_checks import (
+    AuthenticationChecksResource,
+    AsyncAuthenticationChecksResource,
+)
+from .resources.hosted_origins import HostedOriginsResource, AsyncHostedOriginsResource
 from .resources.drafts import DraftsResource, AsyncDraftsResource
 from .resources.releases import ReleasesResource, AsyncReleasesResource
 from .resources.files import FilesResource, AsyncFilesResource
 from .resources.packages import PackagesResource, AsyncPackagesResource
 from .resources.organization import OrganizationResource, AsyncOrganizationResource
+from .resources.repositories import RepositoriesResource, AsyncRepositoriesResource
 from .resources.api_keys import ApiKeysResource, AsyncApiKeysResource
 
 VERSION = "0.27.0"
@@ -193,11 +199,14 @@ class TypeshipClient:
         self.targets = TargetsResource(core)
         self.deliveries = DeliveriesResource(core)
         self.generations = GenerationsResource(core)
+        self.authentication_checks = AuthenticationChecksResource(core)
+        self.hosted_origins = HostedOriginsResource(core)
         self.drafts = DraftsResource(core)
         self.releases = ReleasesResource(core)
         self.files = FilesResource(core)
         self.packages = PackagesResource(core)
         self.organization = OrganizationResource(core)
+        self.repositories = RepositoriesResource(core)
         self.api_keys = ApiKeysResource(core)
 
     def with_credentials(
@@ -336,11 +345,14 @@ class AsyncTypeshipClient:
         self.targets = AsyncTargetsResource(core)
         self.deliveries = AsyncDeliveriesResource(core)
         self.generations = AsyncGenerationsResource(core)
+        self.authentication_checks = AsyncAuthenticationChecksResource(core)
+        self.hosted_origins = AsyncHostedOriginsResource(core)
         self.drafts = AsyncDraftsResource(core)
         self.releases = AsyncReleasesResource(core)
         self.files = AsyncFilesResource(core)
         self.packages = AsyncPackagesResource(core)
         self.organization = AsyncOrganizationResource(core)
+        self.repositories = AsyncRepositoriesResource(core)
         self.api_keys = AsyncApiKeysResource(core)
 
     def with_credentials(

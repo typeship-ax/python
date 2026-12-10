@@ -55,6 +55,7 @@ class GenerationsResource:
         target_id: Optional[TargetId] = None,
         status: Optional[GenerationStatusParam] = None,
         type: Optional[TargetTypeParam] = None,
+        trigger: Optional[GenerationTriggerParam] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _SyncPage[Generation]:
         """List Generations
@@ -77,6 +78,7 @@ class GenerationsResource:
             target_id: Only Generations of this Target.
             status: Only Generations with this status.
             type: Only Generations of this Target type.
+            trigger: Only Generations started this way.
         """
         _query = {
             "limit": limit,
@@ -85,6 +87,7 @@ class GenerationsResource:
             "target_id": target_id,
             "status": status,
             "type": type,
+            "trigger": trigger,
         }
         return self._core.paginate(
             "GET",
@@ -163,6 +166,7 @@ class AsyncGenerationsResource:
         target_id: Optional[TargetId] = None,
         status: Optional[GenerationStatusParam] = None,
         type: Optional[TargetTypeParam] = None,
+        trigger: Optional[GenerationTriggerParam] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> _AsyncPager[Generation]:
         """List Generations
@@ -185,6 +189,7 @@ class AsyncGenerationsResource:
             target_id: Only Generations of this Target.
             status: Only Generations with this status.
             type: Only Generations of this Target type.
+            trigger: Only Generations started this way.
         """
         _query = {
             "limit": limit,
@@ -193,6 +198,7 @@ class AsyncGenerationsResource:
             "target_id": target_id,
             "status": status,
             "type": type,
+            "trigger": trigger,
         }
         return self._core.apaginate(
             "GET",

@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple, Type
 class SdkError(Exception):
     """Base class with a stable code and request context for every failure."""
 
-    def __init__(self, message: str, code: str = "sdk_error", status: Optional[int] = None,
+    def __init__(self, message: str, code: str = "sdk_failed", status: Optional[int] = None,
                  body: Any = None, request_id: Optional[str] = None) -> None:
         self.code = code
         self.status = status
@@ -32,7 +32,7 @@ class TransportError(SdkError):
     idempotency_key: Optional[str] = None
 
     def __init__(self, message: str) -> None:
-        super().__init__(message + ". Check the connection and retry.", "transport_error")
+        super().__init__(message + ". Check the connection and retry.", "transport_failed")
 
 
 class TooManyRedirectsError(TransportError):
@@ -46,7 +46,7 @@ class TooManyRedirectsError(TransportError):
         self.last_url = last_url
         SdkError.__init__(self, method + " " + last_url + " failed: stopped after " + str(hops)
                           + " redirects. Check the base URL and any proxy settings; retrying will not help.",
-                          "too_many_redirects")
+                          "redirect_limit_exceeded")
 
 
 class ResponseParseError(SdkError):
@@ -57,16 +57,16 @@ class ResponseParseError(SdkError):
         message = ("HTTP " + str(status) + " response body was not valid JSON" + suffix
                    + ". Check the API response or contact its provider.")
         super().__init__(message,
-                         "response_parse_error", status, body, request_id)
+                         "response_unreadable", status, body, request_id)
 
 
 class PaginationError(SdkError):
     """A list response the pagination rules cannot read, or a next page the
-    client refuses to fetch. The code is "pagination_error"."""
+    client refuses to fetch. The code is "pagination_failed"."""
 
     def __init__(self, message: str, status: Optional[int] = None, body: Any = None,
                  request_id: Optional[str] = None) -> None:
-        super().__init__(message, "pagination_error", status, body, request_id)
+        super().__init__(message, "pagination_failed", status, body, request_id)
 
 
 class RateLimitInfo:
@@ -230,7 +230,7 @@ class ApiError(SdkError):
     def __init__(self, status: int, body: Any = None, request_id: Optional[str] = None,
                  headers: Optional[Mapping[str, str]] = None, summary: Optional[str] = None) -> None:
         limit = rate_limit_info(status, headers)
-        code = _error_code(body) or ("rate_limited" if limit is not None else "http_" + str(status))
+        code = _error_code(body) or ("rate_limit_exceeded" if limit is not None else "http_" + str(status))
         message = _error_message(body)
         entries = _error_entries(body)
         first = entries[0] if entries else None

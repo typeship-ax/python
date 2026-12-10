@@ -26,8 +26,8 @@ class ApiKeysResource:
     ) -> _SyncPage[ApiKey]:
         """List API keys
 
-        Lists key metadata and the last four characters of each key. Full keys are not returned.
-        Create keys in the Console.
+        Lists key metadata and the last four characters of each key. Full keys are not returned;
+        `createApiKey` returns a key's secret once.
 
         GET /api-keys
 
@@ -67,6 +67,46 @@ class ApiKeysResource:
             cast_to=ApiKey,
         )
 
+    def create(
+        self,
+        *,
+        name: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ApiKeyCreateResponse:
+        """Create an API key
+
+        Creates an organization API key and returns its secret once, in `secret`. Typeship keeps
+        only the last four characters, so store the secret before you discard the response.
+
+        Only a signed-in organization admin can create keys, through the Console or an OAuth
+        grant that belongs to an admin and holds every Typeship scope. A member gets `403
+        role_insufficient`, even with every scope. A key has every capability and keeps working
+        after a grant is revoked, so a narrower grant gets `403 insufficient_scope`. An
+        organization API key cannot create another key, so a leaked key cannot mint more; it
+        gets `403 credential_unsupported`.
+
+        It takes no `Idempotency-Key`, because a replay would have to keep the secret. Repeating
+        it creates another key; revoke a key you don't need with `revokeApiKey`.
+
+        POST /api-keys
+
+        Args:
+            name: Where the key will be used. Leading and trailing spaces are removed.
+        """
+        _body: Dict[str, Any] = {
+            "name": name,
+        }
+        _response = self._core.request(
+            "POST",
+            "/api-keys",
+            body=_body,
+            security=[{"bearerAuth":[]}],
+            request_options=request_options,
+            schema_key="apiKeys.create",
+            cast_to=ApiKeyCreateResponse,
+        )
+        return cast(ApiKeyCreateResponse, _response)
+
     def get(
         self,
         api_key_id: str,
@@ -102,8 +142,9 @@ class ApiKeysResource:
         Revokes a key immediately. The key stays listed with `status: revoked`. Repeating the
         request returns the same result.
 
-        With OAuth, members can revoke their own keys; organization admins can revoke any key.
-        Organization API keys can revoke any key in their organization.
+        Only organization admins can revoke keys through the Console or OAuth; members get `403
+        role_insufficient`, including for keys they created. Organization API keys, which only
+        admins can create, can revoke any key in their organization.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
@@ -145,8 +186,8 @@ class AsyncApiKeysResource:
     ) -> _AsyncPager[ApiKey]:
         """List API keys
 
-        Lists key metadata and the last four characters of each key. Full keys are not returned.
-        Create keys in the Console.
+        Lists key metadata and the last four characters of each key. Full keys are not returned;
+        `createApiKey` returns a key's secret once.
 
         GET /api-keys
 
@@ -186,6 +227,46 @@ class AsyncApiKeysResource:
             cast_to=ApiKey,
         )
 
+    async def create(
+        self,
+        *,
+        name: str,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ApiKeyCreateResponse:
+        """Create an API key
+
+        Creates an organization API key and returns its secret once, in `secret`. Typeship keeps
+        only the last four characters, so store the secret before you discard the response.
+
+        Only a signed-in organization admin can create keys, through the Console or an OAuth
+        grant that belongs to an admin and holds every Typeship scope. A member gets `403
+        role_insufficient`, even with every scope. A key has every capability and keeps working
+        after a grant is revoked, so a narrower grant gets `403 insufficient_scope`. An
+        organization API key cannot create another key, so a leaked key cannot mint more; it
+        gets `403 credential_unsupported`.
+
+        It takes no `Idempotency-Key`, because a replay would have to keep the secret. Repeating
+        it creates another key; revoke a key you don't need with `revokeApiKey`.
+
+        POST /api-keys
+
+        Args:
+            name: Where the key will be used. Leading and trailing spaces are removed.
+        """
+        _body: Dict[str, Any] = {
+            "name": name,
+        }
+        _response = await self._core.arequest(
+            "POST",
+            "/api-keys",
+            body=_body,
+            security=[{"bearerAuth":[]}],
+            request_options=request_options,
+            schema_key="apiKeys.create",
+            cast_to=ApiKeyCreateResponse,
+        )
+        return cast(ApiKeyCreateResponse, _response)
+
     async def get(
         self,
         api_key_id: str,
@@ -221,8 +302,9 @@ class AsyncApiKeysResource:
         Revokes a key immediately. The key stays listed with `status: revoked`. Repeating the
         request returns the same result.
 
-        With OAuth, members can revoke their own keys; organization admins can revoke any key.
-        Organization API keys can revoke any key in their organization.
+        Only organization admins can revoke keys through the Console or OAuth; members get `403
+        role_insufficient`, including for keys they created. Organization API keys, which only
+        admins can create, can revoke any key in their organization.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 

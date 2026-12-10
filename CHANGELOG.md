@@ -9,9 +9,17 @@
 
 ### Added
 - `specs.list()`: GET `/specs`
+- `authenticationChecks.list()`: GET `/authentication-checks`
+- `authenticationChecks.create()`: POST `/authentication-checks`
+- `authenticationChecks.get()`: GET `/authentication-checks/{authentication_check_id}`
+- `hostedOrigins.list()`: GET `/hosted-origins`
+- `hostedOrigins.get()`: GET `/hosted-origins/{hosted_origin_id}`
+- `hostedOrigins.verify()`: POST `/hosted-origins/{hosted_origin_id}/verify`
 - `packages.create()`: POST `/packages`
 - `packages.get()`: GET `/packages/{package_id}`
 - `packages.files.list()`: GET `/packages/{package_id}/files`
+- `repositories.list()`: GET `/repositories`
+- `apiKeys.create()`: POST `/api-keys`
 
 ### Removed (breaking)
 - `packages.generate()`: POST `/generate`
@@ -66,6 +74,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -146,6 +155,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -200,6 +210,7 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.icon\_url added: string \| null \(required\)
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -284,7 +295,8 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `projects.generate()`
-  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Always fals...
+  - **breaking** `return-type-changed`: response type changed: GenerationBatch -&gt; GenerationList
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Whether ano...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
@@ -333,7 +345,9 @@
   - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `specs.get()`
+  - `param-added`: request parameter.include added: Array&lt;"authentication"&gt; \(optional\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecResponse
+  - `return-type-changed`: response intersection added: \{ authentication?: SpecAuthentication; \}
   - `return-type-changed`: response intersection added: ResponseMetadata
   - `return-type-changed`: response intersection added: Spec
   - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
@@ -348,6 +362,7 @@
   - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -392,6 +407,7 @@
   - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -621,6 +637,7 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -693,6 +710,7 @@
   - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.get()`
+  - `param-added`: request parameter.include added: Array&lt;"authentication"&gt; \(optional\)
   - **breaking** `return-type-changed`: response.checks type changed: TargetChecksResponse -&gt; TargetChecks
   - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: TargetAuthenticationEnvironmentResponse -&gt; TargetAuthenticationEnvironment
   - **breaking** `return-type-changed`: response.config.cli type changed: TargetCliBehaviorResponse -&gt; TargetCliBehavior
@@ -712,6 +730,8 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
+  - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -764,6 +784,7 @@
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ authentication?: TargetAuthentication; \}
   - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
@@ -816,6 +837,7 @@
   - **breaking** `return-type-changed`: response.id removed \(was TargetId\)
   - **breaking** `return-type-changed`: response.object removed \(was "target" \| \(string &amp; \{\}\)\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -848,6 +870,7 @@
   - `error-schema-changed`: error 500 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - **breaking** `error-added`: 502: BadGatewayError
 - `targets.adopt()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -861,6 +884,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1135,8 +1160,12 @@
   - `return-type-changed`: response.coverage.omitted\_count added: number \(required\)
   - `return-type-changed`: response.coverage.total\_count added: number \(required\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.client\_name added: string \| null \(required\)
+  - `return-type-changed`: response.spec added: SpecSummary \| null \(required\)
   - **breaking** `error-added`: 400: BadRequestError
   - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 401 intersection added: ResponseMetadata
@@ -1160,6 +1189,7 @@
   - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `generations.list()`
   - `param-added`: request parameter.type added: TargetType \(optional\)
+  - `param-added`: request parameter.trigger added: GenerationTrigger \(optional\)
   - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Whether ano...
   - `return-type-changed`: response intersection added: ResponseMetadata
   - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
@@ -1268,6 +1298,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - `return-type-changed`: response.errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1281,7 +1313,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1317,6 +1352,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - `return-type-changed`: response.errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1330,7 +1367,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1392,6 +1432,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - `return-type-changed`: response.errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1405,7 +1447,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1450,6 +1495,8 @@
   - **breaking** `return-type-changed`: response.conflicts removed \(was DraftConflicts \| null\)
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.customized\_files removed \(was number \| null\)
+  - `return-type-changed`: response.errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery.default\_sha type changed: string -&gt; GitSha
@@ -1463,7 +1510,10 @@
   - **breaking** `return-type-changed`: response.version removed \(was DraftVersion \| null\)
   - `return-type-changed`: response.conflict\_count added: number \(required\)
   - `return-type-changed`: response.conflict\_decided\_count added: number \(required\)
+  - `return-type-changed`: response.customization added: DraftCustomization \| null \(required\)
   - `return-type-changed`: response.customized\_file\_count added: number \| null \(required\)
+  - `return-type-changed`: response.release\_required added: boolean \(required\)
+  - `return-type-changed`: response.summary added: string \| null \(required\)
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
@@ -1580,6 +1630,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1620,6 +1672,8 @@
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response.publications\[\].errors\[\].code enum value removed: "resource\_has\_dependencies"
+  - **breaking** `return-type-changed`: response.publications\[\].errors\[\].code enum values added: "credential\_unsupported", "origin\_unreachable", "relay\_session\_full"
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
@@ -1750,6 +1804,7 @@
   - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
   - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -1801,6 +1856,7 @@
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `documentation-changed`: summary or description changed
   - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
   - `error-schema-changed`: error 400 intersection added: ResponseMetadata
   - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
@@ -1859,6 +1915,7 @@
 - SDK declaration `typeship.models.*.DraftConflicts` removed
 - SDK declaration `typeship.models.*.DraftVersion` removed
 - SDK declaration `typeship.models.*.GeneratedFile` removed
+- SDK declaration `typeship.models.*.GenerationBatch` removed
 - SDK declaration `typeship.models.*.GenerationDownload` removed
 - SDK declaration `typeship.models.*.GenerationResult` removed
 - SDK declaration `typeship.models.*.GenerationResultClaimVariant1` removed
@@ -1999,8 +2056,10 @@
 - SDK declaration `typeship.models.DraftStatus` changed
 - SDK declaration `typeship.models.DraftStatusParam` changed
 - SDK declaration `typeship.models.DraftVersion` removed
+- SDK declaration `typeship.models.ErrorCode` changed
 - SDK declaration `typeship.models.GeneratedFile` removed
 - SDK declaration `typeship.models.Generation.type` changed
+- SDK declaration `typeship.models.GenerationBatch` removed
 - SDK declaration `typeship.models.GenerationCoverage.generated` removed
 - SDK declaration `typeship.models.GenerationCoverage.omitted` removed
 - SDK declaration `typeship.models.GenerationCoverage.total` removed
@@ -2130,6 +2189,7 @@
 - SDK declaration `typeship.resources.PackagesResource.download` changed
 - SDK declaration `typeship.resources.PackagesResource.generate` removed
 - SDK declaration `typeship.resources.ProjectsResource.create` changed
+- SDK declaration `typeship.resources.ProjectsResource.generate` changed
 - SDK declaration `typeship.resources.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.ProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.ProjectsResource.update` changed
@@ -2146,6 +2206,7 @@
 - SDK declaration `typeship.resources.SpecsResource.refresh` changed
 - SDK declaration `typeship.resources.SpecsResource.update` changed
 - SDK declaration `typeship.resources.TargetsResource.create` changed
+- SDK declaration `typeship.resources.TargetsResource.get` changed
 - SDK declaration `typeship.resources.TargetsResource.list` changed
 - SDK declaration `typeship.resources.TargetsResource.list_page` removed
 - SDK declaration `typeship.resources.TargetsResource.update` changed
@@ -2200,10 +2261,12 @@
 - SDK declaration `typeship.resources.packages.PackagesResource.download` changed
 - SDK declaration `typeship.resources.packages.PackagesResource.generate` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.create` changed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.generate` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.update` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.create` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.generate` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.projects.ProjectsResource.update` changed
@@ -2232,10 +2295,12 @@
 - SDK declaration `typeship.resources.specs.SpecsResource.refresh` changed
 - SDK declaration `typeship.resources.specs.SpecsResource.update` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.AsyncTargetsResource.get` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.list` changed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.list_page` removed
 - SDK declaration `typeship.resources.targets.AsyncTargetsResource.update` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.create` changed
+- SDK declaration `typeship.resources.targets.TargetsResource.get` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.list` changed
 - SDK declaration `typeship.resources.targets.TargetsResource.list_page` removed
 - SDK declaration `typeship.resources.targets.TargetsResource.update` changed
@@ -2402,18 +2467,41 @@
 - SDK declaration `typeship.UnprocessableEntityError.type` added
 - SDK declaration `typeship.WithResponse` added
 - SDK declaration `typeship.awith_response` added
+- SDK declaration `typeship.models.*.ApiKeyCreateResponse` added
+- SDK declaration `typeship.models.*.AuthenticationCheck` added
+- SDK declaration `typeship.models.*.AuthenticationCheckCreateResponse` added
+- SDK declaration `typeship.models.*.AuthenticationCheckCreateResponseBrowser` added
+- SDK declaration `typeship.models.*.AuthenticationCheckCreateResponseFailureVariant1` added
+- SDK declaration `typeship.models.*.AuthenticationCheckCreateResponseIdentitiesItem` added
+- SDK declaration `typeship.models.*.AuthenticationCheckFailureVariant1` added
+- SDK declaration `typeship.models.*.AuthenticationCheckId` added
+- SDK declaration `typeship.models.*.AuthenticationCheckIdentitiesItem` added
+- SDK declaration `typeship.models.*.AuthenticationCheckList` added
+- SDK declaration `typeship.models.*.AuthenticationCheckResponse` added
+- SDK declaration `typeship.models.*.AuthenticationCheckResponseFailureVariant1` added
+- SDK declaration `typeship.models.*.AuthenticationCheckResponseIdentitiesItem` added
+- SDK declaration `typeship.models.*.AuthenticationCheckStatus` added
+- SDK declaration `typeship.models.*.AuthenticationCheckStatusParam` added
+- SDK declaration `typeship.models.*.AuthenticationCheckType` added
+- SDK declaration `typeship.models.*.AuthenticationCheckTypeParam` added
+- SDK declaration `typeship.models.*.AuthenticationChecksCreateCredentialsValueVariant2Param` added
+- SDK declaration `typeship.models.*.AuthenticationChecksCreateExpectationsItemParam` added
 - SDK declaration `typeship.models.*.AuthenticationConfig` added
 - SDK declaration `typeship.models.*.AuthenticationConfigInputParam` added
 - SDK declaration `typeship.models.*.AuthenticationEnvironment` added
 - SDK declaration `typeship.models.*.AuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.*.AuthenticationIdentityType` added
+- SDK declaration `typeship.models.*.AuthenticationIdentityTypeParam` added
 - SDK declaration `typeship.models.*.BasicCredentialVariables` added
 - SDK declaration `typeship.models.*.BasicCredentialVariablesInputParam` added
 - SDK declaration `typeship.models.*.CliBehavior` added
 - SDK declaration `typeship.models.*.CliBehaviorInputParam` added
 - SDK declaration `typeship.models.*.DraftContentDecisionParam` added
+- SDK declaration `typeship.models.*.DraftCustomization` added
 - SDK declaration `typeship.models.*.DraftDeleteDecisionParam` added
 - SDK declaration `typeship.models.*.DraftKeepDecisionParam` added
 - SDK declaration `typeship.models.*.FileChange` added
+- SDK declaration `typeship.models.*.GenerationTriggerParam` added
 - SDK declaration `typeship.models.*.GitSha` added
 - SDK declaration `typeship.models.*.GitShaInput` added
 - SDK declaration `typeship.models.*.GraphqlSettings` added
@@ -2421,6 +2509,20 @@
 - SDK declaration `typeship.models.*.GraphqlSettingsInputEnvironmentsItemParam` added
 - SDK declaration `typeship.models.*.GraphqlSettingsInputParam` added
 - SDK declaration `typeship.models.*.HostedMcpDeliveryResponse` added
+- SDK declaration `typeship.models.*.HostedOrigin` added
+- SDK declaration `typeship.models.*.HostedOriginId` added
+- SDK declaration `typeship.models.*.HostedOriginList` added
+- SDK declaration `typeship.models.*.HostedOriginResponse` added
+- SDK declaration `typeship.models.*.HostedOriginResponseVerification` added
+- SDK declaration `typeship.models.*.HostedOriginResponseVerificationDns` added
+- SDK declaration `typeship.models.*.HostedOriginResponseVerificationFile` added
+- SDK declaration `typeship.models.*.HostedOriginStatus` added
+- SDK declaration `typeship.models.*.HostedOriginStatusParam` added
+- SDK declaration `typeship.models.*.HostedOriginType` added
+- SDK declaration `typeship.models.*.HostedOriginTypeParam` added
+- SDK declaration `typeship.models.*.HostedOriginVerification` added
+- SDK declaration `typeship.models.*.HostedOriginVerificationDns` added
+- SDK declaration `typeship.models.*.HostedOriginVerificationFile` added
 - SDK declaration `typeship.models.*.IdentityVerification` added
 - SDK declaration `typeship.models.*.IdentityVerificationInputParam` added
 - SDK declaration `typeship.models.*.InlineSpecSourceInputParam` added
@@ -2435,6 +2537,8 @@
 - SDK declaration `typeship.models.*.OAuthServer` added
 - SDK declaration `typeship.models.*.OAuthServerInputParam` added
 - SDK declaration `typeship.models.*.OrganizationResponse` added
+- SDK declaration `typeship.models.*.OrganizationResponseGithub` added
+- SDK declaration `typeship.models.*.OrganizationResponseLimits` added
 - SDK declaration `typeship.models.*.PackageArchive` added
 - SDK declaration `typeship.models.*.PackageBehavior` added
 - SDK declaration `typeship.models.*.PackageBehaviorInputParam` added
@@ -2444,7 +2548,6 @@
 - SDK declaration `typeship.models.*.PackageIdentity` added
 - SDK declaration `typeship.models.*.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.*.PackageResponse` added
-- SDK declaration `typeship.models.*.PackageSpec` added
 - SDK declaration `typeship.models.*.PaginationRule` added
 - SDK declaration `typeship.models.*.PaginationRuleInputParam` added
 - SDK declaration `typeship.models.*.ProjectConfig` added
@@ -2453,19 +2556,32 @@
 - SDK declaration `typeship.models.*.ReadmeBehaviorInputParam` added
 - SDK declaration `typeship.models.*.ReferenceResolver` added
 - SDK declaration `typeship.models.*.ReferenceResolverInputParam` added
+- SDK declaration `typeship.models.*.Repository` added
 - SDK declaration `typeship.models.*.RepositoryDeliveryResponse` added
+- SDK declaration `typeship.models.*.RepositoryList` added
 - SDK declaration `typeship.models.*.RepositoryReference` added
+- SDK declaration `typeship.models.*.RepositorySpecSourceIssue` added
 - SDK declaration `typeship.models.*.RetryTuning` added
 - SDK declaration `typeship.models.*.RetryTuningInputParam` added
+- SDK declaration `typeship.models.*.SpecAuthentication` added
+- SDK declaration `typeship.models.*.SpecAuthenticationEnvironmentsItem` added
+- SDK declaration `typeship.models.*.SpecAuthenticationIdentityOperationsItem` added
+- SDK declaration `typeship.models.*.SpecAuthenticationLevel` added
+- SDK declaration `typeship.models.*.SpecAuthenticationOauthDefaultsVariant1` added
+- SDK declaration `typeship.models.*.SpecAuthenticationRequirementsItem` added
+- SDK declaration `typeship.models.*.SpecAuthenticationSchemesValue` added
 - SDK declaration `typeship.models.*.SpecList` added
 - SDK declaration `typeship.models.*.SpecPatch` added
 - SDK declaration `typeship.models.*.SpecPatchInputParam` added
 - SDK declaration `typeship.models.*.SpecResponse` added
+- SDK declaration `typeship.models.*.SpecSummary` added
 - SDK declaration `typeship.models.*.SpecWriteResponse` added
+- SDK declaration `typeship.models.*.TargetAuthentication` added
 - SDK declaration `typeship.models.*.TargetAuthenticationConfig` added
 - SDK declaration `typeship.models.*.TargetAuthenticationConfigInputParam` added
 - SDK declaration `typeship.models.*.TargetAuthenticationEnvironment` added
 - SDK declaration `typeship.models.*.TargetAuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.*.TargetAuthenticationSchemesValue` added
 - SDK declaration `typeship.models.*.TargetChecks` added
 - SDK declaration `typeship.models.*.TargetChecksCustomerItem` added
 - SDK declaration `typeship.models.*.TargetChecksInputCustomerItemParam` added
@@ -2476,36 +2592,66 @@
 - SDK declaration `typeship.models.*.TargetConfigInputParam` added
 - SDK declaration `typeship.models.*.TargetType` added
 - SDK declaration `typeship.models.*.TargetTypeParam` added
+- SDK declaration `typeship.models.ApiKeyCreateResponse` added
+- SDK declaration `typeship.models.AuthenticationCheck` added
+- SDK declaration `typeship.models.AuthenticationCheckCreateResponse` added
+- SDK declaration `typeship.models.AuthenticationCheckCreateResponseBrowser` added
+- SDK declaration `typeship.models.AuthenticationCheckCreateResponseFailureVariant1` added
+- SDK declaration `typeship.models.AuthenticationCheckCreateResponseIdentitiesItem` added
+- SDK declaration `typeship.models.AuthenticationCheckFailureVariant1` added
+- SDK declaration `typeship.models.AuthenticationCheckId` added
+- SDK declaration `typeship.models.AuthenticationCheckIdentitiesItem` added
+- SDK declaration `typeship.models.AuthenticationCheckList` added
+- SDK declaration `typeship.models.AuthenticationCheckResponse` added
+- SDK declaration `typeship.models.AuthenticationCheckResponseFailureVariant1` added
+- SDK declaration `typeship.models.AuthenticationCheckResponseIdentitiesItem` added
+- SDK declaration `typeship.models.AuthenticationCheckStatus` added
+- SDK declaration `typeship.models.AuthenticationCheckStatusParam` added
+- SDK declaration `typeship.models.AuthenticationCheckType` added
+- SDK declaration `typeship.models.AuthenticationCheckTypeParam` added
+- SDK declaration `typeship.models.AuthenticationChecksCreateCredentialsValueVariant2Param` added
+- SDK declaration `typeship.models.AuthenticationChecksCreateExpectationsItemParam` added
 - SDK declaration `typeship.models.AuthenticationConfig` added
 - SDK declaration `typeship.models.AuthenticationConfigInputParam` added
 - SDK declaration `typeship.models.AuthenticationEnvironment` added
 - SDK declaration `typeship.models.AuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.AuthenticationIdentityType` added
+- SDK declaration `typeship.models.AuthenticationIdentityTypeParam` added
 - SDK declaration `typeship.models.BasicCredentialVariables` added
 - SDK declaration `typeship.models.BasicCredentialVariablesInputParam` added
 - SDK declaration `typeship.models.CliBehavior` added
 - SDK declaration `typeship.models.CliBehaviorInputParam` added
 - SDK declaration `typeship.models.Draft.conflict_count` added
 - SDK declaration `typeship.models.Draft.conflict_decided_count` added
+- SDK declaration `typeship.models.Draft.customization` added
 - SDK declaration `typeship.models.Draft.customized_file_count` added
+- SDK declaration `typeship.models.Draft.release_required` added
+- SDK declaration `typeship.models.Draft.summary` added
 - SDK declaration `typeship.models.Draft.version_bump_required` added
 - SDK declaration `typeship.models.Draft.version_correct` added
 - SDK declaration `typeship.models.Draft.version_previous` added
 - SDK declaration `typeship.models.DraftContentDecisionParam` added
+- SDK declaration `typeship.models.DraftCustomization` added
 - SDK declaration `typeship.models.DraftDeleteDecisionParam` added
 - SDK declaration `typeship.models.DraftKeepDecisionParam` added
 - SDK declaration `typeship.models.DraftResponse.conflict_count` added
 - SDK declaration `typeship.models.DraftResponse.conflict_decided_count` added
+- SDK declaration `typeship.models.DraftResponse.customization` added
 - SDK declaration `typeship.models.DraftResponse.customized_file_count` added
+- SDK declaration `typeship.models.DraftResponse.release_required` added
+- SDK declaration `typeship.models.DraftResponse.summary` added
 - SDK declaration `typeship.models.DraftResponse.version_bump_required` added
 - SDK declaration `typeship.models.DraftResponse.version_correct` added
 - SDK declaration `typeship.models.DraftResponse.version_previous` added
 - SDK declaration `typeship.models.FileChange` added
-- SDK declaration `typeship.models.GenerationBatch.has_more` added
-- SDK declaration `typeship.models.GenerationBatch.next_cursor` added
-- SDK declaration `typeship.models.GenerationBatch.object` added
+- SDK declaration `typeship.models.Generation.client_name` added
+- SDK declaration `typeship.models.Generation.spec` added
 - SDK declaration `typeship.models.GenerationCoverage.generated_count` added
 - SDK declaration `typeship.models.GenerationCoverage.omitted_count` added
 - SDK declaration `typeship.models.GenerationCoverage.total_count` added
+- SDK declaration `typeship.models.GenerationResponse.client_name` added
+- SDK declaration `typeship.models.GenerationResponse.spec` added
+- SDK declaration `typeship.models.GenerationTriggerParam` added
 - SDK declaration `typeship.models.GitSha` added
 - SDK declaration `typeship.models.GitShaInput` added
 - SDK declaration `typeship.models.GraphqlSettings` added
@@ -2513,6 +2659,20 @@
 - SDK declaration `typeship.models.GraphqlSettingsInputEnvironmentsItemParam` added
 - SDK declaration `typeship.models.GraphqlSettingsInputParam` added
 - SDK declaration `typeship.models.HostedMcpDeliveryResponse` added
+- SDK declaration `typeship.models.HostedOrigin` added
+- SDK declaration `typeship.models.HostedOriginId` added
+- SDK declaration `typeship.models.HostedOriginList` added
+- SDK declaration `typeship.models.HostedOriginResponse` added
+- SDK declaration `typeship.models.HostedOriginResponseVerification` added
+- SDK declaration `typeship.models.HostedOriginResponseVerificationDns` added
+- SDK declaration `typeship.models.HostedOriginResponseVerificationFile` added
+- SDK declaration `typeship.models.HostedOriginStatus` added
+- SDK declaration `typeship.models.HostedOriginStatusParam` added
+- SDK declaration `typeship.models.HostedOriginType` added
+- SDK declaration `typeship.models.HostedOriginTypeParam` added
+- SDK declaration `typeship.models.HostedOriginVerification` added
+- SDK declaration `typeship.models.HostedOriginVerificationDns` added
+- SDK declaration `typeship.models.HostedOriginVerificationFile` added
 - SDK declaration `typeship.models.IdentityVerification` added
 - SDK declaration `typeship.models.IdentityVerificationInputParam` added
 - SDK declaration `typeship.models.InlineSpecSourceInputParam` added
@@ -2527,6 +2687,8 @@
 - SDK declaration `typeship.models.OAuthServer` added
 - SDK declaration `typeship.models.OAuthServerInputParam` added
 - SDK declaration `typeship.models.OrganizationResponse` added
+- SDK declaration `typeship.models.OrganizationResponseGithub` added
+- SDK declaration `typeship.models.OrganizationResponseLimits` added
 - SDK declaration `typeship.models.PackageArchive` added
 - SDK declaration `typeship.models.PackageBehavior` added
 - SDK declaration `typeship.models.PackageBehaviorInputParam` added
@@ -2536,28 +2698,48 @@
 - SDK declaration `typeship.models.PackageIdentity` added
 - SDK declaration `typeship.models.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.PackageResponse` added
-- SDK declaration `typeship.models.PackageSpec` added
 - SDK declaration `typeship.models.PaginationRule` added
 - SDK declaration `typeship.models.PaginationRuleInputParam` added
+- SDK declaration `typeship.models.Project.icon_url` added
 - SDK declaration `typeship.models.ProjectConfig` added
 - SDK declaration `typeship.models.ProjectConfigInputParam` added
+- SDK declaration `typeship.models.ProjectResponse.icon_url` added
 - SDK declaration `typeship.models.ReadmeBehavior` added
 - SDK declaration `typeship.models.ReadmeBehaviorInputParam` added
 - SDK declaration `typeship.models.ReferenceResolver` added
 - SDK declaration `typeship.models.ReferenceResolverInputParam` added
+- SDK declaration `typeship.models.Repository` added
 - SDK declaration `typeship.models.RepositoryDeliveryResponse` added
+- SDK declaration `typeship.models.RepositoryList` added
 - SDK declaration `typeship.models.RepositoryReference` added
+- SDK declaration `typeship.models.RepositorySpecSource.repository.issues` added
+- SDK declaration `typeship.models.RepositorySpecSource.repository.last_event` added
+- SDK declaration `typeship.models.RepositorySpecSource.repository.status` added
+- SDK declaration `typeship.models.RepositorySpecSourceIssue` added
+- SDK declaration `typeship.models.RepositorySpecSourceSettings.issues` added
+- SDK declaration `typeship.models.RepositorySpecSourceSettings.last_event` added
+- SDK declaration `typeship.models.RepositorySpecSourceSettings.status` added
 - SDK declaration `typeship.models.RetryTuning` added
 - SDK declaration `typeship.models.RetryTuningInputParam` added
+- SDK declaration `typeship.models.SpecAuthentication` added
+- SDK declaration `typeship.models.SpecAuthenticationEnvironmentsItem` added
+- SDK declaration `typeship.models.SpecAuthenticationIdentityOperationsItem` added
+- SDK declaration `typeship.models.SpecAuthenticationLevel` added
+- SDK declaration `typeship.models.SpecAuthenticationOauthDefaultsVariant1` added
+- SDK declaration `typeship.models.SpecAuthenticationRequirementsItem` added
+- SDK declaration `typeship.models.SpecAuthenticationSchemesValue` added
 - SDK declaration `typeship.models.SpecList` added
 - SDK declaration `typeship.models.SpecPatch` added
 - SDK declaration `typeship.models.SpecPatchInputParam` added
 - SDK declaration `typeship.models.SpecResponse` added
+- SDK declaration `typeship.models.SpecSummary` added
 - SDK declaration `typeship.models.SpecWriteResponse` added
+- SDK declaration `typeship.models.TargetAuthentication` added
 - SDK declaration `typeship.models.TargetAuthenticationConfig` added
 - SDK declaration `typeship.models.TargetAuthenticationConfigInputParam` added
 - SDK declaration `typeship.models.TargetAuthenticationEnvironment` added
 - SDK declaration `typeship.models.TargetAuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.TargetAuthenticationSchemesValue` added
 - SDK declaration `typeship.models.TargetChecks` added
 - SDK declaration `typeship.models.TargetChecksCustomerItem` added
 - SDK declaration `typeship.models.TargetChecksInputCustomerItemParam` added
@@ -2566,6 +2748,7 @@
 - SDK declaration `typeship.models.TargetCliBehaviorInputParam` added
 - SDK declaration `typeship.models.TargetConfig` added
 - SDK declaration `typeship.models.TargetConfigInputParam` added
+- SDK declaration `typeship.models.TargetResponse.authentication` added
 - SDK declaration `typeship.models.TargetType` added
 - SDK declaration `typeship.models.TargetTypeParam` added
 - SDK declaration `typeship.models.UrlSpecRevisionSource.url.href` added
@@ -2574,11 +2757,23 @@
 - SDK declaration `typeship.models.UrlSpecSourceInputParam.url.href` added
 - SDK declaration `typeship.models.UrlSpecSourceSettings.href` added
 - SDK declaration `typeship.models.UrlSpecSourceSettingsInputParam.href` added
+- SDK declaration `typeship.resources.ApiKeysResource.create` added
+- SDK declaration `typeship.resources.AuthenticationChecksResource` added
+- SDK declaration `typeship.resources.HostedOriginsResource` added
 - SDK declaration `typeship.resources.PackagesFilesResource` added
 - SDK declaration `typeship.resources.PackagesResource.create` added
 - SDK declaration `typeship.resources.PackagesResource.files` added
 - SDK declaration `typeship.resources.PackagesResource.get` added
+- SDK declaration `typeship.resources.RepositoriesResource` added
 - SDK declaration `typeship.resources.SpecsResource.list` added
+- SDK declaration `typeship.resources.api_keys.ApiKeysResource.create` added
+- SDK declaration `typeship.resources.api_keys.AsyncApiKeysResource.create` added
+- SDK declaration `typeship.resources.authentication_checks.AsyncAuthenticationChecksResource` added
+- SDK declaration `typeship.resources.authentication_checks.AuthenticationChecksResource` added
+- SDK declaration `typeship.resources.authentication_checks.annotations` added
+- SDK declaration `typeship.resources.hosted_origins.AsyncHostedOriginsResource` added
+- SDK declaration `typeship.resources.hosted_origins.HostedOriginsResource` added
+- SDK declaration `typeship.resources.hosted_origins.annotations` added
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.create` added
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.files` added
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.get` added
@@ -2588,6 +2783,9 @@
 - SDK declaration `typeship.resources.packages_files.AsyncPackagesFilesResource` added
 - SDK declaration `typeship.resources.packages_files.PackagesFilesResource` added
 - SDK declaration `typeship.resources.packages_files.annotations` added
+- SDK declaration `typeship.resources.repositories.AsyncRepositoriesResource` added
+- SDK declaration `typeship.resources.repositories.RepositoriesResource` added
+- SDK declaration `typeship.resources.repositories.annotations` added
 - SDK declaration `typeship.resources.specs.AsyncSpecsResource.list` added
 - SDK declaration `typeship.resources.specs.SpecsResource.list` added
 - SDK declaration `typeship.with_response` added
