@@ -20,7 +20,7 @@ import os
 from typeship import TypeshipClient
 
 client = TypeshipClient(
-    bearer_token=os.environ.get("TYPESHIP_TOKEN"),  # the default; can be omitted
+    bearer_token=os.environ.get("TYPESHIP_API_KEY"),  # the default; can be omitted
 )
 
 result = client.organization.get()
@@ -58,7 +58,7 @@ from typeship import AsyncTypeshipClient
 
 async def main() -> None:
     async with AsyncTypeshipClient(
-        bearer_token=os.environ.get("TYPESHIP_TOKEN"),  # the default; can be omitted
+        bearer_token=os.environ.get("TYPESHIP_API_KEY"),  # the default; can be omitted
     ) as client:
         result = await client.organization.get()
         print(result)
@@ -120,7 +120,7 @@ client = TypeshipClient(
 )
 ```
 
-Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_TOKEN`).
+Configuration also reads from the environment (`TYPESHIP_BASE_URL`, `TYPESHIP_API_KEY`).
 
 For a parameter or field this SDK does not list yet, pass `extra_query` or `extra_body` in `request_options`. `client.with_options(timeout=120)` returns a client with different defaults. `client.request("GET", "/path", query={...})` calls an endpoint the SDK has no method for, with the same credentials, retries, and errors. `with_response(client.x.get, ...)` returns a method's result with the response's status, headers, and request ID.
 

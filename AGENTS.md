@@ -23,7 +23,7 @@ petstore Spec is a runnable sample.
 - Zero runtime dependencies: everything is built on the standard library (`urllib`), so `pip install` pulls in nothing else.
 
 ## Authentication
-- Bearer token: `TYPESHIP_TOKEN` env var, or the `bearer_token` client argument.
+- Bearer token: `TYPESHIP_API_KEY` env var, or the `bearer_token` client argument.
 
 ## Using the SDK
 ```python

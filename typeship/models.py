@@ -17,7 +17,7 @@ ProjectId = str
 SpecId = str
 
 
-class RetryTuningResponse(BaseModel):
+class RetryTuning(BaseModel):
     """Retry behavior. Top-level fields adjust every operation; operations maps operationId
     or "METHOD /path" keys to per-operation overrides.
     """
@@ -39,10 +39,10 @@ class RetryTuningResponse(BaseModel):
     """
     disabled: Optional[bool]
     """Shorthand for max_retries 0."""
-    operations: Optional[Dict[str, RetryTuningResponse]]
+    operations: Optional[Dict[str, RetryTuning]]
 
 
-class PaginationRuleResponse(BaseModel):
+class PaginationRule(BaseModel):
     style: Optional[Union[Literal["cursor", "cursor_from_last_id", "page", "offset"], str]]
     items_field: str
     """Response field holding the item array."""
@@ -53,9 +53,6 @@ class PaginationRuleResponse(BaseModel):
     page_param: Optional[str]
     offset_param: Optional[str]
     limit_param: Optional[str]
-
-
-RequestId = str
 
 
 SpecRevisionId = str
@@ -94,7 +91,7 @@ class RepositorySpecSource(BaseModel):
 SpecSource = Union[UrlSpecSource, RepositorySpecSource, Dict[str, Any]]
 
 
-class SpecPatchResponse(BaseModel):
+class SpecPatch(BaseModel):
     """A fix applied to the resolved Spec before generation. Paths are JSON Pointers into the
     document. A patch whose target no longer exists is skipped and reported as a warning
     on the generation, never silently.
@@ -122,7 +119,7 @@ TargetType = Union[Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk
 DraftId = str
 
 
-class TargetChecksResponseCustomerItem(BaseModel):
+class TargetChecksCustomerItem(BaseModel):
     name: str
     command: str
 
@@ -497,7 +494,7 @@ class HostedMcpDelivery(BaseModel):
 Delivery = Union[RepositoryDelivery, HostedMcpDelivery, Dict[str, Any]]
 
 
-class RepositoryReferenceResponse(BaseModel):
+class RepositoryReference(BaseModel):
     provider: Union[RepositoryProvider, str]
     identifier: RepositoryIdentifier
 
@@ -576,7 +573,7 @@ class Release(BaseModel):
     """Immutable package version released from this Target."""
     release_channel: Union[Literal["stable", "prerelease"], str]
     """The Target's release_channel when this version was released."""
-    repository: Optional[RepositoryReferenceResponse]
+    repository: Optional[RepositoryReference]
     spec_revision_id: Optional[SpecRevisionId]
     commit_sha: GitSha
     """Git commit containing the accepted package. Compare it with the Delivery repository
@@ -598,7 +595,6 @@ class Release(BaseModel):
     """When a Publication of this release last changed. The version, commit, and checks never
     change after the release is created. Format: date-time.
     """
-    request_id: Optional[RequestId]
 
 
 class Draft(BaseModel):
@@ -667,11 +663,10 @@ class Draft(BaseModel):
     """Present only with include=history_recovery on getDraft. Null unless status is
     action_required and reason is history_rewritten.
     """
-    request_id: Optional[RequestId]
     checks: List[PackageCheck]
 
 
-class TargetChecksResponse(BaseModel):
+class TargetChecks(BaseModel):
     """Required checks run against the code in the Draft. Generated checks and customer
     commands share one reproducible workflow; repository_required names existing
     repository checks. Supplying checks replaces all settings. Omitted generated restores
@@ -682,10 +677,10 @@ class TargetChecksResponse(BaseModel):
 
     generated: Optional[List[Union[Literal["build", "package", "public_entrypoint"], str]]]
     repository_required: Optional[List[str]]
-    customer: Optional[List[TargetChecksResponseCustomerItem]]
+    customer: Optional[List[TargetChecksCustomerItem]]
 
 
-class McpBehaviorResponseAccess(BaseModel):
+class McpBehaviorAccess(BaseModel):
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
@@ -703,7 +698,7 @@ class McpBehaviorResponseAccess(BaseModel):
     """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class ReferenceResolverResponse(BaseModel):
+class ReferenceResolver(BaseModel):
     """Resolves a name to an ID by matching item fields from one read collection operation."""
 
     via: str
@@ -718,12 +713,12 @@ class ReferenceResolverResponse(BaseModel):
     """Item field substituted into the requested argument. Defaults to id."""
 
 
-class McpBehaviorResponse(BaseModel):
+class McpBehavior(BaseModel):
     """How generated MCP servers and the Typeship-hosted endpoint behave. Part of Config."""
 
     registry_name: Optional[str]
     """Stable official MCP registry name, independent of the server runtime."""
-    access: Optional[McpBehaviorResponseAccess]
+    access: Optional[McpBehaviorAccess]
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
@@ -745,7 +740,7 @@ class McpBehaviorResponse(BaseModel):
     multi-step upload. Keys that match no operation are reported as generation warnings.
     """
     reference_resolvers: Optional[
-        Dict[str, Dict[str, Union[Union[Literal[False], str], ReferenceResolverResponse]]]
+        Dict[str, Dict[str, Union[Union[Literal[False], str], ReferenceResolver]]]
     ]
     """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
     /path", then by its wire argument name. A resolver names one read collection operation
@@ -754,7 +749,7 @@ class McpBehaviorResponse(BaseModel):
     """
 
 
-class ReadmeBehaviorResponse(BaseModel):
+class ReadmeBehavior(BaseModel):
     """Generated README behavior. Part of Config."""
 
     quickstart_operation: Optional[str]
@@ -765,7 +760,7 @@ class ReadmeBehaviorResponse(BaseModel):
     """
 
 
-class PackageBehaviorResponse(BaseModel):
+class PackageBehavior(BaseModel):
     """Published-package metadata the API spec does not own. Repository is derived from each
     destination.
     """
@@ -790,22 +785,22 @@ class PackageBehaviorResponse(BaseModel):
     """Go identifier when the destination repository name is unsuitable."""
 
 
-class TargetAuthenticationEnvironmentResponse(BaseModel):
+class TargetAuthenticationEnvironment(BaseModel):
     oauth_application: Optional[str]
 
 
-class TargetAuthenticationConfigResponse(BaseModel):
+class TargetAuthenticationConfig(BaseModel):
     """Selects a Project OAuth application for one Target. OAuth server metadata,
     applications, and identity policy remain Project-owned.
     """
 
     oauth_application: Optional[str]
     """Project OAuth application to use. Omit to inherit the Project default."""
-    environments: Optional[Dict[str, TargetAuthenticationEnvironmentResponse]]
+    environments: Optional[Dict[str, TargetAuthenticationEnvironment]]
     """Project OAuth application selections keyed by API environment."""
 
 
-class TargetCliBehaviorResponse(BaseModel):
+class TargetCliBehavior(BaseModel):
     """How the generated CLI behaves. Part of Config."""
 
     command_name: Optional[str]
@@ -838,7 +833,7 @@ class TargetCliBehaviorResponse(BaseModel):
     """
 
 
-class TargetConfigResponse(BaseModel):
+class TargetConfig(BaseModel):
     """Target-specific generation and delivery overrides. Authentication may only select a
     Project-owned OAuth application. OAuth server metadata, applications, and identity
     policy remain Project-owned. Self-hosted MCP access may be overridden for a
@@ -861,17 +856,17 @@ class TargetConfigResponse(BaseModel):
     """Leave out matching operations (tag names or path globs, as for `include`). Wins over
     `include`.
     """
-    retries: Optional[RetryTuningResponse]
-    pagination: Optional[Dict[str, Union[PaginationRuleResponse, bool]]]
+    retries: Optional[RetryTuning]
+    pagination: Optional[Dict[str, Union[PaginationRule, bool]]]
     """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
     keys are reported as generation warnings.
     """
-    naming: Optional[NamingConfigResponse]
-    auth: Optional[TargetAuthenticationConfigResponse]
-    cli: Optional[TargetCliBehaviorResponse]
-    mcp: Optional[McpBehaviorResponse]
-    readme: Optional[ReadmeBehaviorResponse]
-    package: Optional[PackageBehaviorResponse]
+    naming: Optional[NamingConfig]
+    auth: Optional[TargetAuthenticationConfig]
+    cli: Optional[TargetCliBehavior]
+    mcp: Optional[McpBehavior]
+    readme: Optional[ReadmeBehavior]
+    package: Optional[PackageBehavior]
     docs_url: Optional[str]
     """The API's documentation site. Read through its llms.txt by the generated CLI's docs
     command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
@@ -902,8 +897,8 @@ class Target(BaseModel):
     """
     draft_id: DraftId
     """The Target's open Draft. After a merge it names the next Draft."""
-    checks: TargetChecksResponse
-    config: Optional[TargetConfigResponse]
+    checks: TargetChecks
+    config: Optional[TargetConfig]
     """Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned
     and never appear here.
     """
@@ -913,7 +908,6 @@ class Target(BaseModel):
     """Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
-    request_id: Optional[RequestId]
 
 
 class Project(BaseModel):
@@ -929,7 +923,7 @@ class Project(BaseModel):
     """Regenerate when the Spec or saved configuration changes. Enabled by default for new
     Projects. Set false to generate only when requested.
     """
-    config: Optional[ProjectConfigResponse]
+    config: Optional[ProjectConfig]
     """Shared defaults inherited by every Target. A Target's config overrides these defaults;
     GraphQL settings remain Spec-owned.
     """
@@ -937,16 +931,15 @@ class Project(BaseModel):
     """Format: date-time."""
     updated_at: _dt.datetime
     """When the project configuration last changed. Format: date-time."""
-    request_id: Optional[RequestId]
 
 
-class GraphqlSettingsResponseEnvironmentsItem(BaseModel):
+class GraphqlSettingsEnvironmentsItem(BaseModel):
     name: str
     url: str
     """Format: uri."""
 
 
-class GraphqlSettingsResponse(BaseModel):
+class GraphqlSettings(BaseModel):
     """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
 
     endpoint: Optional[str]
@@ -954,7 +947,7 @@ class GraphqlSettingsResponse(BaseModel):
     to the URL the schema was fetched from. Without either, baseUrl is a required client
     option. Format: uri.
     """
-    environments: Optional[List[GraphqlSettingsResponseEnvironmentsItem]]
+    environments: Optional[List[GraphqlSettingsEnvironmentsItem]]
     """Named endpoints (sandbox, production). Each becomes a client environment; the first is
     the default unless endpoint is set.
     """
@@ -1014,17 +1007,16 @@ class Spec(BaseModel):
     project_id: ProjectId
     source: SpecSource
     format: Optional[Union[Literal["openapi", "graphql"], str]]
-    patches: List[SpecPatchResponse]
-    graphql: Optional[GraphqlSettingsResponse]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
-    request_id: Optional[RequestId]
 
 
-class NamingConfigResponse(BaseModel):
+class NamingConfig(BaseModel):
     """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
     MCP server. Applied after every naming rule, so a chosen name stays the same when the
     Spec's other names or Typeship's naming rules change. Each language writes a name in
@@ -1056,7 +1048,7 @@ class NamingConfigResponse(BaseModel):
     """
 
 
-class OAuthServerResponse(BaseModel):
+class OAuthServer(BaseModel):
     """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
     credentials are never accepted here.
     """
@@ -1079,7 +1071,7 @@ class OAuthServerResponse(BaseModel):
     """Protected API resource included in authorization and token requests. Format: uri."""
 
 
-class OAuthApplicationResponse(BaseModel):
+class OAuthApplication(BaseModel):
     """OAuth application available to generated products. Public clients support interactive
     login; confidential clients support runtime-supplied machine credentials. Client
     secrets are never stored.
@@ -1097,7 +1089,7 @@ class OAuthApplicationResponse(BaseModel):
     """Provider parameter used to request an organization during browser login."""
 
 
-class IdentityVerificationResponse(BaseModel):
+class IdentityVerification(BaseModel):
     """Authenticated identity read used to verify a login before it is saved. Operation is
     auto-detected when omitted or null. At least one of subject_field, account_field, or
     organization_field must be a non-null JSON Pointer. Null clears an individual mapping
@@ -1115,7 +1107,7 @@ class IdentityVerificationResponse(BaseModel):
     """JSON Pointer to the customer organization ID."""
 
 
-class AuthenticationEnvironmentResponse(BaseModel):
+class AuthenticationEnvironment(BaseModel):
     """OAuth application and request-value overrides for one named API environment."""
 
     oauth_application: Optional[str]
@@ -1125,33 +1117,33 @@ class AuthenticationEnvironmentResponse(BaseModel):
     """Format: uri."""
 
 
-class BasicCredentialVariablesResponse(BaseModel):
+class BasicCredentialVariables(BaseModel):
     """Environment variable names for a Basic security scheme's username and password."""
 
     username: str
     password: str
 
 
-class AuthenticationConfigResponse(BaseModel):
+class AuthenticationConfig(BaseModel):
     """Public authentication defaults for generated clients and tools. Stored Projects own
     the OAuth server, application catalog, and identity policy; one-shot generation
     accepts the same shape for one run. Runtime credentials and client secrets are never
     accepted.
     """
 
-    oauth_server: Optional[OAuthServerResponse]
-    oauth_applications: Optional[Dict[str, OAuthApplicationResponse]]
+    oauth_server: Optional[OAuthServer]
+    oauth_applications: Optional[Dict[str, OAuthApplication]]
     """OAuth applications keyed by a stable name."""
     oauth_application: Optional[str]
     """Default OAuth application used by generated products."""
-    identity_verification: Optional[IdentityVerificationResponse]
+    identity_verification: Optional[IdentityVerification]
     approval_url: Optional[str]
     """Base URL of a custom browser-approval backend implementing the start, status, and
     revoke contract. Used only when OAuth is not configured. Format: uri.
     """
-    environments: Optional[Dict[str, AuthenticationEnvironmentResponse]]
+    environments: Optional[Dict[str, AuthenticationEnvironment]]
     """Authentication selections keyed by generated API environment name."""
-    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesResponse]]]
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariables]]]
     """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
     read, keyed by security scheme name. A string names the token or key variable; a Basic
     scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
@@ -1166,7 +1158,7 @@ class AuthenticationConfigResponse(BaseModel):
     """
 
 
-class CliBehaviorResponse(BaseModel):
+class CliBehavior(BaseModel):
     """How the generated CLI behaves. Part of Config."""
 
     command_name: Optional[str]
@@ -1190,7 +1182,7 @@ class CliBehaviorResponse(BaseModel):
     """
 
 
-class ProjectConfigResponse(BaseModel):
+class ProjectConfig(BaseModel):
     """Shared generated-client and tooling behavior for a stored Project. Every Target
     inherits these defaults. Target.config is merged over them for one Target; top-level
     values replace defaults while cli, mcp, auth, readme, and package merge by field.
@@ -1214,17 +1206,17 @@ class ProjectConfigResponse(BaseModel):
     """Leave out matching operations (tag names or path globs, as for `include`). Wins over
     `include`.
     """
-    retries: Optional[RetryTuningResponse]
-    pagination: Optional[Dict[str, Union[PaginationRuleResponse, bool]]]
+    retries: Optional[RetryTuning]
+    pagination: Optional[Dict[str, Union[PaginationRule, bool]]]
     """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
     keys are reported as generation warnings.
     """
-    naming: Optional[NamingConfigResponse]
-    auth: Optional[AuthenticationConfigResponse]
-    cli: Optional[CliBehaviorResponse]
-    mcp: Optional[McpBehaviorResponse]
-    readme: Optional[ReadmeBehaviorResponse]
-    package: Optional[PackageBehaviorResponse]
+    naming: Optional[NamingConfig]
+    auth: Optional[AuthenticationConfig]
+    cli: Optional[CliBehavior]
+    mcp: Optional[McpBehavior]
+    readme: Optional[ReadmeBehavior]
+    package: Optional[PackageBehavior]
     docs_url: Optional[str]
     """The API's documentation site. Read through its llms.txt by the generated CLI's docs
     command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
@@ -1236,6 +1228,9 @@ class ProjectConfigResponse(BaseModel):
     """
 
 
+RequestId = str
+
+
 class ProjectResponse(BaseModel):
     id: ProjectId
     object: Literal["project"]
@@ -1245,7 +1240,7 @@ class ProjectResponse(BaseModel):
     """Regenerate when the Spec or saved configuration changes. Enabled by default for new
     Projects. Set false to generate only when requested.
     """
-    config: Optional[ProjectConfigResponse]
+    config: Optional[ProjectConfig]
     """Shared defaults inherited by every Target. A Target's config overrides these defaults;
     GraphQL settings remain Spec-owned.
     """
@@ -1306,7 +1301,7 @@ SpecSourceInputParam = Union[
 ]
 
 
-class _SpecPatchParamRequired(TypedDict):
+class _SpecPatchInputParamRequired(TypedDict):
     op: Literal["set", "append", "remove", "rename"]
     path: str
     """JSON-Pointer-style path. Pattern segments enable bulk fixes: * (any child), ** (any
@@ -1315,7 +1310,7 @@ class _SpecPatchParamRequired(TypedDict):
     """
 
 
-class SpecPatchParam(_SpecPatchParamRequired, total=False):
+class SpecPatchInputParam(_SpecPatchInputParamRequired, total=False):
     """A fix applied to the resolved Spec before generation. Paths are JSON Pointers into the
     document. A patch whose target no longer exists is skipped and reported as a warning
     on the generation, never silently.
@@ -1327,20 +1322,20 @@ class SpecPatchParam(_SpecPatchParamRequired, total=False):
     reason: Optional[str]
 
 
-class GraphqlSettingsEnvironmentsItemParam(TypedDict):
+class GraphqlSettingsInputEnvironmentsItemParam(TypedDict):
     name: str
     url: str
     """Format: uri."""
 
 
-class GraphqlSettingsParam(TypedDict, total=False):
+class GraphqlSettingsInputParam(TypedDict, total=False):
     """What a GraphQL schema cannot say about itself. Ignored for OpenAPI specs."""
     endpoint: str
     """The URL every request is POSTed to; the generated client's default baseUrl. Defaults
     to the URL the schema was fetched from. Without either, baseUrl is a required client
     option. Format: uri.
     """
-    environments: List[GraphqlSettingsEnvironmentsItemParam]
+    environments: List[GraphqlSettingsInputEnvironmentsItemParam]
     """Named endpoints (sandbox, production). Each becomes a client environment; the first is
     the default unless endpoint is set.
     """
@@ -1385,20 +1380,20 @@ class _SpecFieldsParamRequired(TypedDict):
 
 
 class SpecFieldsParam(_SpecFieldsParamRequired, total=False):
-    patches: List[SpecPatchParam]
-    graphql: Optional[GraphqlSettingsParam]
+    patches: List[SpecPatchInputParam]
+    graphql: Optional[GraphqlSettingsInputParam]
     """GraphQL-only endpoint, auth, environment, title, and scalar settings."""
 
 
 TargetTypeParam = Literal["cli", "mcp", "typescript_sdk", "python_sdk", "go_sdk"]
 
 
-class TargetChecksCustomerItemParam(TypedDict):
+class TargetChecksInputCustomerItemParam(TypedDict):
     name: str
     command: str
 
 
-class TargetChecksParam(TypedDict, total=False):
+class TargetChecksInputParam(TypedDict, total=False):
     """Required checks run against the code in the Draft. Generated checks and customer
     commands share one reproducible workflow; repository_required names existing
     repository checks. Supplying checks replaces all settings. Omitted generated restores
@@ -1408,10 +1403,10 @@ class TargetChecksParam(TypedDict, total=False):
     """
     generated: List[Literal["build", "package", "public_entrypoint"]]
     repository_required: List[str]
-    customer: List[TargetChecksCustomerItemParam]
+    customer: List[TargetChecksInputCustomerItemParam]
 
 
-class RetryTuningParam(TypedDict, total=False):
+class RetryTuningInputParam(TypedDict, total=False):
     """Retry behavior. Top-level fields adjust every operation; operations maps operationId
     or "METHOD /path" keys to per-operation overrides.
     """
@@ -1432,15 +1427,15 @@ class RetryTuningParam(TypedDict, total=False):
     """
     disabled: bool
     """Shorthand for max_retries 0."""
-    operations: Dict[str, RetryTuningParam]
+    operations: Dict[str, RetryTuningInputParam]
 
 
-class _PaginationRuleParamRequired(TypedDict):
+class _PaginationRuleInputParamRequired(TypedDict):
     items_field: str
     """Response field holding the item array."""
 
 
-class PaginationRuleParam(_PaginationRuleParamRequired, total=False):
+class PaginationRuleInputParam(_PaginationRuleInputParamRequired, total=False):
     style: Literal["cursor", "cursor_from_last_id", "page", "offset"]
     cursor_param: str
     next_cursor_field: str
@@ -1451,7 +1446,7 @@ class PaginationRuleParam(_PaginationRuleParamRequired, total=False):
     limit_param: str
 
 
-class NamingConfigParam(TypedDict, total=False):
+class NamingConfigInputParam(TypedDict, total=False):
     """Names to use instead of the ones generation derives, in every generated SDK, CLI, and
     MCP server. Applied after every naming rule, so a chosen name stays the same when the
     Spec's other names or Typeship's naming rules change. Each language writes a name in
@@ -1482,21 +1477,21 @@ class NamingConfigParam(TypedDict, total=False):
     """
 
 
-class TargetAuthenticationEnvironmentParam(TypedDict, total=False):
+class TargetAuthenticationEnvironmentInputParam(TypedDict, total=False):
     oauth_application: Optional[str]
 
 
-class TargetAuthenticationConfigParam(TypedDict, total=False):
+class TargetAuthenticationConfigInputParam(TypedDict, total=False):
     """Selects a Project OAuth application for one Target. OAuth server metadata,
     applications, and identity policy remain Project-owned.
     """
     oauth_application: Optional[str]
     """Project OAuth application to use. Omit to inherit the Project default."""
-    environments: Optional[Dict[str, TargetAuthenticationEnvironmentParam]]
+    environments: Optional[Dict[str, TargetAuthenticationEnvironmentInputParam]]
     """Project OAuth application selections keyed by API environment."""
 
 
-class TargetCliBehaviorParam(TypedDict, total=False):
+class TargetCliBehaviorInputParam(TypedDict, total=False):
     """How the generated CLI behaves. Part of Config."""
     command_name: Optional[str]
     """Command users run, independent of how the CLI is distributed."""
@@ -1528,7 +1523,7 @@ class TargetCliBehaviorParam(TypedDict, total=False):
     """
 
 
-class _McpBehaviorAccessParamRequired(TypedDict):
+class _McpBehaviorInputAccessParamRequired(TypedDict):
     issuer: str
     """Exact issuer allowed to sign MCP connection tokens. Format: uri."""
     resource: str
@@ -1537,7 +1532,7 @@ class _McpBehaviorAccessParamRequired(TypedDict):
     """
 
 
-class McpBehaviorAccessParam(_McpBehaviorAccessParamRequired, total=False):
+class McpBehaviorInputAccessParam(_McpBehaviorInputAccessParamRequired, total=False):
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
@@ -1548,7 +1543,7 @@ class McpBehaviorAccessParam(_McpBehaviorAccessParamRequired, total=False):
     """Minimum scopes required to connect to the self-hosted MCP server."""
 
 
-class _ReferenceResolverParamRequired(TypedDict):
+class _ReferenceResolverInputParamRequired(TypedDict):
     via: str
     """OperationId, "METHOD /path", MCP tool name, or dotted resource.method of the list
     operation.
@@ -1559,17 +1554,17 @@ class _ReferenceResolverParamRequired(TypedDict):
     """
 
 
-class ReferenceResolverParam(_ReferenceResolverParamRequired, total=False):
+class ReferenceResolverInputParam(_ReferenceResolverInputParamRequired, total=False):
     """Resolves a name to an ID by matching item fields from one read collection operation."""
     id: str
     """Item field substituted into the requested argument. Defaults to id."""
 
 
-class McpBehaviorParam(TypedDict, total=False):
+class McpBehaviorInputParam(TypedDict, total=False):
     """How generated MCP servers and the Typeship-hosted endpoint behave. Part of Config."""
     registry_name: Optional[str]
     """Stable official MCP registry name, independent of the server runtime."""
-    access: McpBehaviorAccessParam
+    access: McpBehaviorInputAccessParam
     """Authorization for callers connecting to a generated MCP server deployed over HTTP. The
     hosting application resolves upstream API credentials separately at runtime. This
     setting does not apply to the Typeship-hosted endpoint.
@@ -1590,7 +1585,7 @@ class McpBehaviorParam(TypedDict, total=False):
     and path, deprecation and auth notes). For flows the spec cannot describe, such as a
     multi-step upload. Keys that match no operation are reported as generation warnings.
     """
-    reference_resolvers: Dict[str, Dict[str, Union[Literal[False], ReferenceResolverParam]]]
+    reference_resolvers: Dict[str, Dict[str, Union[Literal[False], ReferenceResolverInputParam]]]
     """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
     /path", then by its wire argument name. A resolver names one read collection operation
     plus 1-4 item fields to match case-insensitively; false opts that argument out of
@@ -1598,7 +1593,7 @@ class McpBehaviorParam(TypedDict, total=False):
     """
 
 
-class ReadmeBehaviorParam(TypedDict, total=False):
+class ReadmeBehaviorInputParam(TypedDict, total=False):
     """Generated README behavior. Part of Config."""
     quickstart_operation: Optional[str]
     """operationId or "METHOD /path" to feature as the README's first API call. It must be
@@ -1608,7 +1603,7 @@ class ReadmeBehaviorParam(TypedDict, total=False):
     """
 
 
-class PackageBehaviorParam(TypedDict, total=False):
+class PackageBehaviorInputParam(TypedDict, total=False):
     """Published-package metadata the API spec does not own. Repository is derived from each
     destination.
     """
@@ -1632,7 +1627,7 @@ class PackageBehaviorParam(TypedDict, total=False):
     """Go identifier when the destination repository name is unsuitable."""
 
 
-class TargetConfigParam(TypedDict, total=False):
+class TargetConfigInputParam(TypedDict, total=False):
     """Target-specific generation and delivery overrides. Authentication may only select a
     Project-owned OAuth application. OAuth server metadata, applications, and identity
     policy remain Project-owned. Self-hosted MCP access may be overridden for a
@@ -1654,17 +1649,17 @@ class TargetConfigParam(TypedDict, total=False):
     """Leave out matching operations (tag names or path globs, as for `include`). Wins over
     `include`.
     """
-    retries: RetryTuningParam
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
     """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
     keys are reported as generation warnings.
     """
-    naming: NamingConfigParam
-    auth: TargetAuthenticationConfigParam
-    cli: TargetCliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
+    naming: NamingConfigInputParam
+    auth: TargetAuthenticationConfigInputParam
+    cli: TargetCliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
     """The API's documentation site. Read through its llms.txt by the generated CLI's docs
     command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
@@ -1716,15 +1711,15 @@ class _InitialTargetFieldsParamRequired(TypedDict):
 class InitialTargetFieldsParam(_InitialTargetFieldsParamRequired, total=False):
     status: Literal["active", "disabled"]
     release_channel: Literal["stable", "prerelease"]
-    checks: TargetChecksParam
-    config: Optional[TargetConfigParam]
+    checks: TargetChecksInputParam
+    config: Optional[TargetConfigInputParam]
     """Target-specific overrides merged over Project.config. GraphQL settings are rejected
     here and belong to the Spec.
     """
     deliveries: List[DeliveryInputParam]
 
 
-class OAuthServerParam(TypedDict, total=False):
+class OAuthServerInputParam(TypedDict, total=False):
     """Authorization-server metadata used by generated OAuth flows. Secrets and runtime
     credentials are never accepted here.
     """
@@ -1746,12 +1741,12 @@ class OAuthServerParam(TypedDict, total=False):
     """Protected API resource included in authorization and token requests. Format: uri."""
 
 
-class _OAuthApplicationParamRequired(TypedDict):
+class _OAuthApplicationInputParamRequired(TypedDict):
     client_id: str
     """OAuth client identifier."""
 
 
-class OAuthApplicationParam(_OAuthApplicationParamRequired, total=False):
+class OAuthApplicationInputParam(_OAuthApplicationInputParamRequired, total=False):
     """OAuth application available to generated products. Public clients support interactive
     login; confidential clients support runtime-supplied machine credentials. Client
     secrets are never stored.
@@ -1766,7 +1761,7 @@ class OAuthApplicationParam(_OAuthApplicationParamRequired, total=False):
     """Provider parameter used to request an organization during browser login."""
 
 
-class IdentityVerificationParam(TypedDict, total=False):
+class IdentityVerificationInputParam(TypedDict, total=False):
     """Authenticated identity read used to verify a login before it is saved. Operation is
     auto-detected when omitted or null. At least one of subject_field, account_field, or
     organization_field must be a non-null JSON Pointer. Null clears an individual mapping
@@ -1783,7 +1778,7 @@ class IdentityVerificationParam(TypedDict, total=False):
     """JSON Pointer to the customer organization ID."""
 
 
-class AuthenticationEnvironmentParam(TypedDict, total=False):
+class AuthenticationEnvironmentInputParam(TypedDict, total=False):
     """OAuth application and request-value overrides for one named API environment."""
     oauth_application: Optional[str]
     scopes: Optional[List[str]]
@@ -1792,31 +1787,31 @@ class AuthenticationEnvironmentParam(TypedDict, total=False):
     """Format: uri."""
 
 
-class BasicCredentialVariablesParam(TypedDict):
+class BasicCredentialVariablesInputParam(TypedDict):
     """Environment variable names for a Basic security scheme's username and password."""
     username: str
     password: str
 
 
-class AuthenticationConfigParam(TypedDict, total=False):
+class AuthenticationConfigInputParam(TypedDict, total=False):
     """Public authentication defaults for generated clients and tools. Stored Projects own
     the OAuth server, application catalog, and identity policy; one-shot generation
     accepts the same shape for one run. Runtime credentials and client secrets are never
     accepted.
     """
-    oauth_server: Optional[OAuthServerParam]
-    oauth_applications: Optional[Dict[str, OAuthApplicationParam]]
+    oauth_server: Optional[OAuthServerInputParam]
+    oauth_applications: Optional[Dict[str, OAuthApplicationInputParam]]
     """OAuth applications keyed by a stable name."""
     oauth_application: Optional[str]
     """Default OAuth application used by generated products."""
-    identity_verification: Optional[IdentityVerificationParam]
+    identity_verification: Optional[IdentityVerificationInputParam]
     approval_url: Optional[str]
     """Base URL of a custom browser-approval backend implementing the start, status, and
     revoke contract. Used only when OAuth is not configured. Format: uri.
     """
-    environments: Optional[Dict[str, AuthenticationEnvironmentParam]]
+    environments: Optional[Dict[str, AuthenticationEnvironmentInputParam]]
     """Authentication selections keyed by generated API environment name."""
-    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesParam]]]
+    credential_variables: Optional[Dict[str, Union[str, BasicCredentialVariablesInputParam]]]
     """Environment variables the generated CLI, MCP server, and SDK environment fallbacks
     read, keyed by security scheme name. A string names the token or key variable; a Basic
     scheme takes { username, password }. Wins over the scheme's x-typeship-env extension.
@@ -1831,7 +1826,7 @@ class AuthenticationConfigParam(TypedDict, total=False):
     """
 
 
-class CliBehaviorParam(TypedDict, total=False):
+class CliBehaviorInputParam(TypedDict, total=False):
     """How the generated CLI behaves. Part of Config."""
     command_name: Optional[str]
     """Command users run, independent of how the CLI is distributed."""
@@ -1854,7 +1849,7 @@ class CliBehaviorParam(TypedDict, total=False):
     """
 
 
-class ProjectConfigParam(TypedDict, total=False):
+class ProjectConfigInputParam(TypedDict, total=False):
     """Shared generated-client and tooling behavior for a stored Project. Every Target
     inherits these defaults. Target.config is merged over them for one Target; top-level
     values replace defaults while cli, mcp, auth, readme, and package merge by field.
@@ -1877,17 +1872,17 @@ class ProjectConfigParam(TypedDict, total=False):
     """Leave out matching operations (tag names or path globs, as for `include`). Wins over
     `include`.
     """
-    retries: RetryTuningParam
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
     """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
     keys are reported as generation warnings.
     """
-    naming: NamingConfigParam
-    auth: AuthenticationConfigParam
-    cli: CliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
+    naming: NamingConfigInputParam
+    auth: AuthenticationConfigInputParam
+    cli: CliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
     """The API's documentation site. Read through its llms.txt by the generated CLI's docs
     command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
@@ -1920,10 +1915,11 @@ class DeletedProject(BaseModel):
 
 
 class GenerationBatch(BaseModel):
-    """One Generation per selected Target. Retrieve each Generation for current status and
-    generated files.
+    """One Generation per selected Target, as one complete list with no further pages.
+    Retrieve each Generation for current status and generated files.
     """
 
+    object: ListObject
     data: List[Generation]
     request_id: RequestId
 
@@ -1942,8 +1938,8 @@ class SpecResponse(BaseModel):
     project_id: ProjectId
     source: SpecSource
     format: Optional[Union[Literal["openapi", "graphql"], str]]
-    patches: List[SpecPatchResponse]
-    graphql: Optional[GraphqlSettingsResponse]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
@@ -1960,8 +1956,8 @@ class SpecWriteResponse(BaseModel):
     project_id: ProjectId
     source: SpecSource
     format: Optional[Union[Literal["openapi", "graphql"], str]]
-    patches: List[SpecPatchResponse]
-    graphql: Optional[GraphqlSettingsResponse]
+    patches: List[SpecPatch]
+    graphql: Optional[GraphqlSettings]
     revision_latest_id: Optional[SpecRevisionId]
     created_at: _dt.datetime
     """Format: date-time."""
@@ -2019,7 +2015,6 @@ class SpecRevision(BaseModel):
     """Origin recorded when this immutable revision was created."""
     created_at: _dt.datetime
     """Format: date-time."""
-    request_id: Optional[RequestId]
 
 
 class SpecRevisionList(BaseModel):
@@ -2099,8 +2094,8 @@ class TargetResponse(BaseModel):
     """
     draft_id: DraftId
     """The Target's open Draft. After a merge it names the next Draft."""
-    checks: TargetChecksResponse
-    config: Optional[TargetConfigResponse]
+    checks: TargetChecks
+    config: Optional[TargetConfig]
     """Target-specific overrides merged over Project.config. GraphQL settings are Spec-owned
     and never appear here.
     """
@@ -2154,7 +2149,7 @@ class ReleaseResponse(BaseModel):
     """Immutable package version released from this Target."""
     release_channel: Union[Literal["stable", "prerelease"], str]
     """The Target's release_channel when this version was released."""
-    repository: Optional[RepositoryReferenceResponse]
+    repository: Optional[RepositoryReference]
     spec_revision_id: Optional[SpecRevisionId]
     commit_sha: GitSha
     """Git commit containing the accepted package. Compare it with the Delivery repository
@@ -2179,26 +2174,48 @@ class ReleaseResponse(BaseModel):
     request_id: RequestId
 
 
-class DeliveryResponse(BaseModel):
-    """repository is present for a repository Delivery, with issues, required_checks, and
-    last_event; hosted_mcp is present for a hosted_mcp Delivery.
-    """
-
+class RepositoryDeliveryResponse(BaseModel):
     id: DeliveryId
     object: Literal["delivery"]
     target_id: TargetId
-    type: Union[Literal["repository", "hosted_mcp"], str]
+    type: Literal["repository"]
     status: Union[Literal["active", "action_required", "disabled"], str]
-    repository: Optional[RepositoryDeliverySettings]
-    issues: Optional[List[RepositoryDeliveryIssue]]
-    required_checks: Optional[List[str]]
+    """active: the repository accepts generated changes. action_required: inspect issues for
+    the correction. disabled: the Target is disabled and receives no changes.
+    """
+    repository: RepositoryDeliverySettings
+    issues: List[RepositoryDeliveryIssue]
+    required_checks: List[str]
+    """Repository check names Typeship expects before accepting a Draft."""
     last_event: Optional[RepositoryDeliveryEvent]
-    hosted_mcp: Optional[HostedMcpDeliverySettings]
+    """Last observed repository event relevant to this Delivery, if available. A failed event
+    adds an actionable issue.
+    """
     created_at: _dt.datetime
     """Format: date-time."""
     updated_at: _dt.datetime
     """Format: date-time."""
     request_id: RequestId
+
+
+class HostedMcpDeliveryResponse(BaseModel):
+    id: DeliveryId
+    object: Literal["delivery"]
+    target_id: TargetId
+    type: Literal["hosted_mcp"]
+    status: Union[Literal["active", "disabled"], str]
+    """active: the endpoint serves the Target's latest accepted package. disabled: the Target
+    is disabled and the endpoint is paused.
+    """
+    hosted_mcp: HostedMcpDeliverySettings
+    created_at: _dt.datetime
+    """Format: date-time."""
+    updated_at: _dt.datetime
+    """Format: date-time."""
+    request_id: RequestId
+
+
+DeliveryResponse = Union[RepositoryDeliveryResponse, HostedMcpDeliveryResponse, Dict[str, Any]]
 
 
 class RepositoryDeliveryCreateRequestParam(TypedDict):
@@ -2383,8 +2400,8 @@ class DraftResponse(BaseModel):
     """Present only with include=history_recovery on getDraft. Null unless status is
     action_required and reason is history_rewritten.
     """
-    request_id: RequestId
     checks: List[PackageCheck]
+    request_id: RequestId
 
 
 GitShaInput = str
@@ -2666,18 +2683,18 @@ class ConfigParam(TypedDict, total=False):
     """Leave out matching operations (tag names or path globs, as for `include`). Wins over
     `include`.
     """
-    retries: RetryTuningParam
-    pagination: Dict[str, Union[PaginationRuleParam, bool]]
+    retries: RetryTuningInputParam
+    pagination: Dict[str, Union[PaginationRuleInputParam, bool]]
     """Per-operation pagination control, keyed by operationId or "METHOD /path". Unmatched
     keys are reported as generation warnings.
     """
-    naming: NamingConfigParam
-    graphql: GraphqlSettingsParam
-    auth: AuthenticationConfigParam
-    cli: CliBehaviorParam
-    mcp: McpBehaviorParam
-    readme: ReadmeBehaviorParam
-    package: PackageBehaviorParam
+    naming: NamingConfigInputParam
+    graphql: GraphqlSettingsInputParam
+    auth: AuthenticationConfigInputParam
+    cli: CliBehaviorInputParam
+    mcp: McpBehaviorInputParam
+    readme: ReadmeBehaviorInputParam
+    package: PackageBehaviorInputParam
     docs_url: Optional[str]
     """The API's documentation site. Read through its llms.txt by the generated CLI's docs
     command, the MCP server's docs tools, and the package's AGENTS.md. Defaults to the
@@ -2716,11 +2733,7 @@ class PackageResponse(BaseModel):
     request_id: RequestId
 
 
-class Organization(BaseModel):
-    """The organization an API key belongs to. Members share its projects, keys, and plan;
-    sign-in identity is not part of the API.
-    """
-
+class OrganizationResponse(BaseModel):
     id: str
     """Unique identifier for the organization. Typeship issues it; it is never an
     authentication provider's organization ID.
@@ -2752,7 +2765,6 @@ class ApiKey(BaseModel):
     """Format: date-time."""
     updated_at: _dt.datetime
     """When the key last changed, such as its revocation. Format: date-time."""
-    request_id: Optional[RequestId]
 
 
 class ApiKeyList(BaseModel):
@@ -2787,9 +2799,8 @@ class ApiKeyResponse(BaseModel):
 __all__ = [
     "ProjectId",
     "SpecId",
-    "RetryTuningResponse",
-    "PaginationRuleResponse",
-    "RequestId",
+    "RetryTuning",
+    "PaginationRule",
     "SpecRevisionId",
     "UrlSpecSourceSettings",
     "UrlSpecSource",
@@ -2798,11 +2809,11 @@ __all__ = [
     "RepositorySpecSourceSettings",
     "RepositorySpecSource",
     "SpecSource",
-    "SpecPatchResponse",
+    "SpecPatch",
     "TargetId",
     "TargetType",
     "DraftId",
-    "TargetChecksResponseCustomerItem",
+    "TargetChecksCustomerItem",
     "GenerationId",
     "GenerationStatus",
     "GenerationTrigger",
@@ -2831,36 +2842,37 @@ __all__ = [
     "HostedMcpDeliverySettings",
     "HostedMcpDelivery",
     "Delivery",
-    "RepositoryReferenceResponse",
+    "RepositoryReference",
     "CompatibilityApproval",
     "Publication",
     "ReleaseImportProvenance",
     "Release",
     "Draft",
-    "TargetChecksResponse",
-    "McpBehaviorResponseAccess",
-    "ReferenceResolverResponse",
-    "McpBehaviorResponse",
-    "ReadmeBehaviorResponse",
-    "PackageBehaviorResponse",
-    "TargetAuthenticationEnvironmentResponse",
-    "TargetAuthenticationConfigResponse",
-    "TargetCliBehaviorResponse",
-    "TargetConfigResponse",
+    "TargetChecks",
+    "McpBehaviorAccess",
+    "ReferenceResolver",
+    "McpBehavior",
+    "ReadmeBehavior",
+    "PackageBehavior",
+    "TargetAuthenticationEnvironment",
+    "TargetAuthenticationConfig",
+    "TargetCliBehavior",
+    "TargetConfig",
     "Target",
     "Project",
-    "GraphqlSettingsResponseEnvironmentsItem",
-    "GraphqlSettingsResponse",
+    "GraphqlSettingsEnvironmentsItem",
+    "GraphqlSettings",
     "Spec",
-    "NamingConfigResponse",
-    "OAuthServerResponse",
-    "OAuthApplicationResponse",
-    "IdentityVerificationResponse",
-    "AuthenticationEnvironmentResponse",
-    "BasicCredentialVariablesResponse",
-    "AuthenticationConfigResponse",
-    "CliBehaviorResponse",
-    "ProjectConfigResponse",
+    "NamingConfig",
+    "OAuthServer",
+    "OAuthApplication",
+    "IdentityVerification",
+    "AuthenticationEnvironment",
+    "BasicCredentialVariables",
+    "AuthenticationConfig",
+    "CliBehavior",
+    "ProjectConfig",
+    "RequestId",
     "ProjectResponse",
     "UrlSpecSourceSettingsInputParam",
     "UrlSpecSourceInputParam",
@@ -2869,38 +2881,38 @@ __all__ = [
     "RepositorySpecSourceSettingsInputParam",
     "RepositorySpecSourceInputParam",
     "SpecSourceInputParam",
-    "SpecPatchParam",
-    "GraphqlSettingsEnvironmentsItemParam",
-    "GraphqlSettingsParam",
+    "SpecPatchInputParam",
+    "GraphqlSettingsInputEnvironmentsItemParam",
+    "GraphqlSettingsInputParam",
     "SpecFieldsParam",
     "TargetTypeParam",
-    "TargetChecksCustomerItemParam",
-    "TargetChecksParam",
-    "RetryTuningParam",
-    "PaginationRuleParam",
-    "NamingConfigParam",
-    "TargetAuthenticationEnvironmentParam",
-    "TargetAuthenticationConfigParam",
-    "TargetCliBehaviorParam",
-    "McpBehaviorAccessParam",
-    "ReferenceResolverParam",
-    "McpBehaviorParam",
-    "ReadmeBehaviorParam",
-    "PackageBehaviorParam",
-    "TargetConfigParam",
+    "TargetChecksInputCustomerItemParam",
+    "TargetChecksInputParam",
+    "RetryTuningInputParam",
+    "PaginationRuleInputParam",
+    "NamingConfigInputParam",
+    "TargetAuthenticationEnvironmentInputParam",
+    "TargetAuthenticationConfigInputParam",
+    "TargetCliBehaviorInputParam",
+    "McpBehaviorInputAccessParam",
+    "ReferenceResolverInputParam",
+    "McpBehaviorInputParam",
+    "ReadmeBehaviorInputParam",
+    "PackageBehaviorInputParam",
+    "TargetConfigInputParam",
     "RepositoryDeliverySettingsInputParam",
     "RepositoryDeliveryInputParam",
     "HostedMcpDeliveryInputParam",
     "DeliveryInputParam",
     "InitialTargetFieldsParam",
-    "OAuthServerParam",
-    "OAuthApplicationParam",
-    "IdentityVerificationParam",
-    "AuthenticationEnvironmentParam",
-    "BasicCredentialVariablesParam",
-    "AuthenticationConfigParam",
-    "CliBehaviorParam",
-    "ProjectConfigParam",
+    "OAuthServerInputParam",
+    "OAuthApplicationInputParam",
+    "IdentityVerificationInputParam",
+    "AuthenticationEnvironmentInputParam",
+    "BasicCredentialVariablesInputParam",
+    "AuthenticationConfigInputParam",
+    "CliBehaviorInputParam",
+    "ProjectConfigInputParam",
     "ListObject",
     "ProjectList",
     "DeletedProject",
@@ -2925,6 +2937,8 @@ __all__ = [
     "DeletedTarget",
     "ReleaseResponseImportProvenance",
     "ReleaseResponse",
+    "RepositoryDeliveryResponse",
+    "HostedMcpDeliveryResponse",
     "DeliveryResponse",
     "RepositoryDeliveryCreateRequestParam",
     "HostedMcpDeliveryCreateRequestParam",
@@ -2964,7 +2978,7 @@ __all__ = [
     "PackageIdentityInputParam",
     "ConfigParam",
     "PackageResponse",
-    "Organization",
+    "OrganizationResponse",
     "ApiKey",
     "ApiKeyList",
     "ApiKeyResponse",

@@ -37,8 +37,8 @@ VERSION = "0.27.0"
 
 # What client.request authenticates with and refuses.
 _RAW_POLICY: Dict[str, Any] = {
-    "security": [{"apiKey": []}],
-    "schemes": ["apiKey"],
+    "security": [{"bearerAuth": []}],
+    "schemes": ["bearerAuth"],
     "credential_headers": ["authorization", "cookie", "cookie2", "proxy-authorization", "www-authenticate"],
     "credential_query": [],
 }
@@ -47,6 +47,14 @@ USER_AGENT = "typeship/0.27.0"
 
 def _bearer(value: AuthValue) -> AuthValue:
     return _prefixed("Bearer ", value)
+
+
+def _first_env(environ: Mapping[str, str], *names: str) -> Optional[str]:
+    """The first variable set: a documented name, then its older generic name."""
+    for name in names:
+        if name in environ:
+            return environ[name]
+    return None
 
 
 def _credentials(
@@ -64,25 +72,25 @@ def _credentials(
     bearer_credential: Any = None
     oauth_credential: Any = None
     basic_credential: Any = None
-    bearer = bearer_token if bearer_token is not None else environ.get("TYPESHIP_TOKEN")
+    bearer = bearer_token if bearer_token is not None else _first_env(environ, "TYPESHIP_API_KEY", "TYPESHIP_TOKEN")
     if bearer is not None:
         bearer_credential = _bearer(bearer)
     allowed_credentials = {
-        "apiKey",
+        "bearerAuth",
     }
     unknown_credentials = set(credentials or {}) - set(allowed_credentials)
     if unknown_credentials:
         raise ValueError("Unknown security scheme: " + ", ".join(sorted(unknown_credentials)))
     credential_values: Dict[str, Any] = {}
-    named = (credentials or {}).get("apiKey")
+    named = (credentials or {}).get("bearerAuth")
     if named is not None and not isinstance(named, str) and not callable(named):
-        raise ValueError("Credential apiKey requires a string or token callback.")
+        raise ValueError("Credential bearerAuth requires a string or token callback.")
     selected_value = (
         _bearer(named) if named is not None
         else (bearer_credential if bearer_credential is not None else oauth_credential)
     )
     if selected_value is not None:
-        credential_values["apiKey"] = {"headers": {"Authorization": selected_value}}
+        credential_values["bearerAuth"] = {"headers": {"Authorization": selected_value}}
     return credential_values
 
 

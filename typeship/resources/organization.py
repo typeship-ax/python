@@ -15,7 +15,7 @@ class OrganizationResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
-    def get(self, *, request_options: Optional[RequestOptions] = None) -> Organization:
+    def get(self, *, request_options: Optional[RequestOptions] = None) -> OrganizationResponse:
         """Get the Organization
 
         Returns the organization associated with your credential. Use it to check which
@@ -27,19 +27,23 @@ class OrganizationResource:
             "GET",
             "/organization",
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="organization.get",
-            cast_to=Organization,
+            cast_to=OrganizationResponse,
         )
-        return cast(Organization, _response)
+        return cast(OrganizationResponse, _response)
 
 
 class AsyncOrganizationResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
-    async def get(self, *, request_options: Optional[RequestOptions] = None) -> Organization:
+    async def get(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> OrganizationResponse:
         """Get the Organization
 
         Returns the organization associated with your credential. Use it to check which
@@ -51,9 +55,9 @@ class AsyncOrganizationResource:
             "GET",
             "/organization",
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="organization.get",
-            cast_to=Organization,
+            cast_to=OrganizationResponse,
         )
-        return cast(Organization, _response)
+        return cast(OrganizationResponse, _response)

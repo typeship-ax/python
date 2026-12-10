@@ -5,7 +5,7 @@
 
 
 
-## 0.27.0 (2026-12-10) (40 breaking)
+## 0.27.0 (2026-12-10) (42 breaking)
 
 ### Added
 - `specs.list()`: GET `/specs`
@@ -19,80 +19,319 @@
 ### Changed
 - `projects.create()`
   - **breaking** `body-field-type-changed`: request body.spec.diagnostic\_policy removed \(was DiagnosticPolicy\)
+  - **breaking** `body-field-type-changed`: request body.spec.graphql type changed: GraphqlSettings -&gt; GraphqlSettingsInput
+  - **breaking** `body-field-type-changed`: request body.spec.patches\[\] type changed: SpecPatch -&gt; SpecPatchInput
   - **breaking** `body-field-type-changed`: request body.spec.source.url.url removed \(was string\)
   - **breaking** `body-field-type-changed`: request body.spec.source.url.href added: string \(required\)
   - `body-field-type-changed`: request body.spec.source variant added: InlineSpecSourceInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].checks type changed: TargetChecks -&gt; TargetChecksInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.auth.environments.\* type changed: TargetAuthenticationEnvironment -&gt; TargetAuthenticationEnvironmentInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.cli type changed: TargetCliBehavior -&gt; TargetCliBehaviorInput
   - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.targets\[\].config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.naming type changed: NamingConfig -&gt; NamingConfigInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.package type changed: PackageBehavior -&gt; PackageBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.pagination.\* type changed: PaginationRule -&gt; PaginationRuleInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.readme type changed: ReadmeBehavior -&gt; ReadmeBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.targets\[\].config.retries.operations.\* type changed: RetryTuning -&gt; RetryTuningInput
   - **breaking** `body-field-type-changed`: request body.targets\[\].type type changed: GeneratorKind -&gt; TargetType
-  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.environments.\* type changed: AuthenticationEnvironment -&gt; AuthenticationEnvironmentInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification variant removed: IdentityVerification
+  - `body-field-type-changed`: request body.config.auth.identity\_verification variant added: IdentityVerificationInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.oauth\_applications.\* type changed: OAuthApplication -&gt; OAuthApplicationInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.oauth\_server type changed: OAuthServer -&gt; OAuthServerInput
+  - **breaking** `body-field-type-changed`: request body.config.cli type changed: CliBehavior -&gt; CliBehaviorInput
   - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
-  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverInput
+  - **breaking** `body-field-type-changed`: request body.config.naming type changed: NamingConfig -&gt; NamingConfigInput
+  - **breaking** `body-field-type-changed`: request body.config.package type changed: PackageBehavior -&gt; PackageBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.pagination.\* type changed: PaginationRule -&gt; PaginationRuleInput
+  - **breaking** `body-field-type-changed`: request body.config.readme type changed: ReadmeBehavior -&gt; ReadmeBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations.\* type changed: RetryTuning -&gt; RetryTuningInput
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: AuthenticationEnvironmentResponse -&gt; AuthenticationEnvironment
+  - `return-type-changed`: response.config.auth.identity\_verification variant removed: IdentityVerificationResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification variant added: IdentityVerification
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_applications.\* type changed: OAuthApplicationResponse -&gt; OAuthApplication
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_server type changed: OAuthServerResponse -&gt; OAuthServer
+  - **breaking** `return-type-changed`: response.config.cli type changed: CliBehaviorResponse -&gt; CliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 402 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 402 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 402.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 402.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 413: PayloadTooLargeError
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `projects.list()`
-  - **breaking** `return-type-changed`: response.data\[\].config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
-  - **breaking** `return-type-changed`: response.data\[\].config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - **breaking** `return-type-changed`: response.data\[\].config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - `return-type-changed`: response.data\[\].config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
-  - **breaking** `return-type-changed`: response.data\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.data\[\].config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Project\[\]; /\*\* Whether anothe...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Project\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `projects.get()`
-  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: AuthenticationEnvironmentResponse -&gt; AuthenticationEnvironment
+  - `return-type-changed`: response.config.auth.identity\_verification variant removed: IdentityVerificationResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification variant added: IdentityVerification
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_applications.\* type changed: OAuthApplicationResponse -&gt; OAuthApplication
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_server type changed: OAuthServerResponse -&gt; OAuthServer
+  - **breaking** `return-type-changed`: response.config.cli type changed: CliBehaviorResponse -&gt; CliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `projects.update()`
   - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
-  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - `body-field-type-changed`: request body.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.environments.\* type changed: AuthenticationEnvironment -&gt; AuthenticationEnvironmentInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.identity\_verification variant removed: IdentityVerification
+  - `body-field-type-changed`: request body.config.auth.identity\_verification variant added: IdentityVerificationInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.oauth\_applications.\* type changed: OAuthApplication -&gt; OAuthApplicationInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.oauth\_server type changed: OAuthServer -&gt; OAuthServerInput
+  - **breaking** `body-field-type-changed`: request body.config.cli type changed: CliBehavior -&gt; CliBehaviorInput
   - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
-  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariablesResponse
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification type changed: \{ /\*\* resource.method of a safe identity read with no req... -&gt; \{ /\*\* resource.method of a safe identity read with no req...
-  - **breaking** `return-type-changed`: response.config.auth.identity\_verification intersection removed: \{ subject\_field: string; \} \| \{ account\_field: string; \} \|...
-  - `return-type-changed`: response.config.auth.identity\_verification intersection added: \{ subjectField: string; \} \| \{ accountField: string; \} \| \{...
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverInput
+  - **breaking** `body-field-type-changed`: request body.config.naming type changed: NamingConfig -&gt; NamingConfigInput
+  - **breaking** `body-field-type-changed`: request body.config.package type changed: PackageBehavior -&gt; PackageBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.pagination.\* type changed: PaginationRule -&gt; PaginationRuleInput
+  - **breaking** `body-field-type-changed`: request body.config.readme type changed: ReadmeBehavior -&gt; ReadmeBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations.\* type changed: RetryTuning -&gt; RetryTuningInput
+  - **breaking** `return-type-changed`: response.config.auth.credential\_variables.\* type changed: \{ username: string; password: string; \} -&gt; BasicCredentialVariables
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: AuthenticationEnvironmentResponse -&gt; AuthenticationEnvironment
+  - `return-type-changed`: response.config.auth.identity\_verification variant removed: IdentityVerificationResponse
+  - **breaking** `return-type-changed`: response.config.auth.identity\_verification variant added: IdentityVerification
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_applications.\* type changed: OAuthApplicationResponse -&gt; OAuthApplication
+  - **breaking** `return-type-changed`: response.config.auth.oauth\_server type changed: OAuthServerResponse -&gt; OAuthServer
+  - **breaking** `return-type-changed`: response.config.cli type changed: CliBehaviorResponse -&gt; CliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 402 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 402 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 402.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 402.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
+- `projects.delete()`
+  - `return-type-changed`: response intersection added: \{ id: ProjectId; object: "project" \| \(string &amp; \{\}\); delet...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.deleted removed \(was true\)
+  - **breaking** `return-type-changed`: response.id removed \(was ProjectId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "project" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `projects.generate()`
-  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
-  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
-  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
-  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; \}
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 402 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 402 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 402.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 402.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 413 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 413 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 413.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 413.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `specs.get()`
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecResponse
   - `return-type-changed`: response intersection added: ResponseMetadata
@@ -110,10 +349,32 @@
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `specs.update()`
   - **breaking** `body-field-type-changed`: request body.source.url.url removed \(was string\)
   - **breaking** `body-field-type-changed`: request body.source.url.href added: string \(required\)
   - `body-field-type-changed`: request body.source variant added: InlineSpecSourceInput
+  - **breaking** `body-field-type-changed`: request body.patches\[\] type changed: SpecPatch -&gt; SpecPatchInput
+  - **breaking** `body-field-type-changed`: request body.graphql type changed: GraphqlSettings -&gt; GraphqlSettingsInput
   - **breaking** `body-field-removed`: request body.diagnostic\_policy removed \(was DiagnosticPolicy\)
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
   - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
@@ -131,7 +392,47 @@
   - **breaking** `return-type-changed`: response.revision\_latest\_id removed \(was SpecRevisionId \| null\)
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 413: PayloadTooLargeError
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `specs.refresh()`
   - **breaking** `return-type-changed`: response type changed: Spec -&gt; SpecWriteResponse
   - `return-type-changed`: response intersection added: \{ /\*\* \* The Generations that will apply this write, one p...
@@ -150,17 +451,76 @@
   - **breaking** `return-type-changed`: response.source removed \(was SpecSource\)
   - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 413: PayloadTooLargeError
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `specRevisions.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].diagnostic\_summary removed \(was DiagnosticSummary\)
-  - **breaking** `return-type-changed`: response.data\[\].diagnostics removed \(was Diagnostic\[\]\)
-  - **breaking** `return-type-changed`: response.data\[\].patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
-  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: GitSha
-  - **breaking** `return-type-changed`: response.data\[\].source.repository.commit\_sha variant added: null
-  - **breaking** `return-type-changed`: response.data\[\].source.url.url removed \(was string\)
-  - `return-type-changed`: response.data\[\].source.url.href added: string \(required\)
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: SpecRevision\[\]; /\*\* Whether a...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was SpecRevision\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `specRevisions.get()`
   - **breaking** `param-removed`: request parameter.include removed \(was "diagnostics"\)
   - **breaking** `param-removed`: request parameter.filter removed \(was "blocking" \| "introduced"\)
@@ -168,74 +528,326 @@
   - **breaking** `return-type-changed`: response.diagnostic\_summary removed \(was DiagnosticSummary\)
   - **breaking** `return-type-changed`: response.diagnostics removed \(was Diagnostic\[\]\)
   - **breaking** `return-type-changed`: response.patch\_diagnostics removed \(was DiagnosticWarning\[\]\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.source.repository.commit\_sha variant added: null
   - **breaking** `return-type-changed`: response.source.url.url removed \(was string\)
   - `return-type-changed`: response.source.url.href added: string \(required\)
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `specRevisions.files.list()`
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: SpecRevisionFile\[\]; hasMore: ...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was SpecRevisionFile\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.create()`
   - **breaking** `body-field-type-changed`: request body.type type changed: GeneratorKind -&gt; TargetType
+  - **breaking** `body-field-type-changed`: request body.checks type changed: TargetChecks -&gt; TargetChecksInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.environments.\* type changed: TargetAuthenticationEnvironment -&gt; TargetAuthenticationEnvironmentInput
+  - **breaking** `body-field-type-changed`: request body.config.cli type changed: TargetCliBehavior -&gt; TargetCliBehaviorInput
   - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverInput
+  - **breaking** `body-field-type-changed`: request body.config.naming type changed: NamingConfig -&gt; NamingConfigInput
+  - **breaking** `body-field-type-changed`: request body.config.package type changed: PackageBehavior -&gt; PackageBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.pagination.\* type changed: PaginationRule -&gt; PaginationRuleInput
+  - **breaking** `body-field-type-changed`: request body.config.readme type changed: ReadmeBehavior -&gt; ReadmeBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations.\* type changed: RetryTuning -&gt; RetryTuningInput
+  - **breaking** `return-type-changed`: response.checks type changed: TargetChecksResponse -&gt; TargetChecks
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: TargetAuthenticationEnvironmentResponse -&gt; TargetAuthenticationEnvironment
+  - **breaking** `return-type-changed`: response.config.cli type changed: TargetCliBehaviorResponse -&gt; TargetCliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 402 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 402 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 402.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 402.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.list()`
   - `param-added`: request parameter.status added: "active" \| "disabled" \(optional\)
   - `param-added`: request parameter.type added: TargetType \(optional\)
-  - **breaking** `return-type-changed`: response.data\[\].config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.data\[\].config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.data\[\].config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].updated\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].deliveries\[\].updated\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Target\[\]; hasMore: boolean; n...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Target\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.get()`
+  - **breaking** `return-type-changed`: response.checks type changed: TargetChecksResponse -&gt; TargetChecks
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: TargetAuthenticationEnvironmentResponse -&gt; TargetAuthenticationEnvironment
+  - **breaking** `return-type-changed`: response.config.cli type changed: TargetCliBehaviorResponse -&gt; TargetCliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.update()`
   - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
+  - **breaking** `body-field-type-changed`: request body.checks type changed: TargetChecks -&gt; TargetChecksInput
+  - **breaking** `body-field-type-changed`: request body.config.auth.environments.\* type changed: TargetAuthenticationEnvironment -&gt; TargetAuthenticationEnvironmentInput
+  - **breaking** `body-field-type-changed`: request body.config.cli type changed: TargetCliBehavior -&gt; TargetCliBehaviorInput
   - **breaking** `body-field-type-changed`: request body.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
-  - **breaking** `body-field-type-changed`: request body.config.retries.operations type changed: Record&lt;string, RetryTuning&gt; -&gt; \{ \[key: string\]: RetryTuning \}
+  - **breaking** `body-field-type-changed`: request body.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverInput
+  - **breaking** `body-field-type-changed`: request body.config.naming type changed: NamingConfig -&gt; NamingConfigInput
+  - **breaking** `body-field-type-changed`: request body.config.package type changed: PackageBehavior -&gt; PackageBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.pagination.\* type changed: PaginationRule -&gt; PaginationRuleInput
+  - **breaking** `body-field-type-changed`: request body.config.readme type changed: ReadmeBehavior -&gt; ReadmeBehaviorInput
+  - **breaking** `body-field-type-changed`: request body.config.retries.operations.\* type changed: RetryTuning -&gt; RetryTuningInput
+  - **breaking** `return-type-changed`: response.checks type changed: TargetChecksResponse -&gt; TargetChecks
+  - **breaking** `return-type-changed`: response.config.auth.environments.\* type changed: TargetAuthenticationEnvironmentResponse -&gt; TargetAuthenticationEnvironment
+  - **breaking** `return-type-changed`: response.config.cli type changed: TargetCliBehaviorResponse -&gt; TargetCliBehavior
   - **breaking** `return-type-changed`: response.config.mcp.access type changed: \{ /\*\* \* Exact issuer allowed to sign MCP connection token... -&gt; \{ /\*\* \* Exact issuer allowed to sign MCP connection token...
-  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolverResponse
-  - **breaking** `return-type-changed`: response.config.retries.operations type changed: Record&lt;string, RetryTuningResponse&gt; -&gt; \{ \[key: string\]: RetryTuningResponse \}
+  - **breaking** `return-type-changed`: response.config.mcp.reference\_resolvers.\*.\* type changed: \{ /\*\* OperationId, "METHOD /path", MCP tool name, or dott... -&gt; ReferenceResolver
+  - **breaking** `return-type-changed`: response.config.naming type changed: NamingConfigResponse -&gt; NamingConfig
+  - **breaking** `return-type-changed`: response.config.package type changed: PackageBehaviorResponse -&gt; PackageBehavior
+  - **breaking** `return-type-changed`: response.config.pagination.\* type changed: PaginationRuleResponse -&gt; PaginationRule
+  - **breaking** `return-type-changed`: response.config.readme type changed: ReadmeBehaviorResponse -&gt; ReadmeBehavior
+  - **breaking** `return-type-changed`: response.config.retries.operations.\* type changed: RetryTuningResponse -&gt; RetryTuning
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].last\_event.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.deliveries\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 402 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 402 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 402.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 402.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
+- `targets.delete()`
+  - `return-type-changed`: response intersection added: \{ id: TargetId; object: "target" \| \(string &amp; \{\}\); deleted...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.deleted removed \(was true\)
+  - **breaking** `return-type-changed`: response.id removed \(was TargetId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "target" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `targets.adopt()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -252,35 +864,269 @@
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.repository type changed: RepositoryReferenceResponse -&gt; RepositoryReference
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `deliveries.create()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response variant added: HostedMcpDeliveryResponse
+  - **breaking** `return-type-changed`: response variant added: RepositoryDeliveryResponse
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.hosted\_mcp removed \(was HostedMcpDeliverySettings\)
+  - **breaking** `return-type-changed`: response.id removed \(was DeliveryId\)
+  - **breaking** `return-type-changed`: response.issues removed \(was RepositoryDeliveryIssue\[\]\)
+  - **breaking** `return-type-changed`: response.last\_event removed \(was RepositoryDeliveryEvent \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was "delivery" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.repository removed \(was RepositoryDeliverySettings\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.required\_checks removed \(was string\[\]\)
+  - **breaking** `return-type-changed`: response.status removed \(was \("active" \| "action\_required" \| "disabled"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.target\_id removed \(was TargetId\)
+  - **breaking** `return-type-changed`: response.type removed \(was \("repository" \| "hosted\_mcp"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 402: PaymentRequiredError
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `deliveries.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - `param-added`: request parameter.status added: "active" \| "action\_required" \| "disabled" \(optional\)
   - `param-added`: request parameter.type added: "repository" \| "hosted\_mcp" \(optional\)
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].last\_event.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Delivery\[\]; hasMore: boolean;...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Delivery\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `deliveries.get()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response variant added: HostedMcpDeliveryResponse
+  - **breaking** `return-type-changed`: response variant added: RepositoryDeliveryResponse
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.hosted\_mcp removed \(was HostedMcpDeliverySettings\)
+  - **breaking** `return-type-changed`: response.id removed \(was DeliveryId\)
+  - **breaking** `return-type-changed`: response.issues removed \(was RepositoryDeliveryIssue\[\]\)
+  - **breaking** `return-type-changed`: response.last\_event removed \(was RepositoryDeliveryEvent \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was "delivery" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.repository removed \(was RepositoryDeliverySettings\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.required\_checks removed \(was string\[\]\)
+  - **breaking** `return-type-changed`: response.status removed \(was \("active" \| "action\_required" \| "disabled"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.target\_id removed \(was TargetId\)
+  - **breaking** `return-type-changed`: response.type removed \(was \("repository" \| "hosted\_mcp"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `deliveries.update()`
   - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.last\_event.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response variant added: HostedMcpDeliveryResponse
+  - **breaking** `return-type-changed`: response variant added: RepositoryDeliveryResponse
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.hosted\_mcp removed \(was HostedMcpDeliverySettings\)
+  - **breaking** `return-type-changed`: response.id removed \(was DeliveryId\)
+  - **breaking** `return-type-changed`: response.issues removed \(was RepositoryDeliveryIssue\[\]\)
+  - **breaking** `return-type-changed`: response.last\_event removed \(was RepositoryDeliveryEvent \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was "delivery" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.repository removed \(was RepositoryDeliverySettings\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.required\_checks removed \(was string\[\]\)
+  - **breaking** `return-type-changed`: response.status removed \(was \("active" \| "action\_required" \| "disabled"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.target\_id removed \(was TargetId\)
+  - **breaking** `return-type-changed`: response.type removed \(was \("repository" \| "hosted\_mcp"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 402: PaymentRequiredError
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `deliveries.delete()`
+  - `return-type-changed`: response intersection added: \{ id: DeliveryId; object: "delivery" \| \(string &amp; \{\}\); del...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.deleted removed \(was true\)
+  - **breaking** `return-type-changed`: response.id removed \(was DeliveryId\)
+  - **breaking** `return-type-changed`: response.object removed \(was "delivery" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 402: PaymentRequiredError
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 422: UnprocessableEntityError
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `generations.get()`
   - **breaking** `return-type-changed`: response.coverage.generated removed \(was number\)
   - **breaking** `return-type-changed`: response.coverage.omitted removed \(was number\)
@@ -292,47 +1138,126 @@
   - **breaking** `return-type-changed`: response.type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `generations.list()`
   - `param-added`: request parameter.type added: TargetType \(optional\)
-  - **breaking** `return-type-changed`: response.data\[\].coverage.generated removed \(was number\)
-  - **breaking** `return-type-changed`: response.data\[\].coverage.omitted removed \(was number\)
-  - **breaking** `return-type-changed`: response.data\[\].coverage.total removed \(was number\)
-  - `return-type-changed`: response.data\[\].coverage.generated\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].coverage.omitted\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].coverage.total\_count added: number \(required\)
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].type type changed: GeneratorKind \| \(string &amp; \{\}\) -&gt; TargetType \| \(string &amp; \{\}\)
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Generation\[\]; /\*\* Whether ano...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Generation\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `generations.files.list()`
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: FileModel\[\]; hasMore: boolean...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was FileModel\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `drafts.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - **breaking** `param-type-changed`: request parameter.status enum value removed: "working"
   - `param-type-changed`: request parameter.status enum value added: "running"
-  - `return-type-changed`: response.data\[\].changes.breaking\_count is now required
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
-  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
-  - **breaking** `return-type-changed`: response.data\[\].conflicts removed \(was DraftConflicts \| null\)
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].customized\_files removed \(was number \| null\)
-  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: GitSha
-  - **breaking** `return-type-changed`: response.data\[\].head\_sha variant added: null
-  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.default\_sha type changed: string -&gt; GitSha
-  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: GitSha
-  - **breaking** `return-type-changed`: response.data\[\].history\_recovery.head\_sha variant added: null
-  - **breaking** `return-type-changed`: response.data\[\].history\_recovery is now optional
-  - `return-type-changed`: response.data\[\].status enum value removed: "working"
-  - **breaking** `return-type-changed`: response.data\[\].status enum value added: "running"
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].version removed \(was DraftVersion \| null\)
-  - `return-type-changed`: response.data\[\].conflict\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].conflict\_decided\_count added: number \(required\)
-  - `return-type-changed`: response.data\[\].customized\_file\_count added: number \| null \(required\)
-  - `return-type-changed`: response.data\[\].version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
-  - `return-type-changed`: response.data\[\].version\_correct added: boolean \| null \(required\)
-  - `return-type-changed`: response.data\[\].version\_previous added: string \| null \(required\)
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Draft\[\]; hasMore: boolean; ne...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Draft\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `drafts.get()`
   - `param-added`: request parameter.include added: Array&lt;"changelog" \| "history\_recovery"&gt; \(optional\)
   - `return-type-changed`: response.changes.breaking\_count is now required
@@ -349,6 +1274,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -361,6 +1287,26 @@
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `drafts.update()`
   - `param-added`: request parameter.Idempotency-Key added: string \(optional\)
   - `return-type-changed`: response.changes.breaking\_count is now required
@@ -377,6 +1323,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -387,6 +1334,46 @@
   - `return-type-changed`: response.version\_bump\_required added: \("major" \| "minor" \| "patch" \| null\) \| \(string &amp; \{\}\) \| null \(required\)
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 422 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 422 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 422.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 422.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `drafts.resolve()`
   - **breaking** `body-field-type-changed`: request body.expected\_head\_sha type changed: string -&gt; GitShaInput
   - **breaking** `body-field-type-changed`: request body.resolutions\[\] type changed: \{ path: string; /\*\* Keep that version of the file exactly... -&gt; DraftKeepDecision
@@ -411,6 +1398,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -422,6 +1410,34 @@
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `drafts.recover()`
   - **breaking** `body-field-type-changed`: request body.expected\_default\_sha type changed: string -&gt; GitShaInput
   - `body-field-type-changed`: request body.expected\_head\_sha variant added: GitShaInput
@@ -440,6 +1456,7 @@
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: GitSha
   - **breaking** `return-type-changed`: response.history\_recovery.head\_sha variant added: null
   - **breaking** `return-type-changed`: response.history\_recovery is now optional
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `return-type-changed`: response.status enum value removed: "working"
   - **breaking** `return-type-changed`: response.status enum value added: "running"
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
@@ -451,33 +1468,105 @@
   - `return-type-changed`: response.version\_correct added: boolean \| null \(required\)
   - `return-type-changed`: response.version\_previous added: string \| null \(required\)
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `drafts.files.list()`
-  - `return-type-changed`: response.data\[\].customization enum values removed: "added", "deleted", "edited", "mode\_changed", null
-  - **breaking** `return-type-changed`: response.data\[\].customization variant added: FileChange \| \(string &amp; \{\}\)
-  - **breaking** `return-type-changed`: response.data\[\].customization variant added: null
-  - `return-type-changed`: response.data\[\].history.change enum values removed: "added", "deleted", "edited", "mode\_changed", null
-  - **breaking** `return-type-changed`: response.data\[\].history.change variant added: FileChange \| \(string &amp; \{\}\)
-  - **breaking** `return-type-changed`: response.data\[\].history.change variant added: null
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: DraftFile\[\]; hasMore: boolean...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was DraftFile\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `releases.list()`
   - `param-added`: request parameter.project\_id added: ProjectId \(optional\)
   - `param-added`: request parameter.release\_channel added: "stable" \| "prerelease" \(optional\)
-  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].approved\_sha type changed: string -&gt; GitSha
-  - `return-type-changed`: response.data\[\].approvals\[\].source enum values removed: "draft\_pr", "source\_pr"
-  - **breaking** `return-type-changed`: response.data\[\].approvals\[\].source enum values added: "draft\_pull\_request", "source\_pull\_request"
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].commit\_sha type changed: string -&gt; GitSha
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].observed\_at type changed: string \| null -&gt; Date \| null
-  - `return-type-changed`: response.data\[\].checks\[\].status enum value removed: "pending"
-  - **breaking** `return-type-changed`: response.data\[\].checks\[\].status enum value added: "queued"
-  - **breaking** `return-type-changed`: response.data\[\].commit\_sha type changed: string -&gt; GitSha
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].import\_provenance.imported\_at type changed: string \| null -&gt; Date \| null
-  - **breaking** `return-type-changed`: response.data\[\].publications\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
-  - **breaking** `return-type-changed`: response.data\[\].publications\[\].started\_at type changed: string \| null -&gt; Date \| null
-  - **breaking** `return-type-changed`: response.data\[\].publications\[\].updated\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: Release\[\]; hasMore: boolean; ...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was Release\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `releases.get()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -494,8 +1583,30 @@
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.repository type changed: RepositoryReferenceResponse -&gt; RepositoryReference
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `releases.retry()`
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.approvals\[\].approved\_sha type changed: string -&gt; GitSha
@@ -512,13 +1623,71 @@
   - **breaking** `return-type-changed`: response.publications\[\].finished\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].started\_at type changed: string \| null -&gt; Date \| null
   - **breaking** `return-type-changed`: response.publications\[\].updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response.repository type changed: RepositoryReferenceResponse -&gt; RepositoryReference
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 409 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 409 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 409.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 409.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 502 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 502 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 502.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 502.request\_id removed \(was RequestId\)
 - `files.get()`
   - `param-added`: request parameter.Package-Token added: string \(optional\)
   - **breaking** `return-type-changed`: response type changed: \{ /\*\* \* At most 24 KiB of the file starting at offset, en... -&gt; \{ /\*\* \* At most 24 KiB of the file starting at offset, en...
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - `auth-changed`: required -&gt; optional
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `packages.download()`
   - **breaking** `param-added`: request parameter.package\_id added: PackageId \(required\)
   - `param-added`: request parameter.Package-Token added: string \(optional\)
@@ -526,26 +1695,140 @@
   - `http-changed`: GET /generate/download -&gt; GET /packages/\{package\_id\}/download
   - `auth-changed`: none -&gt; optional
   - `documentation-changed`: summary or description changed
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
   - **breaking** `error-added`: 401: UnauthorizedError
   - **breaking** `error-added`: 403: ForbiddenError
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `organization.get()`
-  - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - **breaking** `return-type-changed`: response type changed: Organization -&gt; OrganizationResponse
+  - `return-type-changed`: response intersection added: Organization
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.created\_at removed \(was string\)
+  - **breaking** `return-type-changed`: response.id removed \(was string\)
+  - **breaking** `return-type-changed`: response.name removed \(was string\)
+  - **breaking** `return-type-changed`: response.object removed \(was "organization" \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.plan removed \(was \("free" \| "pro" \| "enterprise"\) \| \(string &amp; \{\}\)\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - **breaking** `return-type-changed`: response.updated\_at removed \(was string\)
   - `documentation-changed`: summary or description changed
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `apiKeys.list()`
-  - **breaking** `return-type-changed`: response.data\[\].created\_at type changed: string -&gt; Date
-  - **breaking** `return-type-changed`: response.data\[\].last\_used\_at type changed: string \| null -&gt; Date \| null
-  - **breaking** `return-type-changed`: response.data\[\].updated\_at type changed: string -&gt; Date
+  - `return-type-changed`: response intersection added: \{ object: ListObject; data: ApiKey\[\]; /\*\* Whether another...
+  - `return-type-changed`: response intersection added: ResponseMetadata
+  - **breaking** `return-type-changed`: response.data removed \(was ApiKey\[\]\)
+  - **breaking** `return-type-changed`: response.has\_more removed \(was boolean\)
+  - **breaking** `return-type-changed`: response.next\_cursor removed \(was string \| null\)
+  - **breaking** `return-type-changed`: response.object removed \(was ListObject\)
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `apiKeys.get()`
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
   - **breaking** `error-added`: 400: BadRequestError
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 - `apiKeys.revoke()`
   - **breaking** `return-type-changed`: response.created\_at type changed: string -&gt; Date
   - **breaking** `return-type-changed`: response.last\_used\_at type changed: string \| null -&gt; Date \| null
+  - **breaking** `return-type-changed`: response.request\_id removed \(was RequestId\)
   - **breaking** `return-type-changed`: response.updated\_at type changed: string -&gt; Date
+  - `error-schema-changed`: error 400 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 400 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 400.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 400.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 401 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 401 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 401.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 401.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 403 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 403 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 403.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 403.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 404 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 404 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 404.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 404.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 412 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 412 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 412.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 412.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 429 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 429 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 429.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 429.request\_id removed \(was RequestId\)
+  - `error-schema-changed`: error 500 intersection added: \{ errors: ErrorDetail\[\]; \}
+  - `error-schema-changed`: error 500 intersection added: ResponseMetadata
+  - **breaking** `error-schema-changed`: error 500.errors removed \(was ErrorDetail\[\]\)
+  - **breaking** `error-schema-changed`: error 500.request\_id removed \(was RequestId\)
 
 ### Package contract
 - SDK declaration `typeship.*.ApiResponseError` removed
@@ -553,7 +1836,13 @@
 - SDK declaration `typeship.AsyncTransport` changed
 - SDK declaration `typeship.Transport` changed
 - SDK declaration `typeship.models.*.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
+- SDK declaration `typeship.models.*.AuthenticationConfigParam` removed
+- SDK declaration `typeship.models.*.AuthenticationConfigResponse` removed
 - SDK declaration `typeship.models.*.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.*.AuthenticationEnvironmentParam` removed
+- SDK declaration `typeship.models.*.AuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.models.*.CliBehaviorParam` removed
+- SDK declaration `typeship.models.*.CliBehaviorResponse` removed
 - SDK declaration `typeship.models.*.Diagnostic` removed
 - SDK declaration `typeship.models.*.DiagnosticFix` removed
 - SDK declaration `typeship.models.*.DiagnosticLocation` removed
@@ -575,20 +1864,110 @@
 - SDK declaration `typeship.models.*.GenerationResultClaimVariant1` removed
 - SDK declaration `typeship.models.*.GeneratorKind` removed
 - SDK declaration `typeship.models.*.GeneratorKindParam` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsEnvironmentsItemParam` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsParam` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsResponse` removed
+- SDK declaration `typeship.models.*.GraphqlSettingsResponseEnvironmentsItem` removed
+- SDK declaration `typeship.models.*.IdentityVerificationParam` removed
+- SDK declaration `typeship.models.*.IdentityVerificationResponse` removed
 - SDK declaration `typeship.models.*.InlineSpecInputParam` removed
+- SDK declaration `typeship.models.*.McpBehaviorAccessParam` removed
+- SDK declaration `typeship.models.*.McpBehaviorParam` removed
 - SDK declaration `typeship.models.*.McpBehaviorReferenceResolversValueValueVariant2Param` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponse` removed
+- SDK declaration `typeship.models.*.McpBehaviorResponseAccess` removed
 - SDK declaration `typeship.models.*.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.*.NamingConfigParam` removed
+- SDK declaration `typeship.models.*.NamingConfigResponse` removed
+- SDK declaration `typeship.models.*.OAuthApplicationParam` removed
+- SDK declaration `typeship.models.*.OAuthApplicationResponse` removed
+- SDK declaration `typeship.models.*.OAuthServerParam` removed
+- SDK declaration `typeship.models.*.OAuthServerResponse` removed
+- SDK declaration `typeship.models.*.Organization` removed
+- SDK declaration `typeship.models.*.PackageBehaviorParam` removed
+- SDK declaration `typeship.models.*.PackageBehaviorResponse` removed
 - SDK declaration `typeship.models.*.PackagesGenerateTargetParam` removed
+- SDK declaration `typeship.models.*.PaginationRuleParam` removed
+- SDK declaration `typeship.models.*.PaginationRuleResponse` removed
+- SDK declaration `typeship.models.*.ProjectConfigParam` removed
+- SDK declaration `typeship.models.*.ProjectConfigResponse` removed
+- SDK declaration `typeship.models.*.ReadmeBehaviorParam` removed
+- SDK declaration `typeship.models.*.ReadmeBehaviorResponse` removed
+- SDK declaration `typeship.models.*.RepositoryReferenceResponse` removed
+- SDK declaration `typeship.models.*.RetryTuningParam` removed
+- SDK declaration `typeship.models.*.RetryTuningResponse` removed
 - SDK declaration `typeship.models.*.SpecInputParam` removed
+- SDK declaration `typeship.models.*.SpecPatchParam` removed
+- SDK declaration `typeship.models.*.SpecPatchResponse` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationConfigParam` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationConfigResponse` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironmentParam` removed
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.models.*.TargetChecksCustomerItemParam` removed
+- SDK declaration `typeship.models.*.TargetChecksParam` removed
+- SDK declaration `typeship.models.*.TargetChecksResponse` removed
+- SDK declaration `typeship.models.*.TargetChecksResponseCustomerItem` removed
+- SDK declaration `typeship.models.*.TargetCliBehaviorParam` removed
+- SDK declaration `typeship.models.*.TargetCliBehaviorResponse` removed
+- SDK declaration `typeship.models.*.TargetConfigParam` removed
+- SDK declaration `typeship.models.*.TargetConfigResponse` removed
 - SDK declaration `typeship.models.*.UrlSpecInputParam` removed
+- SDK declaration `typeship.models.ApiKey.request_id` removed
 - SDK declaration `typeship.models.AuthenticationConfigCredentialVariablesValueVariant2Param` removed
-- SDK declaration `typeship.models.AuthenticationConfigParam.credential_variables` changed
-- SDK declaration `typeship.models.AuthenticationConfigResponse.credential_variables` changed
+- SDK declaration `typeship.models.AuthenticationConfigParam` removed
+- SDK declaration `typeship.models.AuthenticationConfigResponse` removed
 - SDK declaration `typeship.models.AuthenticationConfigResponseCredentialVariablesValueVariant2` removed
+- SDK declaration `typeship.models.AuthenticationEnvironmentParam` removed
+- SDK declaration `typeship.models.AuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.models.CliBehaviorParam` removed
+- SDK declaration `typeship.models.CliBehaviorResponse` removed
 - SDK declaration `typeship.models.CompatibilityApproval.approved_sha` changed
 - SDK declaration `typeship.models.CompatibilityApproval.source` changed
+- SDK declaration `typeship.models.ConfigParam.auth` changed
 - SDK declaration `typeship.models.ConfigParam.auth.credential_variables` changed
+- SDK declaration `typeship.models.ConfigParam.auth.environments` changed
+- SDK declaration `typeship.models.ConfigParam.auth.identity_verification` changed
+- SDK declaration `typeship.models.ConfigParam.auth.oauth_applications` changed
+- SDK declaration `typeship.models.ConfigParam.auth.oauth_server` changed
+- SDK declaration `typeship.models.ConfigParam.cli` changed
+- SDK declaration `typeship.models.ConfigParam.graphql` changed
+- SDK declaration `typeship.models.ConfigParam.graphql.environments` changed
+- SDK declaration `typeship.models.ConfigParam.mcp` changed
+- SDK declaration `typeship.models.ConfigParam.mcp.access` changed
 - SDK declaration `typeship.models.ConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.ConfigParam.naming` changed
+- SDK declaration `typeship.models.ConfigParam.package` changed
+- SDK declaration `typeship.models.ConfigParam.pagination` changed
+- SDK declaration `typeship.models.ConfigParam.readme` changed
+- SDK declaration `typeship.models.ConfigParam.retries` changed
+- SDK declaration `typeship.models.ConfigParam.retries.operations` changed
+- SDK declaration `typeship.models.DeliveryResponse` changed
+- SDK declaration `typeship.models.DeliveryResponse.__copy__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__deepcopy__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__eq__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__getitem__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__init__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__init_subclass__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__json_keys__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__reduce__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__repr__` removed
+- SDK declaration `typeship.models.DeliveryResponse.__setattr__` removed
+- SDK declaration `typeship.models.DeliveryResponse.created_at` removed
+- SDK declaration `typeship.models.DeliveryResponse.from_dict` removed
+- SDK declaration `typeship.models.DeliveryResponse.hosted_mcp` removed
+- SDK declaration `typeship.models.DeliveryResponse.id` removed
+- SDK declaration `typeship.models.DeliveryResponse.issues` removed
+- SDK declaration `typeship.models.DeliveryResponse.last_event` removed
+- SDK declaration `typeship.models.DeliveryResponse.object` removed
+- SDK declaration `typeship.models.DeliveryResponse.repository` removed
+- SDK declaration `typeship.models.DeliveryResponse.request_id` removed
+- SDK declaration `typeship.models.DeliveryResponse.required_checks` removed
+- SDK declaration `typeship.models.DeliveryResponse.status` removed
+- SDK declaration `typeship.models.DeliveryResponse.target_id` removed
+- SDK declaration `typeship.models.DeliveryResponse.to_dict` removed
+- SDK declaration `typeship.models.DeliveryResponse.to_json` removed
+- SDK declaration `typeship.models.DeliveryResponse.type` removed
+- SDK declaration `typeship.models.DeliveryResponse.updated_at` removed
 - SDK declaration `typeship.models.Diagnostic` removed
 - SDK declaration `typeship.models.DiagnosticFix` removed
 - SDK declaration `typeship.models.DiagnosticLocation` removed
@@ -601,6 +1980,7 @@
 - SDK declaration `typeship.models.Draft.conflicts` removed
 - SDK declaration `typeship.models.Draft.customized_files` removed
 - SDK declaration `typeship.models.Draft.head_sha` changed
+- SDK declaration `typeship.models.Draft.request_id` removed
 - SDK declaration `typeship.models.Draft.version` removed
 - SDK declaration `typeship.models.DraftConflictDecisionParam` changed
 - SDK declaration `typeship.models.DraftConflictDecisionVariant1Param` removed
@@ -630,34 +2010,92 @@
 - SDK declaration `typeship.models.GenerationResultClaimVariant1` removed
 - SDK declaration `typeship.models.GeneratorKind` removed
 - SDK declaration `typeship.models.GeneratorKindParam` removed
+- SDK declaration `typeship.models.GraphqlSettingsEnvironmentsItemParam` removed
+- SDK declaration `typeship.models.GraphqlSettingsParam` removed
+- SDK declaration `typeship.models.GraphqlSettingsResponse` removed
+- SDK declaration `typeship.models.GraphqlSettingsResponseEnvironmentsItem` removed
+- SDK declaration `typeship.models.IdentityVerificationParam` removed
+- SDK declaration `typeship.models.IdentityVerificationResponse` removed
+- SDK declaration `typeship.models.InitialTargetFieldsParam.checks` changed
+- SDK declaration `typeship.models.InitialTargetFieldsParam.checks.customer` changed
+- SDK declaration `typeship.models.InitialTargetFieldsParam.config` changed
 - SDK declaration `typeship.models.InitialTargetFieldsParam.type` changed
 - SDK declaration `typeship.models.InlineSpecInputParam` removed
-- SDK declaration `typeship.models.McpBehaviorParam.reference_resolvers` changed
+- SDK declaration `typeship.models.McpBehaviorAccessParam` removed
+- SDK declaration `typeship.models.McpBehaviorParam` removed
 - SDK declaration `typeship.models.McpBehaviorReferenceResolversValueValueVariant2Param` removed
-- SDK declaration `typeship.models.McpBehaviorResponse.reference_resolvers` changed
+- SDK declaration `typeship.models.McpBehaviorResponse` removed
+- SDK declaration `typeship.models.McpBehaviorResponseAccess` removed
 - SDK declaration `typeship.models.McpBehaviorResponseReferenceResolversValueValueVariant2` removed
+- SDK declaration `typeship.models.NamingConfigParam` removed
+- SDK declaration `typeship.models.NamingConfigResponse` removed
+- SDK declaration `typeship.models.OAuthApplicationParam` removed
+- SDK declaration `typeship.models.OAuthApplicationResponse` removed
+- SDK declaration `typeship.models.OAuthServerParam` removed
+- SDK declaration `typeship.models.OAuthServerResponse` removed
+- SDK declaration `typeship.models.Organization` removed
+- SDK declaration `typeship.models.PackageBehaviorParam` removed
+- SDK declaration `typeship.models.PackageBehaviorResponse` removed
 - SDK declaration `typeship.models.PackageCheck.commit_sha` changed
 - SDK declaration `typeship.models.PackageCheck.status` changed
 - SDK declaration `typeship.models.PackagesGenerateTargetParam` removed
-- SDK declaration `typeship.models.ProjectConfigParam.auth.credential_variables` changed
-- SDK declaration `typeship.models.ProjectConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.PaginationRuleParam` removed
+- SDK declaration `typeship.models.PaginationRuleResponse` removed
+- SDK declaration `typeship.models.Project.config` changed
+- SDK declaration `typeship.models.Project.request_id` removed
+- SDK declaration `typeship.models.ProjectConfigParam` removed
+- SDK declaration `typeship.models.ProjectConfigResponse` removed
+- SDK declaration `typeship.models.ProjectResponse.config` changed
+- SDK declaration `typeship.models.ReadmeBehaviorParam` removed
+- SDK declaration `typeship.models.ReadmeBehaviorResponse` removed
 - SDK declaration `typeship.models.Release.commit_sha` changed
+- SDK declaration `typeship.models.Release.repository` changed
+- SDK declaration `typeship.models.Release.request_id` removed
 - SDK declaration `typeship.models.ReleaseResponse.commit_sha` changed
+- SDK declaration `typeship.models.ReleaseResponse.repository` changed
+- SDK declaration `typeship.models.RepositoryReferenceResponse` removed
 - SDK declaration `typeship.models.RepositorySpecRevisionSource.repository.commit_sha` changed
 - SDK declaration `typeship.models.RepositorySpecRevisionSourceRepository.commit_sha` changed
+- SDK declaration `typeship.models.RetryTuningParam` removed
+- SDK declaration `typeship.models.RetryTuningResponse` removed
 - SDK declaration `typeship.models.Spec.diagnostic_policy` removed
-- SDK declaration `typeship.models.Spec.request_id` changed
+- SDK declaration `typeship.models.Spec.graphql` changed
+- SDK declaration `typeship.models.Spec.patches` changed
+- SDK declaration `typeship.models.Spec.request_id` removed
 - SDK declaration `typeship.models.SpecFieldsParam.diagnostic_policy` removed
+- SDK declaration `typeship.models.SpecFieldsParam.graphql` changed
+- SDK declaration `typeship.models.SpecFieldsParam.patches` changed
 - SDK declaration `typeship.models.SpecInputParam` removed
+- SDK declaration `typeship.models.SpecPatchParam` removed
+- SDK declaration `typeship.models.SpecPatchResponse` removed
 - SDK declaration `typeship.models.SpecRevision.diagnostic_summary` removed
 - SDK declaration `typeship.models.SpecRevision.diagnostics` removed
 - SDK declaration `typeship.models.SpecRevision.patch_diagnostics` removed
+- SDK declaration `typeship.models.SpecRevision.request_id` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.diagnostic_summary` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.diagnostics` removed
 - SDK declaration `typeship.models.SpecRevisionResponse.patch_diagnostics` removed
 - SDK declaration `typeship.models.SpecSourceInputParam` changed
+- SDK declaration `typeship.models.Target.checks` changed
+- SDK declaration `typeship.models.Target.checks.customer` changed
+- SDK declaration `typeship.models.Target.config` changed
+- SDK declaration `typeship.models.Target.request_id` removed
 - SDK declaration `typeship.models.Target.type` changed
-- SDK declaration `typeship.models.TargetConfigParam.mcp.reference_resolvers` changed
+- SDK declaration `typeship.models.TargetAuthenticationConfigParam` removed
+- SDK declaration `typeship.models.TargetAuthenticationConfigResponse` removed
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentParam` removed
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentResponse` removed
+- SDK declaration `typeship.models.TargetChecksCustomerItemParam` removed
+- SDK declaration `typeship.models.TargetChecksParam` removed
+- SDK declaration `typeship.models.TargetChecksResponse` removed
+- SDK declaration `typeship.models.TargetChecksResponseCustomerItem` removed
+- SDK declaration `typeship.models.TargetCliBehaviorParam` removed
+- SDK declaration `typeship.models.TargetCliBehaviorResponse` removed
+- SDK declaration `typeship.models.TargetConfigParam` removed
+- SDK declaration `typeship.models.TargetConfigResponse` removed
+- SDK declaration `typeship.models.TargetResponse.checks` changed
+- SDK declaration `typeship.models.TargetResponse.checks.customer` changed
+- SDK declaration `typeship.models.TargetResponse.config` changed
 - SDK declaration `typeship.models.TargetResponse.type` changed
 - SDK declaration `typeship.models.UrlSpecInputParam` removed
 - SDK declaration `typeship.models.UrlSpecRevisionSource.url.url` removed
@@ -688,8 +2126,10 @@
 - SDK declaration `typeship.resources.GenerationsResource.files.list_page` removed
 - SDK declaration `typeship.resources.GenerationsResource.list` changed
 - SDK declaration `typeship.resources.GenerationsResource.list_page` removed
+- SDK declaration `typeship.resources.OrganizationResource.get` changed
 - SDK declaration `typeship.resources.PackagesResource.download` changed
 - SDK declaration `typeship.resources.PackagesResource.generate` removed
+- SDK declaration `typeship.resources.ProjectsResource.create` changed
 - SDK declaration `typeship.resources.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.ProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.ProjectsResource.update` changed
@@ -753,13 +2193,17 @@
 - SDK declaration `typeship.resources.generations_files.AsyncGenerationsFilesResource.list_page` removed
 - SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list` changed
 - SDK declaration `typeship.resources.generations_files.GenerationsFilesResource.list_page` removed
+- SDK declaration `typeship.resources.organization.AsyncOrganizationResource.get` changed
+- SDK declaration `typeship.resources.organization.OrganizationResource.get` changed
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.download` changed
 - SDK declaration `typeship.resources.packages.AsyncPackagesResource.generate` removed
 - SDK declaration `typeship.resources.packages.PackagesResource.download` changed
 - SDK declaration `typeship.resources.packages.PackagesResource.generate` removed
+- SDK declaration `typeship.resources.projects.AsyncProjectsResource.create` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.projects.AsyncProjectsResource.update` changed
+- SDK declaration `typeship.resources.projects.ProjectsResource.create` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list` changed
 - SDK declaration `typeship.resources.projects.ProjectsResource.list_page` removed
 - SDK declaration `typeship.resources.projects.ProjectsResource.update` changed
@@ -958,16 +2402,42 @@
 - SDK declaration `typeship.UnprocessableEntityError.type` added
 - SDK declaration `typeship.WithResponse` added
 - SDK declaration `typeship.awith_response` added
-- SDK declaration `typeship.models.*.BasicCredentialVariablesParam` added
-- SDK declaration `typeship.models.*.BasicCredentialVariablesResponse` added
+- SDK declaration `typeship.models.*.AuthenticationConfig` added
+- SDK declaration `typeship.models.*.AuthenticationConfigInputParam` added
+- SDK declaration `typeship.models.*.AuthenticationEnvironment` added
+- SDK declaration `typeship.models.*.AuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.*.BasicCredentialVariables` added
+- SDK declaration `typeship.models.*.BasicCredentialVariablesInputParam` added
+- SDK declaration `typeship.models.*.CliBehavior` added
+- SDK declaration `typeship.models.*.CliBehaviorInputParam` added
 - SDK declaration `typeship.models.*.DraftContentDecisionParam` added
 - SDK declaration `typeship.models.*.DraftDeleteDecisionParam` added
 - SDK declaration `typeship.models.*.DraftKeepDecisionParam` added
 - SDK declaration `typeship.models.*.FileChange` added
 - SDK declaration `typeship.models.*.GitSha` added
 - SDK declaration `typeship.models.*.GitShaInput` added
+- SDK declaration `typeship.models.*.GraphqlSettings` added
+- SDK declaration `typeship.models.*.GraphqlSettingsEnvironmentsItem` added
+- SDK declaration `typeship.models.*.GraphqlSettingsInputEnvironmentsItemParam` added
+- SDK declaration `typeship.models.*.GraphqlSettingsInputParam` added
+- SDK declaration `typeship.models.*.HostedMcpDeliveryResponse` added
+- SDK declaration `typeship.models.*.IdentityVerification` added
+- SDK declaration `typeship.models.*.IdentityVerificationInputParam` added
 - SDK declaration `typeship.models.*.InlineSpecSourceInputParam` added
+- SDK declaration `typeship.models.*.McpBehavior` added
+- SDK declaration `typeship.models.*.McpBehaviorAccess` added
+- SDK declaration `typeship.models.*.McpBehaviorInputAccessParam` added
+- SDK declaration `typeship.models.*.McpBehaviorInputParam` added
+- SDK declaration `typeship.models.*.NamingConfig` added
+- SDK declaration `typeship.models.*.NamingConfigInputParam` added
+- SDK declaration `typeship.models.*.OAuthApplication` added
+- SDK declaration `typeship.models.*.OAuthApplicationInputParam` added
+- SDK declaration `typeship.models.*.OAuthServer` added
+- SDK declaration `typeship.models.*.OAuthServerInputParam` added
+- SDK declaration `typeship.models.*.OrganizationResponse` added
 - SDK declaration `typeship.models.*.PackageArchive` added
+- SDK declaration `typeship.models.*.PackageBehavior` added
+- SDK declaration `typeship.models.*.PackageBehaviorInputParam` added
 - SDK declaration `typeship.models.*.PackageClaim` added
 - SDK declaration `typeship.models.*.PackageCreateResponse` added
 - SDK declaration `typeship.models.*.PackageId` added
@@ -975,15 +2445,45 @@
 - SDK declaration `typeship.models.*.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.*.PackageResponse` added
 - SDK declaration `typeship.models.*.PackageSpec` added
-- SDK declaration `typeship.models.*.ReferenceResolverParam` added
-- SDK declaration `typeship.models.*.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.*.PaginationRule` added
+- SDK declaration `typeship.models.*.PaginationRuleInputParam` added
+- SDK declaration `typeship.models.*.ProjectConfig` added
+- SDK declaration `typeship.models.*.ProjectConfigInputParam` added
+- SDK declaration `typeship.models.*.ReadmeBehavior` added
+- SDK declaration `typeship.models.*.ReadmeBehaviorInputParam` added
+- SDK declaration `typeship.models.*.ReferenceResolver` added
+- SDK declaration `typeship.models.*.ReferenceResolverInputParam` added
+- SDK declaration `typeship.models.*.RepositoryDeliveryResponse` added
+- SDK declaration `typeship.models.*.RepositoryReference` added
+- SDK declaration `typeship.models.*.RetryTuning` added
+- SDK declaration `typeship.models.*.RetryTuningInputParam` added
 - SDK declaration `typeship.models.*.SpecList` added
+- SDK declaration `typeship.models.*.SpecPatch` added
+- SDK declaration `typeship.models.*.SpecPatchInputParam` added
 - SDK declaration `typeship.models.*.SpecResponse` added
 - SDK declaration `typeship.models.*.SpecWriteResponse` added
+- SDK declaration `typeship.models.*.TargetAuthenticationConfig` added
+- SDK declaration `typeship.models.*.TargetAuthenticationConfigInputParam` added
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironment` added
+- SDK declaration `typeship.models.*.TargetAuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.*.TargetChecks` added
+- SDK declaration `typeship.models.*.TargetChecksCustomerItem` added
+- SDK declaration `typeship.models.*.TargetChecksInputCustomerItemParam` added
+- SDK declaration `typeship.models.*.TargetChecksInputParam` added
+- SDK declaration `typeship.models.*.TargetCliBehavior` added
+- SDK declaration `typeship.models.*.TargetCliBehaviorInputParam` added
+- SDK declaration `typeship.models.*.TargetConfig` added
+- SDK declaration `typeship.models.*.TargetConfigInputParam` added
 - SDK declaration `typeship.models.*.TargetType` added
 - SDK declaration `typeship.models.*.TargetTypeParam` added
-- SDK declaration `typeship.models.BasicCredentialVariablesParam` added
-- SDK declaration `typeship.models.BasicCredentialVariablesResponse` added
+- SDK declaration `typeship.models.AuthenticationConfig` added
+- SDK declaration `typeship.models.AuthenticationConfigInputParam` added
+- SDK declaration `typeship.models.AuthenticationEnvironment` added
+- SDK declaration `typeship.models.AuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.BasicCredentialVariables` added
+- SDK declaration `typeship.models.BasicCredentialVariablesInputParam` added
+- SDK declaration `typeship.models.CliBehavior` added
+- SDK declaration `typeship.models.CliBehaviorInputParam` added
 - SDK declaration `typeship.models.Draft.conflict_count` added
 - SDK declaration `typeship.models.Draft.conflict_decided_count` added
 - SDK declaration `typeship.models.Draft.customized_file_count` added
@@ -1000,13 +2500,34 @@
 - SDK declaration `typeship.models.DraftResponse.version_correct` added
 - SDK declaration `typeship.models.DraftResponse.version_previous` added
 - SDK declaration `typeship.models.FileChange` added
+- SDK declaration `typeship.models.GenerationBatch.object` added
 - SDK declaration `typeship.models.GenerationCoverage.generated_count` added
 - SDK declaration `typeship.models.GenerationCoverage.omitted_count` added
 - SDK declaration `typeship.models.GenerationCoverage.total_count` added
 - SDK declaration `typeship.models.GitSha` added
 - SDK declaration `typeship.models.GitShaInput` added
+- SDK declaration `typeship.models.GraphqlSettings` added
+- SDK declaration `typeship.models.GraphqlSettingsEnvironmentsItem` added
+- SDK declaration `typeship.models.GraphqlSettingsInputEnvironmentsItemParam` added
+- SDK declaration `typeship.models.GraphqlSettingsInputParam` added
+- SDK declaration `typeship.models.HostedMcpDeliveryResponse` added
+- SDK declaration `typeship.models.IdentityVerification` added
+- SDK declaration `typeship.models.IdentityVerificationInputParam` added
 - SDK declaration `typeship.models.InlineSpecSourceInputParam` added
+- SDK declaration `typeship.models.McpBehavior` added
+- SDK declaration `typeship.models.McpBehaviorAccess` added
+- SDK declaration `typeship.models.McpBehaviorInputAccessParam` added
+- SDK declaration `typeship.models.McpBehaviorInputParam` added
+- SDK declaration `typeship.models.NamingConfig` added
+- SDK declaration `typeship.models.NamingConfigInputParam` added
+- SDK declaration `typeship.models.OAuthApplication` added
+- SDK declaration `typeship.models.OAuthApplicationInputParam` added
+- SDK declaration `typeship.models.OAuthServer` added
+- SDK declaration `typeship.models.OAuthServerInputParam` added
+- SDK declaration `typeship.models.OrganizationResponse` added
 - SDK declaration `typeship.models.PackageArchive` added
+- SDK declaration `typeship.models.PackageBehavior` added
+- SDK declaration `typeship.models.PackageBehaviorInputParam` added
 - SDK declaration `typeship.models.PackageClaim` added
 - SDK declaration `typeship.models.PackageCreateResponse` added
 - SDK declaration `typeship.models.PackageId` added
@@ -1014,11 +2535,35 @@
 - SDK declaration `typeship.models.PackageIdentityInputParam` added
 - SDK declaration `typeship.models.PackageResponse` added
 - SDK declaration `typeship.models.PackageSpec` added
-- SDK declaration `typeship.models.ReferenceResolverParam` added
-- SDK declaration `typeship.models.ReferenceResolverResponse` added
+- SDK declaration `typeship.models.PaginationRule` added
+- SDK declaration `typeship.models.PaginationRuleInputParam` added
+- SDK declaration `typeship.models.ProjectConfig` added
+- SDK declaration `typeship.models.ProjectConfigInputParam` added
+- SDK declaration `typeship.models.ReadmeBehavior` added
+- SDK declaration `typeship.models.ReadmeBehaviorInputParam` added
+- SDK declaration `typeship.models.ReferenceResolver` added
+- SDK declaration `typeship.models.ReferenceResolverInputParam` added
+- SDK declaration `typeship.models.RepositoryDeliveryResponse` added
+- SDK declaration `typeship.models.RepositoryReference` added
+- SDK declaration `typeship.models.RetryTuning` added
+- SDK declaration `typeship.models.RetryTuningInputParam` added
 - SDK declaration `typeship.models.SpecList` added
+- SDK declaration `typeship.models.SpecPatch` added
+- SDK declaration `typeship.models.SpecPatchInputParam` added
 - SDK declaration `typeship.models.SpecResponse` added
 - SDK declaration `typeship.models.SpecWriteResponse` added
+- SDK declaration `typeship.models.TargetAuthenticationConfig` added
+- SDK declaration `typeship.models.TargetAuthenticationConfigInputParam` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironment` added
+- SDK declaration `typeship.models.TargetAuthenticationEnvironmentInputParam` added
+- SDK declaration `typeship.models.TargetChecks` added
+- SDK declaration `typeship.models.TargetChecksCustomerItem` added
+- SDK declaration `typeship.models.TargetChecksInputCustomerItemParam` added
+- SDK declaration `typeship.models.TargetChecksInputParam` added
+- SDK declaration `typeship.models.TargetCliBehavior` added
+- SDK declaration `typeship.models.TargetCliBehaviorInputParam` added
+- SDK declaration `typeship.models.TargetConfig` added
+- SDK declaration `typeship.models.TargetConfigInputParam` added
 - SDK declaration `typeship.models.TargetType` added
 - SDK declaration `typeship.models.TargetTypeParam` added
 - SDK declaration `typeship.models.UrlSpecRevisionSource.url.href` added
