@@ -316,6 +316,7 @@ ErrorCode = Union[
         "publication_failed",
         "delivery_conflict",
         "delivery_exists",
+        "name_taken",
         "relay_session_full",
         "customization_conflict",
         "checks_failed",
