@@ -188,6 +188,23 @@ GenerationId = str
 GenerationStatus = Union[Literal["queued", "running", "completed", "failed"], str]
 
 
+class PackageBuild(BaseModel):
+    """Whether the generated files compile. Typeship builds each package on its own after
+    saving the files, so the result arrives shortly after generation completes. The files
+    stay readable whatever the result.
+    """
+
+    status: Union[Literal["queued", "running", "passed", "failed", "not_assessed"], str]
+    """queued and running: the build has not finished; read the resource again. passed: the
+    package compiled. failed: it did not, and compiler_output says why. not_assessed:
+    Typeship could not run the build, which says nothing about the package.
+    """
+    compiler_output: Optional[str]
+    """The start of what the compiler printed, when status is failed; null otherwise."""
+    completed_at: Optional[_dt.datetime]
+    """When the build finished; null while queued or running. Format: date-time."""
+
+
 GenerationTrigger = Union[Literal["manual", "spec_changed", "config_changed", "preview"], str]
 
 
@@ -354,6 +371,10 @@ class Generation(BaseModel):
     project_id: ProjectId
     spec_revision_id: Optional[SpecRevisionId]
     status: Union[GenerationStatus, str]
+    build: Optional[PackageBuild]
+    """Whether the generated files compile; null until they are saved, and for Generations
+    made before Typeship built packages.
+    """
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
     type: Union[TargetType, str]
@@ -2455,6 +2476,10 @@ class GenerationResponse(BaseModel):
     project_id: ProjectId
     spec_revision_id: Optional[SpecRevisionId]
     status: Union[GenerationStatus, str]
+    build: Optional[PackageBuild]
+    """Whether the generated files compile; null until they are saved, and for Generations
+    made before Typeship built packages.
+    """
     trigger: Union[GenerationTrigger, str]
     target_id: Optional[TargetId]
     type: Union[TargetType, str]
@@ -3203,7 +3228,10 @@ class PackageCreateResponse(BaseModel):
     object: Literal["package"]
     type: Union[TargetType, str]
     status: Union[Literal["completed"], str]
-    """Generation finished; a Package is created only when it succeeds."""
+    """Generation finished; a Package is created only when it succeeds. build says whether
+    the package compiles.
+    """
+    build: PackageBuild
     identity: PackageIdentity
     spec: SpecSummary
     file_count: int
@@ -3221,7 +3249,9 @@ class PackageCreateResponse(BaseModel):
     created_at: _dt.datetime
     """Format: date-time."""
     updated_at: _dt.datetime
-    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
+    """When build last changed. Nothing else about a Package changes after it is created.
+    Format: date-time.
+    """
     request_id: RequestId
     token: str
     """Reads this Package, and only this Package, until expires_at. Send it in the
@@ -3292,7 +3322,10 @@ class PackageResponse(BaseModel):
     object: Literal["package"]
     type: Union[TargetType, str]
     status: Union[Literal["completed"], str]
-    """Generation finished; a Package is created only when it succeeds."""
+    """Generation finished; a Package is created only when it succeeds. build says whether
+    the package compiles.
+    """
+    build: PackageBuild
     identity: PackageIdentity
     spec: SpecSummary
     file_count: int
@@ -3310,7 +3343,9 @@ class PackageResponse(BaseModel):
     created_at: _dt.datetime
     """Format: date-time."""
     updated_at: _dt.datetime
-    """Equal to created_at; a Package does not change after it is created. Format: date-time."""
+    """When build last changed. Nothing else about a Package changes after it is created.
+    Format: date-time.
+    """
     request_id: RequestId
 
 
@@ -3464,6 +3499,7 @@ __all__ = [
     "TargetChecksCustomerItem",
     "GenerationId",
     "GenerationStatus",
+    "PackageBuild",
     "GenerationTrigger",
     "SpecSummary",
     "GenerationWarning",

@@ -5,6 +5,32 @@
 
 
 
+## 0.29.0 (2026-12-22)
+
+### Changed
+- `projects.generate()`
+  - `return-type-changed`: response.data\[\].build added: PackageBuild \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `generations.get()`
+  - `return-type-changed`: response.build added: PackageBuild \| null \(required\)
+  - `documentation-changed`: summary or description changed
+- `generations.list()`
+  - `return-type-changed`: response.data\[\].build added: PackageBuild \| null \(required\)
+- `packages.create()`
+  - `return-type-changed`: response.build added: PackageBuild \(required\)
+  - `documentation-changed`: summary or description changed
+- `packages.get()`
+  - `return-type-changed`: response.build added: PackageBuild \(required\)
+  - `documentation-changed`: summary or description changed
+
+### Package contract
+- SDK declaration `typeship.models.*.PackageBuild` added
+- SDK declaration `typeship.models.Generation.build` added
+- SDK declaration `typeship.models.GenerationResponse.build` added
+- SDK declaration `typeship.models.PackageBuild` added
+- SDK declaration `typeship.models.PackageCreateResponse.build` added
+- SDK declaration `typeship.models.PackageResponse.build` added
+
 ## 0.28.0 (2026-12-22) (1 breaking)
 
 ### Changed
