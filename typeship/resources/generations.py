@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, AsyncIterator, Dict, Iterator, List, Literal, Optional, Union, cast
+from typing import Any, Dict, List, Literal, Optional, Union, cast
 from urllib.parse import quote as _quote
 
-from .._core import HttpCore, RequestOptions
+from .._core import AsyncPager as _AsyncPager, HttpCore, RequestOptions, SyncPage as _SyncPage
 from ..models import *  # noqa: F401,F403 — generated payload types
 from .generations_files import GenerationsFilesResource, AsyncGenerationsFilesResource
 
@@ -39,7 +39,7 @@ class GenerationsResource:
             "GET",
             f"/generations/{_quote(str(generation_id), safe='')}",
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="generations.get",
             cast_to=GenerationResponse,
@@ -54,8 +54,10 @@ class GenerationsResource:
         project_id: Optional[ProjectId] = None,
         target_id: Optional[TargetId] = None,
         status: Optional[GenerationStatusParam] = None,
+        type: Optional[TargetTypeParam] = None,
+        trigger: Optional[GenerationTriggerParam] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Iterator[Generation]:
+    ) -> _SyncPage[Generation]:
         """List Generations
 
         GET /generations
@@ -75,6 +77,8 @@ class GenerationsResource:
             project_id: Only Generations in this Project.
             target_id: Only Generations of this Target.
             status: Only Generations with this status.
+            type: Only Generations of this Target type.
+            trigger: Only Generations started this way.
         """
         _query = {
             "limit": limit,
@@ -82,13 +86,15 @@ class GenerationsResource:
             "project_id": project_id,
             "target_id": target_id,
             "status": status,
+            "type": type,
+            "trigger": trigger,
         }
         return self._core.paginate(
             "GET",
             "/generations",
             query=_query,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="generations.list",
             style="cursor",
@@ -99,36 +105,6 @@ class GenerationsResource:
             limit_param="limit",
             cast_to=Generation,
         )
-
-    def list_page(
-        self,
-        *,
-        limit: Optional[int] = None,
-        cursor: Optional[str] = None,
-        project_id: Optional[ProjectId] = None,
-        target_id: Optional[TargetId] = None,
-        status: Optional[GenerationStatusParam] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> GenerationList:
-        """One page of "/generations", exactly as the API returned it."""
-        _query = {
-            "limit": limit,
-            "cursor": cursor,
-            "project_id": project_id,
-            "target_id": target_id,
-            "status": status,
-        }
-        _response = self._core.request(
-            "GET",
-            "/generations",
-            query=_query,
-            idempotent=True,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="generations.list",
-            cast_to=GenerationList,
-        )
-        return cast(GenerationList, _response)
 
     def wait(
         self,
@@ -174,7 +150,7 @@ class AsyncGenerationsResource:
             "GET",
             f"/generations/{_quote(str(generation_id), safe='')}",
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="generations.get",
             cast_to=GenerationResponse,
@@ -189,8 +165,10 @@ class AsyncGenerationsResource:
         project_id: Optional[ProjectId] = None,
         target_id: Optional[TargetId] = None,
         status: Optional[GenerationStatusParam] = None,
+        type: Optional[TargetTypeParam] = None,
+        trigger: Optional[GenerationTriggerParam] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> AsyncIterator[Generation]:
+    ) -> _AsyncPager[Generation]:
         """List Generations
 
         GET /generations
@@ -210,6 +188,8 @@ class AsyncGenerationsResource:
             project_id: Only Generations in this Project.
             target_id: Only Generations of this Target.
             status: Only Generations with this status.
+            type: Only Generations of this Target type.
+            trigger: Only Generations started this way.
         """
         _query = {
             "limit": limit,
@@ -217,13 +197,15 @@ class AsyncGenerationsResource:
             "project_id": project_id,
             "target_id": target_id,
             "status": status,
+            "type": type,
+            "trigger": trigger,
         }
         return self._core.apaginate(
             "GET",
             "/generations",
             query=_query,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="generations.list",
             style="cursor",
@@ -234,36 +216,6 @@ class AsyncGenerationsResource:
             limit_param="limit",
             cast_to=Generation,
         )
-
-    async def list_page(
-        self,
-        *,
-        limit: Optional[int] = None,
-        cursor: Optional[str] = None,
-        project_id: Optional[ProjectId] = None,
-        target_id: Optional[TargetId] = None,
-        status: Optional[GenerationStatusParam] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> GenerationList:
-        """One page of "/generations", exactly as the API returned it."""
-        _query = {
-            "limit": limit,
-            "cursor": cursor,
-            "project_id": project_id,
-            "target_id": target_id,
-            "status": status,
-        }
-        _response = await self._core.arequest(
-            "GET",
-            "/generations",
-            query=_query,
-            idempotent=True,
-            security=[{"apiKey":[]}],
-            request_options=request_options,
-            schema_key="generations.list",
-            cast_to=GenerationList,
-        )
-        return cast(GenerationList, _response)
 
     async def wait(
         self,

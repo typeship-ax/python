@@ -8,7 +8,15 @@ from __future__ import annotations
 from typing import Any, Dict, List, Literal, Optional, Union, cast
 from urllib.parse import quote as _quote
 
-from .._core import UNSET, HttpCore, RequestOptions, UnsetType
+from .._core import (
+    UNSET,
+    delimited,
+    AsyncPager as _AsyncPager,
+    HttpCore,
+    RequestOptions,
+    SyncPage as _SyncPage,
+    UnsetType,
+)
 from ..models import *  # noqa: F401,F403 — generated payload types
 
 
@@ -16,34 +24,105 @@ class SpecsResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
-    def get(self, spec_id: SpecId, *, request_options: Optional[RequestOptions] = None) -> Spec:
+    def list(
+        self,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> _SyncPage[Spec]:
+        """List Specs
+
+        Lists the organization's Specs, newest first. Each Project has one Spec.
+
+        GET /specs
+
+        Args:
+            limit: Maximum number of resources to return. Omit for 20; otherwise supply
+                base-10 digits representing an integer from 1 to 100. Empty, malformed,
+                or out-of-range values return 400 input_invalid. List query parameters
+                must appear only once; repeated or unrecognized parameters return 400
+                query_param_invalid.
+            cursor: Opaque cursor from the preceding page's next_cursor. Valid only for
+                the same organization, operation, filters, and ordering that issued it.
+                Omit to start at the first page. Empty or malformed cursors, and
+                cursors issued for different filters, return 400 cursor_invalid; start
+                again from the first page. Repeated cursors return 400
+                query_param_invalid. The page limit may change between requests.
+            project_id: Only the Spec of this Project.
+        """
+        _query = {
+            "limit": limit,
+            "cursor": cursor,
+            "project_id": project_id,
+        }
+        return self._core.paginate(
+            "GET",
+            "/specs",
+            query=_query,
+            idempotent=True,
+            security=[{"bearerAuth":[]}],
+            request_options=request_options,
+            schema_key="specs.list",
+            style="cursor",
+            items_field="data",
+            cursor_param="cursor",
+            next_cursor_field="next_cursor",
+            has_more_field="has_more",
+            limit_param="limit",
+            cast_to=Spec,
+        )
+
+    def get(
+        self,
+        spec_id: SpecId,
+        *,
+        include: Optional[List[Literal["authentication"]]] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SpecResponse:
         """Get a Spec
 
+        For a repository source, the response checks the repository with GitHub and reports
+        `source.repository.status`, `issues`, and `last_event`, so an `action_required` source
+        says what to fix.
+
+        Request what Typeship read about authentication from the latest revision with
+        `include=authentication`.
+
         GET /specs/{spec_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what Typeship read about authentication from the
+                latest revision.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = self._core.request(
             "GET",
             f"/specs/{_quote(str(spec_id), safe='')}",
+            query=_query,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.get",
-            cast_to=Spec,
+            cast_to=SpecResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecResponse, _response)
 
     def update(
         self,
         spec_id: SpecId,
         *,
         source: Optional[SpecSourceInputParam] = None,
-        patches: Optional[List[SpecPatchParam]] = None,
-        graphql: Union[Optional[GraphqlSettingsParam], UnsetType] = UNSET,
-        diagnostic_policy: Optional[DiagnosticPolicyParam] = None,
+        patches: Optional[List[SpecPatchInputParam]] = None,
+        graphql: Union[Optional[GraphqlSettingsInputParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Update a Spec
 
         Resolves the source files before saving the update and records a new Spec Revision when
@@ -60,6 +139,9 @@ class SpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
+        A GraphQL settings change also retires obsolete Draft pull requests; a `502
+        follow_up_failed` after one means the Spec was saved but a pull request could not be
+        closed. Retrieve the Spec and retry the same update to finish.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,
@@ -74,8 +156,6 @@ class SpecsResource:
             patches: Replace all patches in order. An empty array removes every patch;
                 null is invalid.
             graphql: Replace all GraphQL settings. Null or an empty object clears them.
-            diagnostic_policy: Replace the complete policy and suppression list. Null
-                and an empty object are invalid.
             if_match: ETag from a preceding response. The write applies only if the
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
@@ -98,21 +178,19 @@ class SpecsResource:
             _body["patches"] = patches
         if graphql is not UNSET:
             _body["graphql"] = graphql
-        if diagnostic_policy is not None:
-            _body["diagnostic_policy"] = diagnostic_policy
         _response = self._core.request(
             "PATCH",
             f"/specs/{_quote(str(spec_id), safe='')}",
             headers=_headers,
             body=_body,
-            errors={"412": "PreconditionFailedError"},
+            errors={"412": "PreconditionFailedError", "413": "PayloadTooLargeError"},
             idempotency_key_header="Idempotency-Key",
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.update",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
     def refresh(
         self,
@@ -120,12 +198,13 @@ class SpecsResource:
         *,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
-        changes. Diagnostics then reads that revision. If automatic generation is enabled,
-        refresh queues generation for active Targets even when the source is unchanged. A `502
+        changes. If automatic generation is enabled and the refreshed Spec differs from the one
+        last generated, refresh queues generation for active Targets. An unchanged Spec queues
+        nothing; use `POST /projects/{project_id}/generate` to force generation. A `502
         follow_up_failed` means the new Spec Revision was recorded but generation could not be
         queued.
 
@@ -146,52 +225,119 @@ class SpecsResource:
             "POST",
             f"/specs/{_quote(str(spec_id), safe='')}/refresh",
             headers=_headers,
+            errors={"413": "PayloadTooLargeError"},
             idempotency_key_header="Idempotency-Key",
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.refresh",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
 
 class AsyncSpecsResource:
     def __init__(self, core: HttpCore) -> None:
         self._core = core
 
+    def list(
+        self,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        project_id: Optional[ProjectId] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> _AsyncPager[Spec]:
+        """List Specs
+
+        Lists the organization's Specs, newest first. Each Project has one Spec.
+
+        GET /specs
+
+        Args:
+            limit: Maximum number of resources to return. Omit for 20; otherwise supply
+                base-10 digits representing an integer from 1 to 100. Empty, malformed,
+                or out-of-range values return 400 input_invalid. List query parameters
+                must appear only once; repeated or unrecognized parameters return 400
+                query_param_invalid.
+            cursor: Opaque cursor from the preceding page's next_cursor. Valid only for
+                the same organization, operation, filters, and ordering that issued it.
+                Omit to start at the first page. Empty or malformed cursors, and
+                cursors issued for different filters, return 400 cursor_invalid; start
+                again from the first page. Repeated cursors return 400
+                query_param_invalid. The page limit may change between requests.
+            project_id: Only the Spec of this Project.
+        """
+        _query = {
+            "limit": limit,
+            "cursor": cursor,
+            "project_id": project_id,
+        }
+        return self._core.apaginate(
+            "GET",
+            "/specs",
+            query=_query,
+            idempotent=True,
+            security=[{"bearerAuth":[]}],
+            request_options=request_options,
+            schema_key="specs.list",
+            style="cursor",
+            items_field="data",
+            cursor_param="cursor",
+            next_cursor_field="next_cursor",
+            has_more_field="has_more",
+            limit_param="limit",
+            cast_to=Spec,
+        )
+
     async def get(
         self,
         spec_id: SpecId,
         *,
+        include: Optional[List[Literal["authentication"]]] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecResponse:
         """Get a Spec
 
+        For a repository source, the response checks the repository with GitHub and reports
+        `source.repository.status`, `issues`, and `last_event`, so an `action_required` source
+        says what to fix.
+
+        Request what Typeship read about authentication from the latest revision with
+        `include=authentication`.
+
         GET /specs/{spec_id}
+
+        Args:
+            include: Add related data to the response, comma-separated. authentication
+                adds authentication, what Typeship read about authentication from the
+                latest revision.
         """
+        _query = {
+            "include": delimited(include, ","),
+        }
         _response = await self._core.arequest(
             "GET",
             f"/specs/{_quote(str(spec_id), safe='')}",
+            query=_query,
             idempotent=True,
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.get",
-            cast_to=Spec,
+            cast_to=SpecResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecResponse, _response)
 
     async def update(
         self,
         spec_id: SpecId,
         *,
         source: Optional[SpecSourceInputParam] = None,
-        patches: Optional[List[SpecPatchParam]] = None,
-        graphql: Union[Optional[GraphqlSettingsParam], UnsetType] = UNSET,
-        diagnostic_policy: Optional[DiagnosticPolicyParam] = None,
+        patches: Optional[List[SpecPatchInputParam]] = None,
+        graphql: Union[Optional[GraphqlSettingsInputParam], UnsetType] = UNSET,
         if_match: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Update a Spec
 
         Resolves the source files before saving the update and records a new Spec Revision when
@@ -208,6 +354,9 @@ class AsyncSpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
+        A GraphQL settings change also retires obsolete Draft pull requests; a `502
+        follow_up_failed` after one means the Spec was saved but a pull request could not be
+        closed. Retrieve the Spec and retry the same update to finish.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,
@@ -222,8 +371,6 @@ class AsyncSpecsResource:
             patches: Replace all patches in order. An empty array removes every patch;
                 null is invalid.
             graphql: Replace all GraphQL settings. Null or an empty object clears them.
-            diagnostic_policy: Replace the complete policy and suppression list. Null
-                and an empty object are invalid.
             if_match: ETag from a preceding response. The write applies only if the
                 resource still has that version; otherwise it returns 412
                 precondition_failed without changes. Omit to write the current version.
@@ -246,21 +393,19 @@ class AsyncSpecsResource:
             _body["patches"] = patches
         if graphql is not UNSET:
             _body["graphql"] = graphql
-        if diagnostic_policy is not None:
-            _body["diagnostic_policy"] = diagnostic_policy
         _response = await self._core.arequest(
             "PATCH",
             f"/specs/{_quote(str(spec_id), safe='')}",
             headers=_headers,
             body=_body,
-            errors={"412": "PreconditionFailedError"},
+            errors={"412": "PreconditionFailedError", "413": "PayloadTooLargeError"},
             idempotency_key_header="Idempotency-Key",
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.update",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
 
     async def refresh(
         self,
@@ -268,12 +413,13 @@ class AsyncSpecsResource:
         *,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Spec:
+    ) -> SpecWriteResponse:
         """Refresh a Spec
 
         Fetches the configured source now and creates a new Spec Revision only when its content
-        changes. Diagnostics then reads that revision. If automatic generation is enabled,
-        refresh queues generation for active Targets even when the source is unchanged. A `502
+        changes. If automatic generation is enabled and the refreshed Spec differs from the one
+        last generated, refresh queues generation for active Targets. An unchanged Spec queues
+        nothing; use `POST /projects/{project_id}/generate` to force generation. A `502
         follow_up_failed` means the new Spec Revision was recorded but generation could not be
         queued.
 
@@ -294,10 +440,11 @@ class AsyncSpecsResource:
             "POST",
             f"/specs/{_quote(str(spec_id), safe='')}/refresh",
             headers=_headers,
+            errors={"413": "PayloadTooLargeError"},
             idempotency_key_header="Idempotency-Key",
-            security=[{"apiKey":[]}],
+            security=[{"bearerAuth":[]}],
             request_options=request_options,
             schema_key="specs.refresh",
-            cast_to=Spec,
+            cast_to=SpecWriteResponse,
         )
-        return cast(Spec, _response)
+        return cast(SpecWriteResponse, _response)
