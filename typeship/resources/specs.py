@@ -139,9 +139,10 @@ class SpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
-        A GraphQL settings change also retires obsolete Draft pull requests; a `502
-        follow_up_failed` after one means the Spec was saved but a pull request could not be
-        closed. Retrieve the Spec and retry the same update to finish.
+        A GraphQL settings change also marks open Draft pull requests as needing a new
+        Generation; a `502 follow_up_failed` after one means the Spec was saved but a pull
+        request could not be updated. Retrieve the Spec and retry the same update to finish,
+        then call projects generate.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,
@@ -354,9 +355,10 @@ class AsyncSpecsResource:
         the same Idempotency-Key replays the failure for 24 hours, and re-saving unchanged
         patches does not queue generation. Retrieve the Spec and call projects generate with a
         new Idempotency-Key.
-        A GraphQL settings change also retires obsolete Draft pull requests; a `502
-        follow_up_failed` after one means the Spec was saved but a pull request could not be
-        closed. Retrieve the Spec and retry the same update to finish.
+        A GraphQL settings change also marks open Draft pull requests as needing a new
+        Generation; a `502 follow_up_failed` after one means the Spec was saved but a pull
+        request could not be updated. Retrieve the Spec and retry the same update to finish,
+        then call projects generate.
         If the Spec or its Project configuration changes during validation, returns 409
         resource_changed without saving the rejected update. Retrieve the current Spec and
         Project, reconcile your changes,

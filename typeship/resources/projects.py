@@ -183,9 +183,10 @@ class ProjectsResource:
 
         A `409 target_busy` means a Target is publishing. Retrieve the Project, wait for
         publishing to finish, reconcile your update, and retry.
-        A `502 follow_up_failed` means the Project was saved, but an obsolete Draft pull request
-        could not be retired. Retrieve the Project and retry the same update to finish retiring
-        reviews if that update is still desired.
+        A `502 follow_up_failed` means the Project was saved, but an open Draft pull request
+        could not be updated. Retrieve the Project and retry the same update to finish if that
+        update is still desired. The retry does not queue Generations, so call projects generate
+        for Targets whose Draft is idle.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
@@ -489,9 +490,10 @@ class AsyncProjectsResource:
 
         A `409 target_busy` means a Target is publishing. Retrieve the Project, wait for
         publishing to finish, reconcile your update, and retry.
-        A `502 follow_up_failed` means the Project was saved, but an obsolete Draft pull request
-        could not be retired. Retrieve the Project and retry the same update to finish retiring
-        reviews if that update is still desired.
+        A `502 follow_up_failed` means the Project was saved, but an open Draft pull request
+        could not be updated. Retrieve the Project and retry the same update to finish if that
+        update is still desired. The retry does not queue Generations, so call projects generate
+        for Targets whose Draft is idle.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
