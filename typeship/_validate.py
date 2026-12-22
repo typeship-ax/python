@@ -87,6 +87,11 @@ def validate_against_schema(
     if len(out) >= MAX_VIOLATIONS or not isinstance(schema, dict):
         return
 
+    # Nullable covers the whole schema: a reference, allOf or union beside it
+    # does not have to accept null itself.
+    if value is None and schema.get("nullable") is True:
+        return
+
     # Named components are deduplicated into DEFS; recursion is bounded by
     # the data's own depth, so cyclic schemas terminate.
     ref = schema.get("$ref")

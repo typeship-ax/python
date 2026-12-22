@@ -19,7 +19,7 @@ On Windows, activate the environment with `.venv\Scripts\activate`.
 
 ## Name and version
 
-`pyproject.toml` names this distribution `typeship` at version `0.28.0`. Raise `version` for every release.
+`pyproject.toml` names this distribution `typeship` at version `0.29.0`. Raise `version` for every release.
 
 ## Publish
 

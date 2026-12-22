@@ -38,6 +38,10 @@ class PackagesResource:
         API key from the same organization works as well. Nothing is readable after
         `expires_at`.
 
+        The response does not wait for the package to be built. Read it with getPackage until
+        `build.status` is `passed`, `failed`, or `not_assessed`; the files are readable
+        meanwhile.
+
         Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and
         extract it into an empty directory. Create the Package again only to change its inputs,
         not to read its files again.
@@ -98,8 +102,9 @@ class PackagesResource:
     ) -> PackageResponse:
         """Get a Package
 
-        Returns one Package until it expires. Send the Package's token in `Package-Token`, or an
-        API key from the organization that created it.
+        Returns one Package until it expires. `build` reports whether the package compiles; read
+        the Package again while `build.status` is `queued` or `running`. Send the Package's
+        token in `Package-Token`, or an API key from the organization that created it.
 
         GET /packages/{package_id}
 
@@ -184,6 +189,10 @@ class AsyncPackagesResource:
         API key from the same organization works as well. Nothing is readable after
         `expires_at`.
 
+        The response does not wait for the package to be built. Read it with getPackage until
+        `build.status` is `passed`, `failed`, or `not_assessed`; the files are readable
+        meanwhile.
+
         Download the complete ZIP with downloadPackage, verify it against `archive.sha256`, and
         extract it into an empty directory. Create the Package again only to change its inputs,
         not to read its files again.
@@ -244,8 +253,9 @@ class AsyncPackagesResource:
     ) -> PackageResponse:
         """Get a Package
 
-        Returns one Package until it expires. Send the Package's token in `Package-Token`, or an
-        API key from the organization that created it.
+        Returns one Package until it expires. `build` reports whether the package compiles; read
+        the Package again while `build.status` is `queued` or `running`. Send the Package's
+        token in `Package-Token`, or an API key from the organization that created it.
 
         GET /packages/{package_id}
 

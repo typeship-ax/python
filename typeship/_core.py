@@ -1227,7 +1227,9 @@ class HttpCore:
             # server-requested wait beyond max_retry_wait raises now, with the
             # reset time, rather than holding the caller.
             limit = rate_limit_info(status, response_headers)
-            retryable = status in statuses or (limit is not None and status == 403)
+            # The API's own answer wins: a failure it calls not retryable is final.
+            retryable = ((status in statuses or (limit is not None and status == 403))
+                         and _stated_retryable(parsed) is not False)
             wait = limit.retry_after if limit is not None else None
             if wait is None:
                 wait = _retry_after(response_headers)
@@ -2274,6 +2276,20 @@ def _fails_again(exc: BaseException) -> bool:
         reason = getattr(node, "reason", None)
         node = reason if isinstance(reason, BaseException) else (node.__cause__ or node.__context__)
     return False
+
+
+def _stated_retryable(body: Any) -> Optional[bool]:
+    """The API's own retryable flag, from the first error that states one: an
+    entry of errors, a nested error object, or the body itself. The generated
+    CLI and MCP server report the same flag."""
+    if not isinstance(body, Mapping):
+        return None
+    errors = body.get("errors")
+    for entry in [*(errors if isinstance(errors, list) else []), body.get("error"), body]:
+        retryable = entry.get("retryable") if isinstance(entry, Mapping) else None
+        if isinstance(retryable, bool):
+            return retryable
+    return None
 
 
 def _backoff(attempt: int, policy: Mapping[str, Any]) -> float:

@@ -39,7 +39,7 @@ from .resources.organization import OrganizationResource, AsyncOrganizationResou
 from .resources.repositories import RepositoriesResource, AsyncRepositoriesResource
 from .resources.api_keys import ApiKeysResource, AsyncApiKeysResource
 
-VERSION = "0.28.0"
+VERSION = "0.29.0"
 
 # What client.request authenticates with and refuses.
 _RAW_POLICY: Dict[str, Any] = {
@@ -48,7 +48,7 @@ _RAW_POLICY: Dict[str, Any] = {
     "credential_headers": ["authorization", "cookie", "cookie2", "proxy-authorization", "www-authenticate"],
     "credential_query": [],
 }
-USER_AGENT = "typeship/0.28.0"
+USER_AGENT = "typeship/0.29.0"
 
 
 def _bearer(value: AuthValue) -> AuthValue:
@@ -141,7 +141,7 @@ def _configure(
 
 
 class Typeship:
-    """Typeship — v0.28.0.
+    """Typeship — v0.29.0.
 
     Methods raise on failure: a documented error response raises its typed
     exception, malformed successful JSON raises ResponseParseError, and a
@@ -286,7 +286,7 @@ class Typeship:
 
 
 class AsyncTypeship:
-    """Typeship — v0.28.0, awaitable.
+    """Typeship — v0.29.0, awaitable.
 
     The same surface as the synchronous client: await each call, and
     async-iterate pages and streams. Requests run natively on the event
