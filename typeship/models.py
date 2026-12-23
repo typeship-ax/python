@@ -215,7 +215,7 @@ class SpecSummary(BaseModel):
     """The Spec's title, or the configured GraphQL title."""
     format: Union[Literal["openapi", "graphql"], str]
     """The Spec's format."""
-    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
+    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1", "3.2"], str]]
     """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
     reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
     """

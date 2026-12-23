@@ -26,6 +26,7 @@
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 502 type changed: BadGatewayError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `projects.generate()`
+  - **breaking** `return-type-changed`: response.data\[\].spec.openapi\_version enum value added: "3.2"
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 502 type changed: BadGatewayError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
@@ -92,9 +93,11 @@
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 502 type changed: BadGatewayError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `generations.get()`
+  - **breaking** `return-type-changed`: response.spec.openapi\_version enum value added: "3.2"
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `generations.list()`
+  - **breaking** `return-type-changed`: response.data\[\].spec.openapi\_version enum value added: "3.2"
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `generations.files.list()`
@@ -152,9 +155,11 @@
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `packages.create()`
+  - **breaking** `return-type-changed`: response.spec.openapi\_version enum value added: "3.2"
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `packages.get()`
+  - **breaking** `return-type-changed`: response.spec.openapi\_version enum value added: "3.2"
   - **breaking** `error-type-changed`: error 429 type changed: RateLimitedError&lt;ErrorModel&gt; -&gt; RateLimitError&lt;ErrorModel&gt;
   - **breaking** `error-type-changed`: error 500 type changed: InternalServerError&lt;ErrorModel&gt; -&gt; ServerError&lt;ErrorModel&gt;
 - `packages.download()`
@@ -186,9 +191,11 @@
 - **Breaking:** SDK declaration `typeship.*.BadGatewayError` removed
 - **Breaking:** SDK declaration `typeship.*.InternalServerError` removed
 - **Breaking:** SDK declaration `typeship.*.RateLimitedError` removed
+- SDK declaration `typeship.AsyncTypeship.authentication_checks.create` changed
 - **Breaking:** SDK declaration `typeship.BadGatewayError` removed
 - **Breaking:** SDK declaration `typeship.InternalServerError` removed
 - **Breaking:** SDK declaration `typeship.RateLimitedError` removed
+- SDK declaration `typeship.Typeship.authentication_checks.create` changed
 - **Breaking:** SDK declaration `typeship.models.*.AuthenticationCheckCreateResponseFailureVariant1` removed
 - **Breaking:** SDK declaration `typeship.models.*.AuthenticationCheckFailureVariant1` removed
 - **Breaking:** SDK declaration `typeship.models.*.AuthenticationCheckResponseFailureVariant1` removed
@@ -210,7 +217,9 @@
 - SDK declaration `typeship.models.DraftResponse.pull_request` changed
 - **Breaking:** SDK declaration `typeship.models.DraftResponsePullRequestVariant1` removed
 - SDK declaration `typeship.models.McpBehavior.reference_resolvers` changed
+- SDK declaration `typeship.models.PackageCreateResponse.spec.openapi_version` changed
 - SDK declaration `typeship.models.PackageCreateResponse.status` changed
+- SDK declaration `typeship.models.PackageResponse.spec.openapi_version` changed
 - SDK declaration `typeship.models.PackageResponse.status` changed
 - SDK declaration `typeship.models.Repository.provider` changed
 - SDK declaration `typeship.models.RepositoryDelivery.repository.provider` changed
@@ -226,6 +235,7 @@
 - **Breaking:** SDK declaration `typeship.models.SpecAuthenticationOauthDefaultsVariant1` removed
 - SDK declaration `typeship.models.SpecRevisionSource` changed
 - SDK declaration `typeship.models.SpecSource` changed
+- SDK declaration `typeship.models.SpecSummary.openapi_version` changed
 - SDK declaration `typeship.resources.AuthenticationChecksResource.create` changed
 - SDK declaration `typeship.resources.authentication_checks.AsyncAuthenticationChecksResource.create` changed
 - SDK declaration `typeship.resources.authentication_checks.AuthenticationChecksResource.create` changed
