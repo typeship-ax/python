@@ -5,6 +5,21 @@
 
 
 
+## 0.30.0 (2026-12-23)
+
+### Breaking changes
+
+- `RateLimitedError` is `RateLimitError`. `InternalServerError` and `BadGatewayError` are `ServerError`.
+- `DraftPullRequestVariant1` and similar names lose `Variant1`. `SpecAuthenticationOauthDefaultsVariant1` is `SpecAuthenticationOAuthDefaults`.
+- A union member this version doesn't know is an `UnknownVariant`, read by attribute. It was a `dict`.
+
+No resource on the client was renamed.
+
+### Changed
+
+- A Spec's `openapi_version` can now be `3.2`.
+- The reference text says what happens to open Draft pull requests when you delete a Project or Target.
+
 ## 0.29.0 (2026-12-22) (53 breaking)
 
 ### Changed

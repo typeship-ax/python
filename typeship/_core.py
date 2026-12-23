@@ -11,6 +11,7 @@ import asyncio
 import http.client
 import inspect
 import json as _json
+import os
 import random
 import re
 import select
@@ -2133,13 +2134,18 @@ def _encode_body(
 
 
 def _read_bytes(value: Any) -> bytes:
-    """bytes, bytearray, or anything with .read() (an open file)."""
-    if isinstance(value, (bytes, bytearray)):
+    """bytes, bytearray, a path to a file, or anything with .read() (an open file)."""
+    if isinstance(value, (bytes, bytearray, memoryview)):
         return bytes(value)
+    if isinstance(value, os.PathLike):
+        with open(value, "rb") as file:
+            return file.read()
     if hasattr(value, "read"):
         data = value.read()
         return data if isinstance(data, bytes) else str(data).encode("utf-8")
-    return str(value).encode("utf-8")
+    if isinstance(value, str):
+        return value.encode("utf-8")
+    raise TypeError("cannot read a file from %s: pass bytes, a pathlib.Path, or an open binary file" % type(value).__name__)
 
 
 

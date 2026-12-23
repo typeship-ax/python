@@ -43,18 +43,17 @@ from ._errors import (
     ServerError,
     PaymentRequiredError,
     PayloadTooLargeError,
-    RateLimitedError,
-    InternalServerError,
+    RateLimitError,
     PreconditionFailedError,
-    BadGatewayError,
 )
-from ._models import BaseModel
+from ._models import BaseModel, UnknownVariant
 
 __all__ = [
     "Typeship",
     "AsyncTypeship",
     "VERSION",
     "BaseModel",
+    "UnknownVariant",
     "RequestOptions",
     "ResponseMeta",
     "WithResponse",
@@ -92,8 +91,6 @@ __all__ = [
     "ServerError",
     "PaymentRequiredError",
     "PayloadTooLargeError",
-    "RateLimitedError",
-    "InternalServerError",
+    "RateLimitError",
     "PreconditionFailedError",
-    "BadGatewayError",
 ]

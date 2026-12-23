@@ -899,7 +899,7 @@
                         "type": "string"
                       },
                       "inline": {
-                        "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                        "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                         "minLength": 1,
                         "type": "string"
                       }
@@ -1641,7 +1641,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -2671,7 +2671,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -2945,7 +2945,7 @@
       "method": "DELETE",
       "path": "/projects/{project_id}",
       "summary": "Delete a Project",
-      "description": "Permanently deletes the Project with its Spec, Targets, Deliveries, Generations, Releases, and Drafts. Typeship closes the open Draft pull requests and stops serving the Project's hosted MCP URLs. Packages already published to a registry and code already in the repositories are not changed.\n\nA `409 target_busy` means a Generation of one of the Project's Targets is queued or running, or another operation, such as a publication, is updating one. The Project was not deleted, but some Draft pull requests may already be closed; retry after it finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it, there is no pull request left to close, so the Draft is deleted with the Project. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull requests may already be closed; retry to close the rest and delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
+      "description": "Permanently deletes the Project with its Spec, Targets, Deliveries, Generations, Releases, and Drafts. Typeship closes the open Draft pull requests and stops serving the Project's hosted MCP URLs. Packages already published to a registry and code already in the repositories are not changed.\n\nA `409 target_busy` means a Generation of one of the Project's Targets is queued or running, or another operation, such as a publication, is updating one. The Project was not deleted, but some Draft pull requests may already be closed; retry after it finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it, the Draft is deleted with the Project and Typeship does not close its pull request. If the repository still exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull requests may already be closed; retry to close the rest and delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
       "safety": "destructive",
       "confirmation_required": true,
       "auth": "required",
@@ -3948,7 +3948,7 @@
                     "type": "string"
                   },
                   "inline": {
-                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -5626,7 +5626,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -7161,7 +7161,7 @@
                           "operations",
                           "meta"
                         ],
-                        "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                        "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                         "type": "string"
                       },
                       "instructions": {
@@ -7577,7 +7577,7 @@
       "method": "DELETE",
       "path": "/targets/{target_id}",
       "summary": "Delete a Target",
-      "description": "Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft. Typeship closes the Target's open Draft pull request and stops serving its hosted MCP URL. Packages already published to a registry and code already in the repository are not changed. To pause a Target and keep it, update its status to `disabled` instead.\n\nWith OAuth or a Console session, only organization admins can delete Targets; members get `403 role_insufficient`. Organization API keys can delete any Target in their organization.\n\nA `409 target_busy` means a Generation of the Target is queued or running, or another operation, such as a publication, is updating it; nothing was deleted, so retry after it finishes. If the Draft's repository was deleted or the GitHub App can no longer reach it, there is no pull request left to close, so the Draft is deleted with the Target. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
+      "description": "Permanently deletes the Target with its Deliveries, Generations, Releases, and Draft. Typeship closes the Target's open Draft pull request and stops serving its hosted MCP URL. Packages already published to a registry and code already in the repository are not changed. To pause a Target and keep it, update its status to `disabled` instead.\n\nWith OAuth or a Console session, only organization admins can delete Targets; members get `403 role_insufficient`. Organization API keys can delete any Target in their organization.\n\nA `409 target_busy` means a Generation of the Target is queued or running, or another operation, such as a publication, is updating it. The Target was not deleted, but its Draft pull request may already be closed; retry after it finishes. If the Draft's repository was deleted or the GitHub App can no longer reach it, the Draft is deleted with the Target and Typeship does not close its pull request. If the repository still exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub failed while the repository still exists, or Typeship could not confirm it is gone. The Target was not deleted, but its Draft pull request may already be closed; retry to delete it. Repeating a completed deletion returns `404`.\nSee [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for ETag and If-Match.",
       "safety": "destructive",
       "confirmation_required": true,
       "auth": "required",
@@ -14576,7 +14576,7 @@
                     "type": "string"
                   },
                   "inline": {
-                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other documents.",
+                    "description": "Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other documents.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -15318,7 +15318,7 @@
                       "operations",
                       "meta"
                     ],
-                    "description": "MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and execute so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
+                    "description": "MCP tool shape. meta collapses per-operation tools into four tools named after the API (search, details, read, and write) so large APIs don't flood an agent's context window. Auto considers the serialized tool schemas, switching near 10k tokens or above 100 operations.",
                     "type": "string"
                   },
                   "instructions": {
@@ -15561,6 +15561,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",
@@ -15870,6 +15871,7 @@
                   "2.0",
                   "3.0",
                   "3.1",
+                  "3.2",
                   null
                 ],
                 "description": "The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.",

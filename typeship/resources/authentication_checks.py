@@ -83,7 +83,7 @@ class AuthenticationChecksResource:
         expectations: List[AuthenticationChecksCreateExpectationsItemParam],
         environment: Optional[str] = None,
         credentials: Optional[
-            Dict[str, Union[str, AuthenticationChecksCreateCredentialsValueVariant2Param]]
+            Dict[str, Union[str, AuthenticationChecksCreateCredentialsValueParam]]
         ] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> AuthenticationCheckCreateResponse:
@@ -229,7 +229,7 @@ class AsyncAuthenticationChecksResource:
         expectations: List[AuthenticationChecksCreateExpectationsItemParam],
         environment: Optional[str] = None,
         credentials: Optional[
-            Dict[str, Union[str, AuthenticationChecksCreateCredentialsValueVariant2Param]]
+            Dict[str, Union[str, AuthenticationChecksCreateCredentialsValueParam]]
         ] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> AuthenticationCheckCreateResponse:

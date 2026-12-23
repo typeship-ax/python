@@ -73,7 +73,7 @@ class UrlSpecSource(BaseModel):
 RepositoryIdentifier = str
 
 
-RepositoryProvider = Union[Literal["github"], str]
+RepositoryProvider = Literal["github"]
 
 
 class RepositorySpecSourceIssue(BaseModel):
@@ -103,7 +103,7 @@ class Repository(BaseModel):
     """
 
     object: Literal["repository"]
-    provider: Union[RepositoryProvider, str]
+    provider: RepositoryProvider
     identifier: RepositoryIdentifier
     default_branch: str
     """The branch GitHub treats as the repository's default."""
@@ -126,7 +126,7 @@ class RepositorySpecSourceSettings(BaseModel):
     provider on each request. listSpecs omits them.
     """
 
-    provider: Union[RepositoryProvider, str]
+    provider: RepositoryProvider
     identifier: RepositoryIdentifier
     path: str
     """Repository-relative Spec entrypoint."""
@@ -146,7 +146,7 @@ class RepositorySpecSource(BaseModel):
     repository: RepositorySpecSourceSettings
 
 
-SpecSource = Union[UrlSpecSource, RepositorySpecSource, Dict[str, Any]]
+SpecSource = Union[UrlSpecSource, RepositorySpecSource]
 
 
 class SpecPatch(BaseModel):
@@ -215,7 +215,7 @@ class SpecSummary(BaseModel):
     """The Spec's title, or the configured GraphQL title."""
     format: Union[Literal["openapi", "graphql"], str]
     """The Spec's format."""
-    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1"], str]]
+    openapi_version: Optional[Union[Literal["2.0", "3.0", "3.1", "3.2"], str]]
     """The OpenAPI or Swagger major and minor version the Spec declares. A Swagger 2.0 Spec
     reports 2.0 and is converted to OpenAPI 3 before generation. Null for GraphQL.
     """
@@ -493,7 +493,7 @@ class DraftChanges(BaseModel):
     breaking_count: Optional[int]
 
 
-class DraftPullRequestVariant1(BaseModel):
+class DraftPullRequest(BaseModel):
     url: str
     """Format: uri."""
     number: int
@@ -543,7 +543,7 @@ DeliveryId = str
 
 
 class RepositoryDeliverySettings(BaseModel):
-    provider: Union[RepositoryProvider, str]
+    provider: RepositoryProvider
     identifier: RepositoryIdentifier
     directory: Optional[str]
     package_name: Optional[str]
@@ -614,11 +614,11 @@ class HostedMcpDelivery(BaseModel):
     """Format: date-time."""
 
 
-Delivery = Union[RepositoryDelivery, HostedMcpDelivery, Dict[str, Any]]
+Delivery = Union[RepositoryDelivery, HostedMcpDelivery]
 
 
 class RepositoryReference(BaseModel):
-    provider: Union[RepositoryProvider, str]
+    provider: RepositoryProvider
     identifier: RepositoryIdentifier
 
 
@@ -760,7 +760,7 @@ class Draft(BaseModel):
     """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
     expected_head_sha when resolving or discarding.
     """
-    pull_request: Optional[DraftPullRequestVariant1]
+    pull_request: Optional[DraftPullRequest]
     """The Draft pull request in the destination repository, or null before one is opened."""
     generation_id: Optional[GenerationId]
     """Generation whose package this Draft contains."""
@@ -859,9 +859,10 @@ class McpBehavior(BaseModel):
     setting does not apply to the Typeship-hosted endpoint.
     """
     tool_mode: Optional[Union[Literal["auto", "operations", "meta"], str]]
-    """MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and
-    execute so large APIs don't flood an agent's context window. Auto considers the
-    serialized tool schemas, switching near 10k tokens or above 100 operations.
+    """MCP tool shape. meta collapses per-operation tools into four tools named after the API
+    (search, details, read, and write) so large APIs don't flood an agent's context
+    window. Auto considers the serialized tool schemas, switching near 10k tokens or above
+    100 operations.
     """
     instructions: Optional[str]
     """Guidance appended to the MCP server's instructions, which agents read once when they
@@ -875,7 +876,7 @@ class McpBehavior(BaseModel):
     multi-step upload. Keys that match no operation are reported as generation warnings.
     """
     reference_resolvers: Optional[
-        Dict[str, Dict[str, Union[Union[Literal[False], str], ReferenceResolver]]]
+        Dict[str, Dict[str, Union[Union[Literal[False], bool], ReferenceResolver]]]
     ]
     """Exact name-or-ID resolver overrides keyed first by the target operationId or "METHOD
     /path", then by its wire argument name. A resolver names one read collection operation
@@ -1419,7 +1420,7 @@ class InlineSpecSourceInputParam(TypedDict):
     type: Literal["inline"]
     inline: str
     """Raw Spec text (OpenAPI JSON or YAML, or GraphQL SDL). Up to 4 MB, because the request
-    body carries it; send Specs up to 10 MB by URL. An inline Spec cannot reference other
+    body carries it; send Specs up to 20 MB by URL. An inline Spec cannot reference other
     documents.
     """
 
@@ -1715,9 +1716,10 @@ class McpBehaviorInputParam(TypedDict, total=False):
     setting does not apply to the Typeship-hosted endpoint.
     """
     tool_mode: Literal["auto", "operations", "meta"]
-    """MCP tool shape. meta collapses per-operation tools into search_docs, read_docs, and
-    execute so large APIs don't flood an agent's context window. Auto considers the
-    serialized tool schemas, switching near 10k tokens or above 100 operations.
+    """MCP tool shape. meta collapses per-operation tools into four tools named after the API
+    (search, details, read, and write) so large APIs don't flood an agent's context
+    window. Auto considers the serialized tool schemas, switching near 10k tokens or above
+    100 operations.
     """
     instructions: Optional[str]
     """Guidance appended to the MCP server's instructions, which agents read once when they
@@ -2089,7 +2091,7 @@ class SpecAuthenticationSchemesValue(BaseModel):
     """Whether the credential is an OAuth token."""
 
 
-class SpecAuthenticationOauthDefaultsVariant1(BaseModel):
+class SpecAuthenticationOAuthDefaults(BaseModel):
     authorization_url: Optional[str]
     """Format: uri."""
     token_url: Optional[str]
@@ -2127,7 +2129,7 @@ class SpecAuthentication(BaseModel):
     """Servers the Spec names."""
     schemes: Optional[Dict[str, SpecAuthenticationSchemesValue]]
     """Security schemes, by name."""
-    oauth_defaults: Optional[SpecAuthenticationOauthDefaultsVariant1]
+    oauth_defaults: Optional[SpecAuthenticationOAuthDefaults]
     """OAuth endpoints the Spec declares; null when it declares none."""
     identity_operation: Optional[str]
     """The zero-argument read Typeship detected as the identity read, as resource.method."""
@@ -2191,7 +2193,7 @@ class UrlSpecRevisionSource(BaseModel):
 
 
 class RepositorySpecRevisionSourceRepository(BaseModel):
-    provider: Union[RepositoryProvider, str]
+    provider: RepositoryProvider
     identifier: RepositoryIdentifier
     path: str
     """Repository-relative Spec entrypoint path."""
@@ -2206,7 +2208,7 @@ class RepositorySpecRevisionSource(BaseModel):
     repository: RepositorySpecRevisionSourceRepository
 
 
-SpecRevisionSource = Union[UrlSpecRevisionSource, RepositorySpecRevisionSource, Dict[str, Any]]
+SpecRevisionSource = Union[UrlSpecRevisionSource, RepositorySpecRevisionSource]
 
 
 class SpecRevision(BaseModel):
@@ -2453,7 +2455,7 @@ class HostedMcpDeliveryResponse(BaseModel):
     request_id: RequestId
 
 
-DeliveryResponse = Union[RepositoryDeliveryResponse, HostedMcpDeliveryResponse, Dict[str, Any]]
+DeliveryResponse = Union[RepositoryDeliveryResponse, HostedMcpDeliveryResponse]
 
 
 class DeliveryList(BaseModel):
@@ -2558,7 +2560,7 @@ class AuthenticationCheckIdentitiesItem(BaseModel):
     pointer: str
 
 
-class AuthenticationCheckFailureVariant1(BaseModel):
+class AuthenticationCheckFailure(BaseModel):
     reason: Union[
         Literal[
             "anonymous_access",
@@ -2616,7 +2618,7 @@ class AuthenticationCheck(BaseModel):
     """The API the check called. Format: uri."""
     identities: List[AuthenticationCheckIdentitiesItem]
     """The identity fields compared. Expected values are not stored."""
-    failure: Optional[AuthenticationCheckFailureVariant1]
+    failure: Optional[AuthenticationCheckFailure]
     expires_at: Optional[_dt.datetime]
     """When a running browser check stops accepting the CLI's result. Null for credentials
     checks. Format: date-time.
@@ -2640,7 +2642,7 @@ class AuthenticationCheckCreateResponseIdentitiesItem(BaseModel):
     pointer: str
 
 
-class AuthenticationCheckCreateResponseFailureVariant1(BaseModel):
+class AuthenticationCheckCreateResponseFailure(BaseModel):
     reason: Union[
         Literal[
             "anonymous_access",
@@ -2702,7 +2704,7 @@ class AuthenticationCheckCreateResponse(BaseModel):
     """The API the check called. Format: uri."""
     identities: List[AuthenticationCheckCreateResponseIdentitiesItem]
     """The identity fields compared. Expected values are not stored."""
-    failure: Optional[AuthenticationCheckCreateResponseFailureVariant1]
+    failure: Optional[AuthenticationCheckCreateResponseFailure]
     expires_at: Optional[_dt.datetime]
     """When a running browser check stops accepting the CLI's result. Null for credentials
     checks. Format: date-time.
@@ -2730,7 +2732,7 @@ class AuthenticationChecksCreateExpectationsItemParam(TypedDict):
     """The value the field must equal."""
 
 
-class AuthenticationChecksCreateCredentialsValueVariant2Param(TypedDict):
+class AuthenticationChecksCreateCredentialsValueParam(TypedDict):
     username: str
     password: str
 
@@ -2740,7 +2742,7 @@ class AuthenticationCheckResponseIdentitiesItem(BaseModel):
     pointer: str
 
 
-class AuthenticationCheckResponseFailureVariant1(BaseModel):
+class AuthenticationCheckResponseFailure(BaseModel):
     reason: Union[
         Literal[
             "anonymous_access",
@@ -2789,7 +2791,7 @@ class AuthenticationCheckResponse(BaseModel):
     """The API the check called. Format: uri."""
     identities: List[AuthenticationCheckResponseIdentitiesItem]
     """The identity fields compared. Expected values are not stored."""
-    failure: Optional[AuthenticationCheckResponseFailureVariant1]
+    failure: Optional[AuthenticationCheckResponseFailure]
     expires_at: Optional[_dt.datetime]
     """When a running browser check stops accepting the CLI's result. Null for credentials
     checks. Format: date-time.
@@ -2945,7 +2947,7 @@ class DraftResponseChanges(BaseModel):
     breaking_count: Optional[int]
 
 
-class DraftResponsePullRequestVariant1(BaseModel):
+class DraftResponsePullRequest(BaseModel):
     url: str
     """Format: uri."""
     number: int
@@ -2986,7 +2988,7 @@ class DraftResponse(BaseModel):
     """Draft commit that compatibility, version, checks, and conflicts describe. Send it as
     expected_head_sha when resolving or discarding.
     """
-    pull_request: Optional[DraftResponsePullRequestVariant1]
+    pull_request: Optional[DraftResponsePullRequest]
     """The Draft pull request in the destination repository, or null before one is opened."""
     generation_id: Optional[GenerationId]
     """Generation whose package this Draft contains."""
@@ -3228,7 +3230,7 @@ class PackageCreateResponse(BaseModel):
     id: PackageId
     object: Literal["package"]
     type: Union[TargetType, str]
-    status: Union[Literal["completed"], str]
+    status: Literal["completed"]
     """Generation finished; a Package is created only when it succeeds. build says whether
     the package compiles.
     """
@@ -3322,7 +3324,7 @@ class PackageResponse(BaseModel):
     id: PackageId
     object: Literal["package"]
     type: Union[TargetType, str]
-    status: Union[Literal["completed"], str]
+    status: Literal["completed"]
     """Generation finished; a Package is created only when it succeeds. build says whether
     the package compiles.
     """
@@ -3518,7 +3520,7 @@ __all__ = [
     "DraftCompatibility",
     "ErrorDetail",
     "DraftChanges",
-    "DraftPullRequestVariant1",
+    "DraftPullRequest",
     "DraftCustomization",
     "DraftHistoryRecovery",
     "DeliveryId",
@@ -3606,7 +3608,7 @@ __all__ = [
     "SpecList",
     "SpecAuthenticationEnvironmentsItem",
     "SpecAuthenticationSchemesValue",
-    "SpecAuthenticationOauthDefaultsVariant1",
+    "SpecAuthenticationOAuthDefaults",
     "SpecAuthenticationLevel",
     "SpecAuthenticationIdentityOperationsItem",
     "SpecAuthenticationRequirementsItem",
@@ -3647,19 +3649,19 @@ __all__ = [
     "AuthenticationCheckStatus",
     "AuthenticationIdentityType",
     "AuthenticationCheckIdentitiesItem",
-    "AuthenticationCheckFailureVariant1",
+    "AuthenticationCheckFailure",
     "AuthenticationCheck",
     "AuthenticationCheckList",
     "AuthenticationCheckCreateResponseIdentitiesItem",
-    "AuthenticationCheckCreateResponseFailureVariant1",
+    "AuthenticationCheckCreateResponseFailure",
     "AuthenticationCheckCreateResponseBrowser",
     "AuthenticationCheckCreateResponse",
     "AuthenticationCheckTypeParam",
     "AuthenticationIdentityTypeParam",
     "AuthenticationChecksCreateExpectationsItemParam",
-    "AuthenticationChecksCreateCredentialsValueVariant2Param",
+    "AuthenticationChecksCreateCredentialsValueParam",
     "AuthenticationCheckResponseIdentitiesItem",
-    "AuthenticationCheckResponseFailureVariant1",
+    "AuthenticationCheckResponseFailure",
     "AuthenticationCheckResponse",
     "AuthenticationCheckStatusParam",
     "HostedOriginId",
@@ -3678,7 +3680,7 @@ __all__ = [
     "HostedOriginTypeParam",
     "DraftList",
     "DraftResponseChanges",
-    "DraftResponsePullRequestVariant1",
+    "DraftResponsePullRequest",
     "DraftResponse",
     "GitShaInput",
     "DraftKeepDecisionParam",
