@@ -12,13 +12,14 @@ import json
 import threading
 import types
 import typing
-from typing import Any, ClassVar, Dict, FrozenSet, Iterable, Mapping, Never, NoReturn, Optional, Self, Tuple, Type
+from typing import Any, ClassVar, Dict, FrozenSet, Iterable, Mapping, Never, NoReturn, Optional, Self, Sequence, Tuple, Type, Union
 
 # Per-class caches, filled on first use: resolving a class's annotations
 # evaluates every forward reference in it, which is worth doing once.
 _HINTS: Dict[type, Dict[str, Any]] = {}
 _KEYS: Dict[type, Dict[str, str]] = {}
 _TAGS: Dict[type, Tuple[Dict[str, FrozenSet[Any]], Dict[str, FrozenSet[Any]]]] = {}
+_UNKNOWN: Dict[Tuple[type, ...], Type[UnknownVariant]] = {}
 _CACHE_LOCK = threading.Lock()
 
 
@@ -221,16 +222,22 @@ def _construct_union(members: Iterable[Any], value: Any) -> Any:
     if len(candidates) == 1:
         return construct(candidates[0], value)
     if isinstance(value, Mapping):
-        picked, exact = _pick_model([member for member in candidates if _is_model(member)], value)
-        # An unknown variant of a discriminated union stays the plain dict
-        # the union also allows rather than posing as the wrong model.
-        if picked is None or (not exact and any(typing.get_origin(member) is dict for member in candidates)):
+        models = tuple(member for member in candidates if _is_model(member))
+        picked, exact = _pick_model(models, value)
+        mapping = next((member for member in candidates if typing.get_origin(member) is dict), None)
+        if mapping is not None and not (picked and exact):
+            return construct(mapping, value)
+        if picked is not None:
+            return picked.from_dict(value)
+        return _unknown_class(models).from_dict(value) if models else value
+    if isinstance(value, list):
+        # Each entry is one of what any of the union's lists holds.
+        items = tuple((typing.get_args(member) or (Any,))[0] for member in candidates if typing.get_origin(member) is list)
+        if not items or Any in items:
             return value
-        return picked.from_dict(value)
+        item: Any = Union[items]
+        return [construct(item, entry) for entry in value]
     for member in candidates:
-        origin = typing.get_origin(member)
-        if isinstance(value, list) and origin is list:
-            return construct(member, value)
         if isinstance(value, str) and member in (_dt.datetime, _dt.date):
             converted = construct(member, value)
             if converted is not value:
@@ -238,31 +245,101 @@ def _construct_union(members: Iterable[Any], value: Any) -> Any:
     return value
 
 
-def _pick_model(models: Iterable[Type[BaseModel]], value: Mapping[str, Any]) -> Tuple[Optional[Type[BaseModel]], bool]:
+def _pick_model(models: Sequence[Type[BaseModel]], value: Mapping[str, Any]) -> Tuple[Optional[Type[BaseModel]], bool]:
     """The union member a JSON object is, and whether every literal field it
-    declares agrees. A closed literal (a const) that disagrees rules a member
-    out; then members whose open enums all agree win, then the most literal
-    fields that agree, then the most keys shared."""
+    declares agrees; None when no member is.
+
+    The only model in a union is always the one. Otherwise a tag (a literal
+    every member has, with values of its own) decides: a member it names
+    stays that member when a literal the others share gains a value, and an
+    object no member's tag names is none of them. When no literal differs in
+    every member, those that differ in some do so together. Without either,
+    a closed literal that disagrees rules a member out. Between the members
+    left, one whose literals all agree wins, then the most literals that
+    agree, then the most keys shared."""
     best: Optional[Type[BaseModel]] = None
-    best_score: Tuple[int, int, int, int] = (-1, 0, 0, 0)
+    best_score: Tuple[int, ...] = ()
     present = set(value)
-    for model in models:
-        closed, open_ = _tags(model)
-        if any(key in value and value[key] not in allowed for key, allowed in closed.items()):
+    literals = [_tags(model) for model in models]
+    shared = [
+        key for key in (literals[0][0] if len(models) > 1 else ())
+        if value.get(key) is not None
+        and all(key in closed for closed, _ in literals)
+        and len({closed[key] for closed, _ in literals}) > 1
+    ]
+    apart = [
+        key for key in shared
+        if len({value for closed, _ in literals for value in closed[key]}) == sum(len(closed[key]) for closed, _ in literals)
+    ]
+    shared = apart or shared
+    if any(not any(_is_among(value[key], closed[key]) for closed, _ in literals) for key in shared):
+        return None, False
+    for model, (closed, open_) in zip(models, literals):
+        agrees = {key: _is_among(value[key], allowed) for key, allowed in closed.items() if value.get(key) is not None}
+        named = sum(agrees[key] for key in shared)
+        if len(models) > 1 and not (named if shared else all(agrees.values())):
             continue
-        matched = sum(1 for key in closed if key in value)
-        exact = 1
-        for key, allowed in open_.items():
-            if key in value:
-                if value[key] in allowed:
-                    matched += 1
-                else:
-                    exact = 0
+        opens = [_is_among(value[key], allowed) for key, allowed in open_.items() if value.get(key) is not None]
         known = set(_keys(model).values())
-        score = (exact, matched, len(present & known), -len(present - known))
-        if score > best_score:
+        score = (
+            named, int(all(agrees.values())), int(all(opens)),
+            sum(agrees.values()) + sum(opens), len(present & known), -len(present - known),
+        )
+        if best is None or score > best_score:
             best, best_score = model, score
-    return best, best_score[0] == 1
+    return best, best is not None and best_score[1:3] == (1, 1)
+
+
+def _is_among(value: Any, allowed: FrozenSet[Any]) -> bool:
+    """Whether a JSON value is one of a literal's; an object or a list, which
+    cannot be looked up in a set, never is."""
+    return not isinstance(value, (dict, list)) and value in allowed
+
+
+class UnknownVariant(BaseModel):
+    """An object of a kind this version of the package does not know, where
+    a union was expected: the API added it since.
+
+    A field any known member declares reads as it would there, and as None
+    when absent. Any other field reads as the plain JSON value, and
+    to_dict() returns the whole object.
+    """
+
+    __members__: ClassVar[Tuple[Type[BaseModel], ...]] = ()
+
+    def __getattr__(self, name: str) -> Any:
+        # Called only for a name no known member declares.
+        data = object.__getattribute__(self, "_BaseModel__data")
+        if name in data:
+            return data[name]
+        raise AttributeError("%s has no field %r" % (type(self).__name__, name))
+
+    def __reduce__(self) -> Tuple[Any, ...]:
+        return (_unknown_variant, (type(self).__members__, object.__getattribute__(self, "_BaseModel__data")))
+
+
+def _unknown_class(members: Tuple[Type[BaseModel], ...]) -> Type[UnknownVariant]:
+    """The UnknownVariant that reads the fields a union's members declare."""
+    if not members:
+        return UnknownVariant
+    found = _UNKNOWN.get(members)
+    if found is None:
+        hints: Dict[str, Any] = {}
+        keys: Dict[str, str] = {}
+        for member in members:
+            for name, hint in _hints(member).items():
+                hints[name] = Union[hints[name], hint] if name in hints else hint
+                keys.setdefault(name, _keys(member)[name])
+        fields = {name: _Field(name) for name in hints}
+        made: Any = type("UnknownVariant", (UnknownVariant,), {**fields, "__json_keys__": keys, "__members__": members, "__module__": __name__})
+        with _CACHE_LOCK:
+            _HINTS[made], _KEYS[made] = hints, keys
+            found = _UNKNOWN.setdefault(members, made)
+    return found
+
+
+def _unknown_variant(members: Tuple[Type[BaseModel], ...], data: Mapping[str, Any]) -> UnknownVariant:
+    return _unknown_class(members).from_dict(data)
 
 
 def _parse_datetime(value: str) -> Any:

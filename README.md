@@ -39,7 +39,7 @@ The async client also accepts `async def` token callbacks. When a request sent w
 
 ## Responses
 
-Methods return typed models: read fields as attributes (`result.id`), with nested objects as models, `date-time` strings as `datetime`, and an absent optional field as `None`. A response that adds fields or enum values never breaks a call, and `to_dict()` and `to_json()` give back the JSON exactly as received, undeclared fields included. A union of models resolves to the member whose literal fields (such as `type`) match. An unknown variant of a union with a `discriminator` comes back as a plain dict; without one, it resolves to the closest model by shared fields, so check the literal field before reading variant-specific fields. Inputs are plain dicts, typed as `...Param` TypedDicts. Every type lives in `typeship.models`:
+Methods return typed models: read fields as attributes (`result.id`), with nested objects as models, `date-time` strings as `datetime`, and an absent optional field as `None`. A response that adds fields or enum values never breaks a call, and `to_dict()` and `to_json()` give back the JSON exactly as received, undeclared fields included. A union of models resolves to the member whose literal fields (such as `type`) match. Checking that field (`if item.type == "..."`) or `isinstance` narrows the type to that member. An object of a kind the API added after this release is an `UnknownVariant`: its fields still read as attributes, `None` when absent, so end such checks with an `else`. Inputs are plain dicts, typed as `...Param` TypedDicts. Every type lives in `typeship.models`:
 
 ```python
 from typeship import models
