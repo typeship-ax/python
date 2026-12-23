@@ -249,7 +249,8 @@ class ProjectsResource:
         running, or another operation, such as a publication, is updating one. The Project was
         not deleted, but some Draft pull requests may already be closed; retry after it
         finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it,
-        there is no pull request left to close, so the Draft is deleted with the Project. A `502
+        the Draft is deleted with the Project and Typeship does not close its pull request. If
+        the repository still exists, close that pull request on GitHub. A `502
         repository_unavailable` means GitHub failed while the repository still exists, or
         Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull
         requests may already be closed; retry to close the rest and delete it. Repeating a
@@ -567,7 +568,8 @@ class AsyncProjectsResource:
         running, or another operation, such as a publication, is updating one. The Project was
         not deleted, but some Draft pull requests may already be closed; retry after it
         finishes. If a Draft's repository was deleted or the GitHub App can no longer reach it,
-        there is no pull request left to close, so the Draft is deleted with the Project. A `502
+        the Draft is deleted with the Project and Typeship does not close its pull request. If
+        the repository still exists, close that pull request on GitHub. A `502
         repository_unavailable` means GitHub failed while the repository still exists, or
         Typeship could not confirm it is gone. The Project was not deleted, but some Draft pull
         requests may already be closed; retry to close the rest and delete it. Repeating a

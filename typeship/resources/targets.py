@@ -277,12 +277,14 @@ class TargetsResource:
         organization.
 
         A `409 target_busy` means a Generation of the Target is queued or running, or another
-        operation, such as a publication, is updating it; nothing was deleted, so retry after it
-        finishes. If the Draft's repository was deleted or the GitHub App can no longer reach
-        it, there is no pull request left to close, so the Draft is deleted with the Target. A
-        `502 repository_unavailable` means GitHub failed while the repository still exists, or
-        Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a
-        completed deletion returns `404`.
+        operation, such as a publication, is updating it. The Target was not deleted, but its
+        Draft pull request may already be closed; retry after it finishes. If the Draft's
+        repository was deleted or the GitHub App can no longer reach it, the Draft is deleted
+        with the Target and Typeship does not close its pull request. If the repository still
+        exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub
+        failed while the repository still exists, or Typeship could not confirm it is gone. The
+        Target was not deleted, but its Draft pull request may already be closed; retry to
+        delete it. Repeating a completed deletion returns `404`.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
@@ -616,12 +618,14 @@ class AsyncTargetsResource:
         organization.
 
         A `409 target_busy` means a Generation of the Target is queued or running, or another
-        operation, such as a publication, is updating it; nothing was deleted, so retry after it
-        finishes. If the Draft's repository was deleted or the GitHub App can no longer reach
-        it, there is no pull request left to close, so the Draft is deleted with the Target. A
-        `502 repository_unavailable` means GitHub failed while the repository still exists, or
-        Typeship could not confirm it is gone, so nothing was deleted; retry. Repeating a
-        completed deletion returns `404`.
+        operation, such as a publication, is updating it. The Target was not deleted, but its
+        Draft pull request may already be closed; retry after it finishes. If the Draft's
+        repository was deleted or the GitHub App can no longer reach it, the Draft is deleted
+        with the Target and Typeship does not close its pull request. If the repository still
+        exists, close that pull request on GitHub. A `502 repository_unavailable` means GitHub
+        failed while the repository still exists, or Typeship could not confirm it is gone. The
+        Target was not deleted, but its Draft pull request may already be closed; retry to
+        delete it. Repeating a completed deletion returns `404`.
         See [conditional writes](https://typeship.dev/docs/typeship-api#conditional-writes) for
         ETag and If-Match.
 
